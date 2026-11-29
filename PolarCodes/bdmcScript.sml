@@ -13,7 +13,7 @@ Ancestors
   combin arithmetic pair pred_set real real_sigma transc
   sigma_algebra extreal_base extreal measure probability
   lifting transfer fundamental extreal_information
-  memoryless_channel bhattacharyya capacity
+  memoryless_channel bhattacharyya capacity ecc_prob_space
 
 Libs
   dep_rewrite liftLib transferLib realLib;
@@ -2277,4 +2277,361 @@ Theorem proposition_1:
     symmetric_capacity W ≤ sqrt (1 - (bhattacharyya W) pow 2)
 Proof
   rw[proposition_1_lower, proposition_1_upper]
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* Block 9: Symmetric B-DMCs: the symmetric capacity equals the channel       *)
+(* capacity                                                                   *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+
+(* -------------------------------------------------------------------------- *)
+(* A symmetric B-DMC, Erdal Arıkan (2009), Section I-A, p. 1: there is a      *)
+(* permutation perm of the output alphabet with perm⁻¹ = perm and             *)
+(* W(y|1) = W(perm y|0) for all outputs y.                                    *)
+(*                                                                            *)
+(* Here, perm being a permutation of the output alphabet with perm⁻¹ = perm   *)
+(* is expressed as: perm maps the output alphabet to itself, and              *)
+(* perm (perm y) = y on the output alphabet. The inputs 0 and 1 correspond to *)
+(* F and T respectively.                                                      *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Definition is_symmetric_bdmc_def:
+  is_symmetric_bdmc (W : (bool, β) memoryless_channel) ⇔
+    wf_bdmc W ∧
+    ∃perm. (∀y. y ∈ mccodomain W ⇒
+                perm y ∈ mccodomain W ∧ perm (perm y) = y) ∧
+           ∀y. y ∈ mccodomain W ⇒ mcchannel W T {y} = mcchannel W F {perm y}
+End
+
+(* -------------------------------------------------------------------------- *)
+(* The contribution of a single output y to the mutual information between    *)
+(* the input and output of a B-DMC, when the input is F with probability pF   *)
+(* and T with probability pT, and a = W(y|F), b = W(y|T). When                *)
+(* pF = pT = 1 / 2, this is cap_term a b.                                     *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Definition bdmc_mi_term_def:
+  bdmc_mi_term (pF : real) (pT : real) (a : real) (b : real) : real =
+    pF * a * logr 2 (a / (pF * a + pT * b)) +
+    pT * b * logr 2 (b / (pF * a + pT * b))
+End
+
+(* -------------------------------------------------------------------------- *)
+(* Splitting the logarithm of a quotient inside a term that vanishes whenever *)
+(* the logarithm would be undefined.                                          *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem mul_logr_div_split[local]:
+  ∀(c : real) u q.
+    (c * u ≠ 0 ⇒ 0 < u ∧ 0 < q) ⇒
+    c * u * logr 2 (u / q) = c * u * logr 2 u - c * u * logr 2 q
+Proof
+  rpt strip_tac >> Cases_on ‘c * u = 0’
+  >- simp[]
+  >> fs[logr_div, REAL_SUB_LDISTRIB]
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* bdmc_mi_term in the form pF H(a) + pT H(b) - H(q), where H t = t log t and *)
+(* q = pF a + pT b is the output probability.                                 *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem bdmc_mi_term_split[local]:
+  ∀pF pT a b.
+    0 ≤ pF ∧ 0 ≤ pT ∧ 0 ≤ a ∧ 0 ≤ b ⇒
+    bdmc_mi_term pF pT a b =
+    pF * (a * logr 2 a) + pT * (b * logr 2 b) -
+    (pF * a + pT * b) * logr 2 (pF * a + pT * b)
+Proof
+  rpt strip_tac >>
+  qabbrev_tac ‘q = pF * a + pT * b’ >>
+  ‘0 ≤ pF * a ∧ 0 ≤ pT * b’ by simp[REAL_LE_MUL] >>
+  ‘pF * a * logr 2 (a / q) = pF * a * logr 2 a - pF * a * logr 2 q’
+    by (irule mul_logr_div_split >> strip_tac >>
+        ‘0 < pF ∧ 0 < a’ by (fs[] >> REAL_ASM_ARITH_TAC) >>
+        ‘0 < pF * a’ by simp[REAL_LT_MUL] >>
+        simp[Abbr ‘q’] >> REAL_ASM_ARITH_TAC) >>
+  ‘pT * b * logr 2 (b / q) = pT * b * logr 2 b - pT * b * logr 2 q’
+    by (irule mul_logr_div_split >> strip_tac >>
+        ‘0 < pT ∧ 0 < b’ by (fs[] >> REAL_ASM_ARITH_TAC) >>
+        ‘0 < pT * b’ by simp[REAL_LT_MUL] >>
+        simp[Abbr ‘q’] >> REAL_ASM_ARITH_TAC) >>
+  PURE_REWRITE_TAC[bdmc_mi_term_def] >>
+  qpat_x_assum ‘Abbrev (q = _)’
+    (SUBST_ALL_TAC o REWRITE_RULE[markerTheory.Abbrev_def]) >>
+  asm_rewrite_tac[] >> REAL_ARITH_TAC
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* Midpoint convexity of t log t on [0, +∞), obtained from the nonnegativity  *)
+(* of cap_term.                                                               *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem xlogx_midpoint_convex[local]:
+  ∀u v : real.
+    0 ≤ u ∧ 0 ≤ v ⇒
+    2 * ((1 / 2 * u + 1 / 2 * v) * logr 2 (1 / 2 * u + 1 / 2 * v)) ≤
+    u * logr 2 u + v * logr 2 v
+Proof
+  rpt strip_tac >>
+  ‘0 ≤ cap_term u v’ by metis_tac[cap_term_bounds] >>
+  ‘cap_term u v = bdmc_mi_term (1 / 2) (1 / 2) u v’
+    by REWRITE_TAC[cap_term_def, bdmc_mi_term_def] >>
+  ‘bdmc_mi_term (1 / 2) (1 / 2) u v =
+   1 / 2 * (u * logr 2 u) + 1 / 2 * (v * logr 2 v) -
+   (1 / 2 * u + 1 / 2 * v) * logr 2 (1 / 2 * u + 1 / 2 * v)’
+    by (irule bdmc_mi_term_split >> simp[]) >>
+  REAL_ASM_ARITH_TAC
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* For a symmetric output distribution (b y = a (perm y), where perm is an    *)
+(* involution of C), the mutual information with input probabilities pF and   *)
+(* pT is at most the mutual information with the uniform input.               *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem bdmc_mi_term_sum_le_cap_term[local]:
+  ∀(C : β -> bool) a b perm pF pT.
+    FINITE C ∧ 0 ≤ pF ∧ 0 ≤ pT ∧ pF + pT = 1 ∧
+    (∀y. y ∈ C ⇒
+         0 ≤ a y ∧ perm y ∈ C ∧ perm (perm y) = y ∧ b y = a (perm y)) ⇒
+    REAL_SUM_IMAGE (λy. bdmc_mi_term pF pT (a y) (b y)) C ≤
+    REAL_SUM_IMAGE (λy. cap_term (a y) (b y)) C
+Proof
+  rpt strip_tac >>
+  ‘BIJ perm C C’ by (rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+  ‘∀y. y ∈ C ⇒ 0 ≤ b y’ by metis_tac[] >>
+  qabbrev_tac ‘H = λt : real. t * logr 2 t’ >>
+  qabbrev_tac ‘q = λy. pF * a y + pT * b y’ >>
+  qabbrev_tac ‘m = λy. 1 / 2 * a y + 1 / 2 * b y’ >>
+  ‘REAL_SUM_IMAGE (λy. H (b y)) C = REAL_SUM_IMAGE (λy. H (a y)) C’
+    by (‘REAL_SUM_IMAGE (λy. H (a y)) C =
+         REAL_SUM_IMAGE ((λy. H (a y)) ∘ perm) C’
+          by (irule REAL_SUM_IMAGE_BIJ >> simp[]) >>
+        pop_assum SUBST1_TAC >>
+        irule REAL_SUM_IMAGE_EQ >> simp[o_DEF]) >>
+  (* Both sides in the form pF H(a) + pT H(b) - H(output) *)
+  ‘∀pF' pT'.
+     0 ≤ pF' ∧ 0 ≤ pT' ⇒
+     REAL_SUM_IMAGE (λy. bdmc_mi_term pF' pT' (a y) (b y)) C =
+     (pF' + pT') * REAL_SUM_IMAGE (λy. H (a y)) C -
+     REAL_SUM_IMAGE (λy. H (pF' * a y + pT' * b y)) C’
+    by (rpt strip_tac >>
+        ‘REAL_SUM_IMAGE (λy. bdmc_mi_term pF' pT' (a y) (b y)) C =
+         REAL_SUM_IMAGE
+           (λy. (pF' * H (a y) + pT' * H (b y)) -
+                H (pF' * a y + pT' * b y)) C’
+          by (irule REAL_SUM_IMAGE_EQ >> conj_tac >> TRY (simp[] >> NO_TAC) >>
+              qx_gen_tac ‘y’ >> strip_tac >> BETA_TAC >>
+              qunabbrev_tac ‘H’ >> BETA_TAC >>
+              irule bdmc_mi_term_split >> metis_tac[]) >>
+        pop_assum SUBST1_TAC >>
+        simp[REAL_SUM_IMAGE_SUB, REAL_SUM_IMAGE_ADD, REAL_SUM_IMAGE_CMUL] >>
+        REAL_ARITH_TAC) >>
+  ‘REAL_SUM_IMAGE (λy. cap_term (a y) (b y)) C =
+   REAL_SUM_IMAGE (λy. bdmc_mi_term (1 / 2) (1 / 2) (a y) (b y)) C’
+    by (irule REAL_SUM_IMAGE_EQ >> simp[cap_term_def, bdmc_mi_term_def]) >>
+  pop_assum SUBST1_TAC >>
+  first_assum (qspecl_then [‘pF’, ‘pT’] mp_tac) >>
+  first_x_assum (qspecl_then [‘1 / 2’, ‘1 / 2’] mp_tac) >>
+  simp[] >> rpt (disch_then SUBST1_TAC) >>
+  (* It remains to compare the output entropies *)
+  ‘REAL_SUM_IMAGE (λy. H (m y)) C ≤ REAL_SUM_IMAGE (λy. H (q y)) C’
+    suffices_by REAL_ARITH_TAC >>
+  ‘∀y. y ∈ C ⇒ 2 * H (m y) ≤ H (q y) + H (q (perm y))’
+    by (rpt strip_tac >>
+        ‘perm y ∈ C ∧ perm (perm y) = y ∧ b y = a (perm y) ∧
+         0 ≤ a y ∧ 0 ≤ a (perm y)’ by metis_tac[] >>
+        ‘b (perm y) = a y’ by metis_tac[] >>
+        ‘m y = 1 / 2 * q y + 1 / 2 * q (perm y)’
+          by (qunabbrev_tac ‘m’ >> qunabbrev_tac ‘q’ >> BETA_TAC >>
+              asm_rewrite_tac[] >>
+              ‘pT = 1 - pF’ by REAL_ASM_ARITH_TAC >>
+              pop_assum SUBST1_TAC >> REAL_ARITH_TAC) >>
+        pop_assum SUBST1_TAC >>
+        qunabbrev_tac ‘H’ >> BETA_TAC >>
+        irule xlogx_midpoint_convex >>
+        qunabbrev_tac ‘q’ >> BETA_TAC >> asm_rewrite_tac[] >>
+        conj_tac >> irule REAL_LE_ADD >> conj_tac >>
+        irule REAL_LE_MUL >> asm_rewrite_tac[]) >>
+  ‘REAL_SUM_IMAGE (λy. 2 * H (m y)) C ≤
+   REAL_SUM_IMAGE (λy. H (q y) + H (q (perm y))) C’
+    by (irule REAL_SUM_IMAGE_MONO >> BETA_TAC >> asm_rewrite_tac[] >>
+        metis_tac[]) >>
+  ‘REAL_SUM_IMAGE (λy. H (q (perm y))) C = REAL_SUM_IMAGE (λy. H (q y)) C’
+    by (‘REAL_SUM_IMAGE (λy. H (q y)) C =
+         REAL_SUM_IMAGE ((λy. H (q y)) ∘ perm) C’
+          by (irule REAL_SUM_IMAGE_BIJ >> simp[]) >>
+        simp[o_DEF]) >>
+  qpat_x_assum ‘_ ≤ REAL_SUM_IMAGE _ C’ mp_tac >>
+  asm_simp_tac std_ss [REAL_SUM_IMAGE_ADD, REAL_SUM_IMAGE_CMUL] >>
+  REAL_ARITH_TAC
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* The mutual information between the input and output of a B-DMC, for an     *)
+(* arbitrary input distribution P, as a real sum of bdmc_mi_term.             *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem bdmc_mutual_information_discrete_real[local]:
+  ∀(W : (bool, β) memoryless_channel) (P : bool measure).
+    wf_bdmc W ∧ prob_space (𝕌(:bool), POW 𝕌(:bool), P) ⇒
+    ∃pF pT.
+      0 ≤ pF ∧ 0 ≤ pT ∧ pF + pT = 1 ∧
+      mutual_information_discrete 2 (mcdomain W) (mccodomain W)
+        (λ(x,y). P {x} * mcchannel W x {y}) =
+      Normal (REAL_SUM_IMAGE
+                (λy. bdmc_mi_term pF pT (real (mcchannel W F {y}))
+                                        (real (mcchannel W T {y})))
+                (mccodomain W))
+Proof
+  rpt strip_tac >>
+  ‘mcdomain W = 𝕌(:bool) ∧ FINITE (mccodomain W)’ by fs[wf_bdmc_def] >>
+  ‘∀x. ∃r. P {x} = Normal r ∧ 0 ≤ r ∧ r ≤ 1’
+    by (gen_tac >> drule prob_normal >>
+        disch_then (qspec_then ‘{x}’ mp_tac) >>
+        simp[events_def, measurable_sets_def, prob_def, measure_def,
+             IN_POW]) >>
+  first_assum (qspec_then ‘F’ (qx_choose_then ‘rF’ strip_assume_tac)) >>
+  first_x_assum (qspec_then ‘T’ (qx_choose_then ‘rT’ strip_assume_tac)) >>
+  qexistsl_tac [‘rF’, ‘rT’] >>
+  ‘rF + rT = 1’
+    by (‘{F} ∪ {T} = 𝕌(:bool)’ by rw[EXTENSION] >>
+        drule PROB_ADDITIVE >>
+        disch_then (qspecl_then [‘{F}’, ‘{T}’, ‘𝕌(:bool)’] mp_tac) >>
+        drule PROB_UNIV >>
+        simp[events_def, measurable_sets_def, prob_def, measure_def,
+             p_space_def, m_space_def, IN_POW, extreal_add_eq,
+             extreal_of_num_def]) >>
+  simp[] >>
+  ‘∃w. ∀x y. y ∈ mccodomain W ⇒
+             mcchannel W x {y} = Normal (w x y) ∧ 0 ≤ w x y’
+    by (qexists_tac ‘λx y. real (mcchannel W x {y})’ >>
+        metis_tac[wf_bdmc_real_pmf]) >>
+  ‘∀x. P {x} = Normal (if x then rT else rF)’ by (Cases >> simp[]) >>
+  (* The marginals of the joint mass function *)
+  ‘∀x. ∑ (λy. P {x} * mcchannel W x {y}) (mccodomain W) = P {x}’
+    by (gen_tac >>
+        qpat_assum ‘∀x. P {x} = _’ (fn th => REWRITE_TAC[th]) >>
+        qspecl_then [‘mccodomain W’] mp_tac EXTREAL_SUM_IMAGE_CMUL >>
+        simp[wf_bdmc_mcchannel_sum_1]) >>
+  ‘∀y. y ∈ mccodomain W ⇒
+       ∑ (λx. P {x} * mcchannel W x {y}) {T; F} =
+       Normal (rF * w F y + rT * w T y)’
+    by (rpt strip_tac >>
+        DEP_REWRITE_TAC[EXTREAL_SUM_IMAGE_BOOL] >>
+        simp[extreal_mul_eq, extreal_add_eq] >> REAL_ARITH_TAC) >>
+  qpat_x_assum ‘∀x. P {x} = _’ assume_tac >>
+  DEP_REWRITE_TAC[mutual_information_discrete_alt] >>
+  conj_tac
+  >- (simp[] >> rpt strip_tac >> Cases_on ‘x’ >>
+      fs[extreal_mul_eq, extreal_of_num_def, extreal_le_eq,
+         REAL_LE_MUL]) >>
+  pop_assum kall_tac >>
+  simp[LET_THM, UNIV_BOOL] >>
+  qabbrev_tac ‘g = λ(x : bool) y.
+                     Normal ((if x then rT else rF) * w x y *
+                             logr 2 (w x y / (rF * w F y + rT * w T y)))’ >>
+  irule EQ_TRANS >>
+  qexists_tac ‘∑ (λz. g (FST z) (SND z)) ({T; F} × mccodomain W)’ >>
+  conj_tac
+  >- (irule EXTREAL_SUM_IMAGE_EQ' >> simp[FINITE_CROSS, FORALL_PROD] >>
+      qx_genl_tac [‘x’, ‘y’] >> strip_tac >>
+      qpat_assum ‘∀y. y ∈ _ ⇒ ∑ _ _ = _’ (drule_then SUBST1_TAC) >>
+      qabbrev_tac ‘px = if x then rT else rF’ >>
+      qabbrev_tac ‘D = rF * w F y + rT * w T y’ >>
+      ‘0 ≤ px ∧ 0 ≤ w x y’ by (Cases_on ‘x’ >> simp[Abbr ‘px’]) >>
+      ‘P {x} = Normal px’ by (Cases_on ‘x’ >> simp[Abbr ‘px’]) >>
+      ‘P {x} * mcchannel W x {y} = Normal (px * w x y)’
+        by simp[extreal_mul_eq] >>
+      pop_assum SUBST1_TAC >> pop_assum SUBST1_TAC >>
+      simp[Abbr ‘g’] >>
+      Cases_on ‘px * w x y = 0’
+      >- simp[extreal_mul_eq, normal_0] >>
+      ‘0 < px ∧ 0 < w x y’
+        by (fs[REAL_ENTIRE] >> REAL_ASM_ARITH_TAC) >>
+      ‘0 < D’
+        by (‘0 ≤ rF * w F y ∧ 0 ≤ rT * w T y’ by simp[REAL_LE_MUL] >>
+            ‘0 < px * w x y’ by simp[REAL_LT_MUL] >>
+            Cases_on ‘x’ >> fs[Abbr ‘px’, Abbr ‘D’] >> REAL_ASM_ARITH_TAC) >>
+      ‘D * px ≠ 0’ by (simp[REAL_ENTIRE] >> REAL_ASM_ARITH_TAC) >>
+      ‘px * w x y / (D * px) = w x y / D’
+        by (‘D * px = px * D’ by REAL_ARITH_TAC >>
+            pop_assum SUBST1_TAC >> irule REAL_DIV_LMUL_CANCEL >>
+            REAL_ASM_ARITH_TAC) >>
+      simp[extreal_mul_eq, extreal_div_eq, extreal_logr_def]) >>
+  ‘∑ (λz. g (FST z) (SND z)) ({T; F} × mccodomain W) =
+   ∑ (λx. ∑ (g x) (mccodomain W)) {T; F}’
+    by (CONV_TAC SYM_CONV >>
+        irule EXTREAL_SUM_IMAGE_SUM_IMAGE >>
+        simp[Abbr ‘g’]) >>
+  pop_assum SUBST1_TAC >>
+  DEP_REWRITE_TAC[EXTREAL_SUM_IMAGE_BOOL] >>
+  conj_tac
+  >- (gen_tac >> irule EXTREAL_SUM_IMAGE_NOT_NEGINF >> simp[Abbr ‘g’]) >>
+  simp[Abbr ‘g’, EXTREAL_SUM_IMAGE_NORMAL, extreal_add_eq,
+       GSYM REAL_SUM_IMAGE_ADD] >>
+  irule REAL_SUM_IMAGE_EQ >> simp[] >>
+  rpt strip_tac >>
+  ‘real (mcchannel W F {x}) = w F x ∧ real (mcchannel W T {x}) = w T x’
+    by simp[] >>
+  simp[bdmc_mi_term_def] >> REAL_ARITH_TAC
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* For a symmetric B-DMC, the symmetric capacity equals the channel capacity, *)
+(* i.e. the uniform input distribution maximizes the mutual information       *)
+(* between the input and output. This is stated without proof in Erdal        *)
+(* Arıkan (2009), Section I-A, p. 1, and is Exercise 10.10 of Information     *)
+(* Theory, Inference, and Learning Algorithms by David J.C. MacKay.           *)
+(*                                                                            *)
+(* Proof idea: by symmetry, the mutual information for input probabilities    *)
+(* (pF, pT) is a constant minus the sum of q log q over the output            *)
+(* distribution q, and averaging q over the pairs y, perm y yields the        *)
+(* output distribution for the uniform input. By convexity of t log t, this   *)
+(* averaging cannot increase the sum of q log q.                              *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem symmetric_bdmc_channel_capacity_discrete:
+  ∀W : (bool, β) memoryless_channel.
+    is_symmetric_bdmc W ⇒
+    channel_capacity_discrete W = symmetric_capacity W
+Proof
+  rw[is_symmetric_bdmc_def] >>
+  ‘mcdomain W = 𝕌(:bool) ∧ FINITE (mccodomain W)’ by fs[wf_bdmc_def] >>
+  PURE_REWRITE_TAC[channel_capacity_discrete_def] >> asm_rewrite_tac[] >>
+  REWRITE_TAC[GSYM extrealTheory.le_antisym] >> conj_tac
+  >- (* The uniform input distribution is optimal *)
+     (rw[sup_le] >>
+      RULE_ASSUM_TAC (REWRITE_RULE [GSYM UNIV_BOOL]) >>
+      REWRITE_TAC[GSYM UNIV_BOOL] >>
+      drule_all bdmc_mutual_information_discrete_real >> strip_tac >>
+      qpat_x_assum ‘mutual_information_discrete _ _ _ _ = _’ mp_tac >>
+      qpat_assum ‘mcdomain W = _’ (fn th => REWRITE_TAC[th]) >>
+      disch_then SUBST1_TAC >>
+      drule symmetric_capacity_real_sum >> disch_then SUBST1_TAC >>
+      REWRITE_TAC[extreal_le_eq] >>
+      qspecl_then [‘mccodomain W’, ‘λy. real (mcchannel W F {y})’,
+                   ‘λy. real (mcchannel W T {y})’, ‘perm’, ‘pF’, ‘pT’]
+        mp_tac bdmc_mi_term_sum_le_cap_term >>
+      BETA_TAC >> disch_then irule >> asm_rewrite_tac[] >>
+      rpt strip_tac >> metis_tac[wf_bdmc_real_pmf]) >>
+  (* The uniform input distribution is one of the input distributions *)
+  irule le_sup_imp >>
+  CONV_TAC (REWR_CONV (GSYM SPECIFICATION)) >>
+  REWRITE_TAC[GSPECIFICATION] >> BETA_TAC >> REWRITE_TAC[PAIR_EQ] >>
+  qexists_tac ‘uniform_distribution (𝕌(:bool), POW 𝕌(:bool))’ >>
+  conj_tac
+  >- (PURE_REWRITE_TAC[symmetric_capacity_def] >> asm_rewrite_tac[]) >>
+  irule uniform_distribution_finite_prob_space >> simp[]
 QED
