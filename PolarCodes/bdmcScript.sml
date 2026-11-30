@@ -576,10 +576,13 @@ QED
 (* Block 4: apply_channel_prob_space & symmetric_capacity_bdmc_sum           *)
 (* ------------------------------------------------------------------------- *)
 
-(* Well-formedness of the joint input-output probability space induced by a
-   B-DMC W and any input probability distribution P on (mcdomain W, POW (mcdomain W)).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Well-formedness of the joint input-output probability space induced by a   *)
+(* B-DMC W and any input probability distribution P on                        *)
+(* (mcdomain W, POW (mcdomain W)).                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem prob_space_apply_channel_prob_space:
   ∀(W : (bool, β) memoryless_channel) P.
     wf_bdmc W ∧ prob_space (mcdomain W, POW (mcdomain W), P) ⇒
@@ -2647,4 +2650,123 @@ Proof
   conj_tac
   >- (PURE_REWRITE_TAC[symmetric_capacity_def] >> asm_rewrite_tac[]) >>
   irule uniform_distribution_finite_prob_space >> simp[]
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* If the bijection tau of C satisfies f (tau y) = g y, and the pair          *)
+(* (f (tau y), g (tau y)) is a rearrangement of (f y, g y), then some         *)
+(* self-inverse map p of C satisfies g y = f (p y). p is tau on outputs with  *)
+(* f y < g y, the inverse of tau on outputs with g y < f y, and the identity  *)
+(* on outputs with f y = g y.                                                 *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem column_bij_involution[local]:
+  ∀C (f : β -> extreal) g tau.
+    BIJ tau C C ∧
+    (∀y. y ∈ C ⇒ f (tau y) = g y) ∧
+    (∀y. y ∈ C ⇒ (f (tau y) = f y ∧ g (tau y) = g y) ∨
+                 (f (tau y) = g y ∧ g (tau y) = f y)) ⇒
+    ∃p. (∀y. y ∈ C ⇒ p y ∈ C ∧ p (p y) = y) ∧
+        ∀y. y ∈ C ⇒ g y = f (p y)
+Proof
+  rpt strip_tac >>
+  qexists_tac ‘λy. if f y < g y then tau y
+                   else if g y < f y then LINV tau C y else y’ >>
+  ‘∀y. y ∈ C ⇒ tau y ∈ C’ by fs[BIJ_DEF, INJ_DEF] >>
+  ‘∀y. y ∈ C ⇒ LINV tau C y ∈ C ∧ tau (LINV tau C y) = y’
+    by metis_tac[BIJ_LINV_BIJ, BIJ_DEF, INJ_DEF, BIJ_LINV_INV] >>
+  ‘∀y. y ∈ C ⇒ LINV tau C (tau y) = y’ by metis_tac[BIJ_DEF, LINV_DEF] >>
+  ‘∀y. y ∈ C ∧ f y < g y ⇒ g (tau y) < f (tau y)’
+    by metis_tac[lt_refl] >>
+  ‘∀y. y ∈ C ∧ g y < f y ⇒ f (LINV tau C y) < g (LINV tau C y) ∧
+                           f (LINV tau C y) = g y’
+    by (rpt gen_tac >> strip_tac >>
+        ‘LINV tau C y ∈ C ∧ tau (LINV tau C y) = y’ by metis_tac[] >>
+        metis_tac[lt_refl]) >>
+  rw[] >> metis_tac[lt_antisym, lt_total, lt_refl]
+QED
+
+(* -------------------------------------------------------------------------- *)
+(* Equivalence of is_symmetric_bdmc with the definition of a symmetric        *)
+(* channel in Information Theory, Inference, and Learning Algorithms by David *)
+(* J.C. MacKay, Section 10.6: the set of outputs can be partitioned into      *)
+(* subsets in such a way that for each subset the matrix of transition        *)
+(* probabilities has the property that each row (if more than 1) is a         *)
+(* permutation of each other row and each column is a permutation of each     *)
+(* other column.                                                              *)
+(*                                                                            *)
+(* As in MacKay, the rows of the matrix are indexed by outputs y and the      *)
+(* columns by inputs x, so the row of y is (W(y|F), W(y|T)) and the column of *)
+(* x restricted to the subset S is (W(y|x)) for y ∈ S. Two rows of length 2   *)
+(* are permutations of each other when they are equal or swapped. The column  *)
+(* for T being a permutation of the column for F is expressed as a bijection *)
+(* sigma of S with W(y|T) = W(sigma y|F). The subsets of the partition P are  *)
+(* nonempty, pairwise disjoint, and have union the output alphabet.           *)
+(*                                                                            *)
+(* Written by Claude                                                          *)
+(* -------------------------------------------------------------------------- *)
+Theorem is_symmetric_bdmc_mackay:
+  ∀W : (bool, β) memoryless_channel.
+    is_symmetric_bdmc W ⇔
+    wf_bdmc W ∧
+    ∃P. BIGUNION P = mccodomain W ∧ ∅ ∉ P ∧
+        (∀S1 S2. S1 ∈ P ∧ S2 ∈ P ∧ S1 ≠ S2 ⇒ DISJOINT S1 S2) ∧
+        ∀S. S ∈ P ⇒
+            (∀y1 y2. y1 ∈ S ∧ y2 ∈ S ⇒
+                     (mcchannel W F {y2} = mcchannel W F {y1} ∧
+                      mcchannel W T {y2} = mcchannel W T {y1}) ∨
+                     (mcchannel W F {y2} = mcchannel W T {y1} ∧
+                      mcchannel W T {y2} = mcchannel W F {y1})) ∧
+            ∃sigma. BIJ sigma S S ∧
+                    ∀y. y ∈ S ⇒
+                        mcchannel W T {y} = mcchannel W F {sigma y}
+Proof
+  rw[is_symmetric_bdmc_def] >> Cases_on ‘wf_bdmc W’ >> simp[] >>
+  eq_tac >> strip_tac
+  >- (* Partition the outputs into the pairs {y; perm y} *)
+     (qexists_tac ‘IMAGE (λy. {y; perm y}) (mccodomain W)’ >>
+      rpt conj_tac
+      >- (rw[EXTENSION, IN_BIGUNION, PULL_EXISTS] >> metis_tac[])
+      >- simp[EXTENSION]
+      >- (rw[DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
+      simp[PULL_EXISTS] >> gen_tac >> strip_tac >>
+      ‘mcchannel W F {perm y} = mcchannel W T {y} ∧
+       mcchannel W T {perm y} = mcchannel W F {y}’ by metis_tac[] >>
+      conj_tac >- (rw[] >> fs[]) >>
+      qexists_tac ‘perm’ >>
+      rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+  (* Glue the column bijections of the subsets together *)
+  ‘∀S. ∃sigma. S ∈ P ⇒ BIJ sigma S S ∧
+                       ∀y. y ∈ S ⇒
+                           mcchannel W T {y} = mcchannel W F {sigma y}’
+    by metis_tac[] >>
+  pop_assum (qx_choose_then ‘sig’ assume_tac o
+             SIMP_RULE bool_ss [SKOLEM_THM]) >>
+  ‘∀y. ∃S. y ∈ mccodomain W ⇒ S ∈ P ∧ y ∈ S’
+    by (qpat_x_assum ‘BIGUNION P = _’ (assume_tac o GSYM) >>
+        rw[IN_BIGUNION] >> metis_tac[]) >>
+  pop_assum (qx_choose_then ‘blk’ assume_tac o
+             SIMP_RULE bool_ss [SKOLEM_THM]) >>
+  ‘∀S y. S ∈ P ∧ y ∈ S ⇒ y ∈ mccodomain W’
+    by (qpat_x_assum ‘BIGUNION P = _’ (assume_tac o GSYM) >>
+        rw[IN_BIGUNION] >> metis_tac[]) >>
+  ‘∀S y. S ∈ P ∧ y ∈ S ⇒ blk y = S’ by metis_tac[IN_DISJOINT] >>
+  ‘∀y. y ∈ mccodomain W ⇒ sig (blk y) y ∈ blk y’
+    by metis_tac[BIJ_DEF, INJ_DEF] >>
+  qspecl_then [‘mccodomain W’, ‘λy. mcchannel W F {y}’,
+               ‘λy. mcchannel W T {y}’, ‘λy. sig (blk y) y’]
+    mp_tac column_bij_involution >>
+  BETA_TAC >> impl_tac
+  >- (rpt conj_tac
+      >- (rw[BIJ_DEF, INJ_DEF, SURJ_DEF]
+          >- metis_tac[]
+          >- metis_tac[BIJ_DEF, INJ_DEF]
+          >- metis_tac[] >>
+          ‘∃y'. y' ∈ blk x ∧ sig (blk x) y' = x’
+            by metis_tac[BIJ_DEF, SURJ_DEF] >>
+          metis_tac[])
+      >- metis_tac[] >>
+      metis_tac[]) >>
+  metis_tac[]
 QED
