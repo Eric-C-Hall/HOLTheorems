@@ -1,4 +1,5 @@
 *.sig
+.claude
 .hol
 .holobjs
 .HOLMK

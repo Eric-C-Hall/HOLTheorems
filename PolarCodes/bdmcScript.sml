@@ -42,9 +42,11 @@ end;
 (* Block 1: memoryless_channel Quotient Helpers & Finite Sum Utilities       *)
 (* ------------------------------------------------------------------------- *)
 
-(* Every abstract memoryless_channel has a well-formed representation.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Every abstract memoryless_channel has a well-formed representation.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_memoryless_channel_REP[simp]:
   ∀W : (α, β) memoryless_channel.
     wf_memoryless_channel (memoryless_channel_REP W)
@@ -54,9 +56,11 @@ Proof
   simp[memoryless_channelequiv_def]
 QED
 
-(* Left inverse property of memoryless_channel_ABS on memoryless_channel_REP.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Left inverse property of memoryless_channel_ABS on memoryless_channel_REP. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem memoryless_channel_ABS_REP[simp]:
   ∀W : (α, β) memoryless_channel.
     memoryless_channel_ABS (memoryless_channel_REP W) = W
@@ -66,9 +70,11 @@ Proof
   simp[]
 QED
 
-(* Representation-of-abstraction identity for well-formed channel triples.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Representation-of-abstraction identity for well-formed channel triples.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem memoryless_channel_REP_ABS:
   ∀r : (α -> bool) # (β algebra) # (α -> β measure).
     wf_memoryless_channel r ⇒
@@ -80,10 +86,12 @@ Proof
   simp[memoryless_channelequiv_def]
 QED
 
-(* Extensionality of abstract memoryless channels via domain, sigma-algebra,
-   and transition kernel.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extensionality of abstract memoryless channels via domain, sigma-algebra,  *)
+(* and transition kernel.                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem memoryless_channel_component_equality:
   ∀W1 W2 : (α, β) memoryless_channel.
     W1 = W2 ⇔
@@ -97,9 +105,11 @@ Proof
   metis_tac[memoryless_channel_ABS_REP]
 QED
 
-(* Alias for memoryless_channel extensionality theorem.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Alias for memoryless_channel extensionality theorem.                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem memoryless_channel_EQ_THM:
   ∀W1 W2 : (α, β) memoryless_channel.
     W1 = W2 ⇔
@@ -110,9 +120,11 @@ Proof
   simp[memoryless_channel_component_equality]
 QED
 
-(* Projections of memoryless_channel_ABS on a well-formed representation.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Projections of memoryless_channel_ABS on a well-formed representation.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem memoryless_channel_ABS_accessors:
   ∀r : (α -> bool) # (β algebra) # (α -> β measure).
     wf_memoryless_channel r ⇒
@@ -127,9 +139,11 @@ Proof
      mcchannel_def, mcprob_space_def, memoryless_channel_REP_ABS]
 QED
 
-(* Unpacked projections of memoryless_channel_ABS on an explicit triple.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unpacked projections of memoryless_channel_ABS on an explicit triple.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem memoryless_channel_ABS_triple_accessors:
   ∀(dom : α -> bool) (sig : β algebra) (ch : α -> β measure).
     wf_memoryless_channel (dom, sig, ch) ⇒
@@ -145,10 +159,12 @@ Proof
        mcchannel0_def]
 QED
 
-(* Rewrites a filtered extreal sum over {y | y ∈ s ∧ P y} into an if-guarded
-   sum over s.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Rewrites a filtered extreal sum over {y | y ∈ s ∧ P y} into an if-guarded  *)
+(* sum over s.                                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EXTREAL_SUM_IMAGE_FILTER:
   ∀s P (f : α -> extreal).
     FINITE s ∧
@@ -169,9 +185,11 @@ Proof
   >- (disj2_tac >> rw[extreal_of_num_def])
 QED
 
-(* Explicit two-point expansion of an extreal sum over UNIV(:bool).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit two-point expansion of an extreal sum over UNIV(:bool).           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EXTREAL_SUM_IMAGE_BOOL[local]:
   (∀f : bool -> extreal. (∀b. f b ≠ −∞) ⇒ ∑ f 𝕌(:bool) = f T + f F) ∧
   (∀f : bool -> extreal. (∀b. f b ≠ −∞) ⇒ ∑ f {T; F} = f T + f F)
@@ -181,9 +199,11 @@ Proof
   simp[EXTREAL_SUM_IMAGE_SING, DELETE_NON_ELEMENT_RWT]
 QED
 
-(* Explicit three-point expansion of an extreal sum over {E_T; E_F; Erasure}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit three-point expansion of an extreal sum over {E_T; E_F; Erasure}. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EXTREAL_SUM_IMAGE_ERASURE_BIT[local]:
   ∀f : erasure_bit -> extreal.
     (∀y. f y ≠ −∞) ⇒ ∑ f {E_T; E_F; Erasure} = f E_T + (f E_F + f Erasure)
@@ -195,9 +215,11 @@ Proof
   simp[EXTREAL_SUM_IMAGE_SING, DELETE_NON_ELEMENT_RWT]
 QED
 
-(* Reindexing a finite extreal sum along a bijection f : s -> t.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Reindexing a finite extreal sum along a bijection f : s -> t.              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EXTREAL_SUM_IMAGE_BIJ:
   ∀(s : α -> bool) (t : β -> bool) (f : α -> β) (g : β -> extreal).
     FINITE s ∧ BIJ f s t ∧
@@ -2728,15 +2750,20 @@ Proof
   >- (* Partition the outputs into the pairs {y; perm y} *)
      (qexists_tac ‘IMAGE (λy. {y; perm y}) (mccodomain W)’ >>
       rpt conj_tac
-      >- (rw[EXTENSION, IN_BIGUNION, PULL_EXISTS] >> metis_tac[])
+      >- (simp[Once EXTENSION, PULL_EXISTS] >> metis_tac[])
       >- simp[EXTENSION]
-      >- (rw[DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
-      simp[PULL_EXISTS] >> gen_tac >> strip_tac >>
-      ‘mcchannel W F {perm y} = mcchannel W T {y} ∧
-       mcchannel W T {perm y} = mcchannel W F {y}’ by metis_tac[] >>
-      conj_tac >- (rw[] >> fs[]) >>
-      qexists_tac ‘perm’ >>
-      rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+      >- (simp[PULL_EXISTS] >> rpt strip_tac >>
+          fs[DISJOINT_DEF, Once EXTENSION] >> metis_tac[]) >>
+      simp[PULL_EXISTS] >> qx_gen_tac ‘a’ >> strip_tac >>
+      ‘perm a ∈ mccodomain W ∧ perm (perm a) = a’ by fs[] >>
+      ‘mcchannel W T {perm a} = mcchannel W F {a}’
+        by (qpat_assum ‘∀y. _ ⇒ mcchannel W T _ = _’
+              (qspec_then ‘perm a’ mp_tac) >> simp[]) >>
+      ‘mcchannel W T {a} = mcchannel W F {perm a}’ by fs[] >>
+      qexists_tac ‘perm’ >> rpt conj_tac
+      >- (rpt strip_tac >> gvs[])
+      >- (rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+      rpt strip_tac >> gvs[]) >>
   (* Glue the column bijections of the subsets together *)
   ‘∀S. ∃sigma. S ∈ P ⇒ BIJ sigma S S ∧
                        ∀y. y ∈ S ⇒
@@ -2762,12 +2789,24 @@ Proof
   >- (rpt conj_tac
       >- (rw[BIJ_DEF, INJ_DEF, SURJ_DEF]
           >- metis_tac[]
-          >- metis_tac[BIJ_DEF, INJ_DEF]
+          >- (‘blk (sig (blk y) y) = blk y ∧
+               blk (sig (blk y') y') = blk y'’ by metis_tac[] >>
+              ‘blk y = blk y'’ by metis_tac[] >>
+              ‘blk y ∈ P ∧ y ∈ blk y ∧ y' ∈ blk y’ by metis_tac[] >>
+              metis_tac[BIJ_DEF, INJ_DEF])
           >- metis_tac[] >>
-          ‘∃y'. y' ∈ blk x ∧ sig (blk x) y' = x’
+          ‘∃z. z ∈ blk x ∧ sig (blk x) z = x’
             by metis_tac[BIJ_DEF, SURJ_DEF] >>
-          metis_tac[])
-      >- metis_tac[] >>
-      metis_tac[]) >>
+          qexists_tac ‘z’ >> metis_tac[])
+      >- (rpt strip_tac >> ‘blk y ∈ P ∧ y ∈ blk y’ by fs[] >>
+          qpat_assum ‘∀S. S ∈ P ⇒ BIJ (sig S) S S ∧ _’
+            (qspec_then ‘blk y’ mp_tac) >> simp[]) >>
+      rpt strip_tac >> ‘blk y ∈ P ∧ y ∈ blk y’ by fs[] >>
+      ‘sig (blk y) y ∈ blk y’ by fs[] >>
+      qpat_x_assum ‘∀S. S ∈ P ⇒ (∀y1 y2. _) ∧ _’
+        (qspec_then ‘blk y’ mp_tac) >>
+      simp[] >>
+      disch_then (qspecl_then [‘y’, ‘sig (blk y) y’] mp_tac o CONJUNCT1) >>
+      simp[]) >>
   metis_tac[]
 QED
