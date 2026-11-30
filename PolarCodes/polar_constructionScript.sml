@@ -1,13 +1,13 @@
-(* ========================================================================= *)
-(*   Polar Code Construction Algorithms & Complexity (Erdal Arıkan, 2009,    *)
-(*   arXiv:0807.3917, Section I-C.6, Section III-B Eq. 38, & Section IX):    *)
-(*     Part 1: Exact O(N) BEC Polar Code Construction via Eq. (38) and       *)
-(*             Deterministic Linear-Time Median-of-Medians Selection.        *)
-(*     Part 2: Generic B-DMC Statistical / Monte-Carlo Polar Code            *)
-(*             Construction via Eq. (79) and Fast Butterfly SC Decoding.     *)
-(*                                                                           *)
-(*   Written by Gemini (Google DeepMind AI agent).                           *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Polar Code Construction Algorithms & Complexity (Erdal Arıkan, 2009,     *)
+(*   arXiv:0807.3917, Section I-C.6, Section III-B Eq. 38, & Section IX):     *)
+(*     Part 1: Exact O(N) BEC Polar Code Construction via Eq. (38) and        *)
+(*             Deterministic Linear-Time Median-of-Medians Selection.         *)
+(*     Part 2: Generic B-DMC Statistical / Monte-Carlo Polar Code             *)
+(*             Construction via Eq. (79) and Fast Butterfly SC Decoding.      *)
+(*                                                                            *)
+(*   Written by Gemini (Google DeepMind AI agent).                            *)
+(* ========================================================================== *)
 
 Theory polar_construction
 
@@ -30,24 +30,28 @@ val _ = hide "W";
 val _ = hide "S";
 val _ = hide "K";
 
-(* ------------------------------------------------------------------------- *)
-(* Part 1, Block 1: Level-by-Level BEC Bhattacharyya Vector Recursion        *)
-(* (Erdal Arıkan, 2009, arXiv:0807.3917, Section III-B Eq. 38 & Section IX)  *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 1, Block 1: Level-by-Level BEC Bhattacharyya Vector Recursion         *)
+(* (Erdal Arıkan, 2009, arXiv:0807.3917, Section III-B Eq. 38 & Section IX)   *)
+(* -------------------------------------------------------------------------- *)
 
-(* Recursive O(N) level-by-level computation of all 2^n BEC split-channel
-   Bhattacharyya parameters via Arıkan Eq. (38): z |-> [2*z - z^2; z^2].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Recursive O(N) level-by-level computation of all 2^n BEC split-channel     *)
+(* Bhattacharyya parameters via Arıkan Eq. (38): z |-> [2*z - z^2; z^2].      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition bec_bhattacharyya_vec_def:
   bec_bhattacharyya_vec (eps : real) 0 = [eps] ∧
   bec_bhattacharyya_vec eps (SUC n) =
     FLAT (MAP (λz. [2 * z - z * z; z * z]) (bec_bhattacharyya_vec eps n))
 End
 
-(* Length doubling of FLAT (MAP (\z. [f z; g z]) xs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length doubling of FLAT (MAP (\z. [f z; g z]) xs).                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_FLAT_MAP_PAIR[local]:
   ∀(f : α -> β) (g : α -> β) xs.
     LENGTH (FLAT (MAP (λz. [f z; g z]) xs)) = 2 * LENGTH xs
@@ -55,9 +59,11 @@ Proof
   gen_tac >> gen_tac >> Induct_on ‘xs’ >> simp[]
 QED
 
-(* Element indexing into FLAT (MAP (\z. [f z; g z]) xs) by parity of k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Element indexing into FLAT (MAP (\z. [f z; g z]) xs) by parity of k.       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EL_FLAT_MAP_PAIR[local]:
   ∀(f : α -> β) (g : α -> β) xs k.
     k < 2 * LENGTH xs ⇒
@@ -81,9 +87,11 @@ Proof
   simp[]
 QED
 
-(* Length of bec_bhattacharyya_vec eps n is always 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length of bec_bhattacharyya_vec eps n is always 2 ** n.                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_bhattacharyya_vec_length[simp]:
   ∀(eps : real) n. LENGTH (bec_bhattacharyya_vec eps n) = 2 ** n
 Proof
@@ -91,10 +99,12 @@ Proof
   simp[bec_bhattacharyya_vec_def, LENGTH_FLAT_MAP_PAIR, arithmeticTheory.EXP]
 QED
 
-(* Every entry of bec_bhattacharyya_vec eps n lies in [0, 1] whenever
-   0 <= eps <= 1.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Every entry of bec_bhattacharyya_vec eps n lies in [0, 1] whenever 0 <=    *)
+(* eps <= 1.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_bhattacharyya_vec_bounds:
   ∀(eps : real) n i.
     0 ≤ eps ∧ eps ≤ 1 ∧ i < 2 ** n ⇒
@@ -128,11 +138,13 @@ Proof
      rw[] >> REAL_ASM_ARITH_TAC
 QED
 
-(* Polymorphic BEC correctness: for any channel W satisfying is_bec W with
-   bec_erasure_prob W = Normal eps, entry i of bec_bhattacharyya_vec eps n
-   equals bhattacharyya (split_channel W (2 ** n) i).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polymorphic BEC correctness: for any channel W satisfying is_bec W with    *)
+(* bec_erasure_prob W = Normal eps, entry i of bec_bhattacharyya_vec eps n    *)
+(* equals bhattacharyya (split_channel W (2 ** n) i).                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_bhattacharyya_vec_is_bec:
   ∀(W : (bool, β) memoryless_channel) (eps : real) n.
     is_bec W ∧ bec_erasure_prob W = Normal eps ⇒
@@ -185,10 +197,13 @@ Proof
          ASM_REWRITE_TAC[extreal_mul_eq, extreal_pow_def, realTheory.POW_2])
 QED
 
-(* Canonical BEC Bhattacharyya vector correctness theorem specialized to
-   binary_erasure_channel (Normal eps) (Erdal Arıkan, 2009, Section IX & Eq. 38).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Canonical BEC Bhattacharyya vector correctness theorem specialized to      *)
+(* binary_erasure_channel (Normal eps) (Erdal Arıkan, 2009, Section IX & Eq.  *)
+(* 38).                                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_bhattacharyya_vec_correct:
   ∀(eps : real) n.
     0 ≤ eps ∧ eps ≤ 1 ⇒
@@ -209,59 +224,71 @@ Proof
   simp[Excl "bec_split_channel_pow2_step", Excl "is_bec_split_channel_pow2"]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Part 1, Block 2: Deterministic Linear-Time Median-of-Medians Selection    *)
-(* (Blum, Floyd, Pratt, Rivest, & Tarjan, 1973)                              *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 1, Block 2: Deterministic Linear-Time Median-of-Medians Selection     *)
+(* (Blum, Floyd, Pratt, Rivest, & Tarjan, 1973)                               *)
+(* -------------------------------------------------------------------------- *)
 
-(* Insertion step for sorting small real chunks (<= 5 or <= 30 elements)
-   with explicit comparison accounting.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Insertion step for sorting small real chunks (<= 5 or <= 30 elements) with *)
+(* explicit comparison accounting.                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition isort_insert_def:
   isort_insert (x : real) [] = [x] ∧
   isort_insert x (y :: ys) =
     if x ≤ y then x :: y :: ys else y :: isort_insert x ys
 End
 
-(* Insertion sort on real lists (applied only to <= 5-element chunks and
-   <= 30-element base cases of Median-of-Medians).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Insertion sort on real lists (applied only to <= 5-element chunks and <=   *)
+(* 30-element base cases of Median-of-Medians).                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition isort_real_def:
   isort_real ([] : real list) = [] ∧
   isort_real (x :: xs) = isort_insert x (isort_real xs)
 End
 
-(* Exact comparison count of isort_insert.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact comparison count of isort_insert.                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition isort_insert_cost_def:
   isort_insert_cost (x : real) [] = 0 : num ∧
   isort_insert_cost x (y :: ys) =
     1 + (if x ≤ y then 0 else isort_insert_cost x ys)
 End
 
-(* Exact comparison count of isort_real.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact comparison count of isort_real.                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition isort_real_cost_def:
   isort_real_cost ([] : real list) = 0 : num ∧
   isort_real_cost (x :: xs) =
     isort_insert_cost x (isort_real xs) + isort_real_cost xs
 End
 
-(* Median of a small chunk c (at middle index LENGTH c DIV 2 after sorting).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Median of a small chunk c (at middle index LENGTH c DIV 2 after sorting).  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition chunk_median_def:
   chunk_median (c : real list) : real =
     EL (LENGTH c DIV 2) (isort_real c)
 End
 
-(* Partition a real list into contiguous groups of at most 5 elements.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Partition a real list into contiguous groups of at most 5 elements.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition chunks5_def:
   chunks5 (xs : real list) : real list list =
     if NULL xs then []
@@ -270,10 +297,12 @@ Termination
   WF_REL_TAC ‘measure LENGTH’ >> Cases >> simp[]
 End
 
-(* Strict length decrease of chunks5 whenever LENGTH l > 30
-   (helper for Median-of-Medians termination).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strict length decrease of chunks5 whenever LENGTH l > 30 (helper for       *)
+(* Median-of-Medians termination).                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem chunks5_length_lt[local]:
   ∀l : real list. ¬(LENGTH l ≤ 30) ⇒ LENGTH (chunks5 l) < LENGTH l
 Proof
@@ -290,13 +319,15 @@ Proof
   simp[] >> decide_tac
 QED
 
-(* Deterministic linear-time Median-of-Medians k-th order-statistic selector
-   (0-indexed: 0 <= k < LENGTH xs).
-   Base case LENGTH xs <= 30 sorts via isort_real; recursive case groups into
-   chunks of 5, recursively selects the median-of-medians pivot p, and
-   partitions 3 ways into lt (< p), eq (= p), and gt (> p).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Deterministic linear-time Median-of-Medians k-th order-statistic selector  *)
+(* (0-indexed: 0 <= k < LENGTH xs). Base case LENGTH xs <= 30 sorts via       *)
+(* isort_real; recursive case groups into chunks of 5, recursively selects    *)
+(* the median-of-medians pivot p, and partitions 3 ways into lt (< p), eq (=  *)
+(* p), and gt (> p).                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mom_select_def:
   mom_select (xs : real list) (k : num) : real =
     if LENGTH xs ≤ 30 then
@@ -319,9 +350,11 @@ Termination
   WF_REL_TAC ‘measure (LENGTH o FST)’ >> rw[chunks5_length_lt]
 End
 
-(* Exact comparison/operation step count of mom_select xs k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact comparison/operation step count of mom_select xs k.                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mom_select_cost_def:
   mom_select_cost (xs : real list) (k : num) : num =
     if LENGTH xs ≤ 30 then
@@ -347,9 +380,11 @@ Termination
   WF_REL_TAC ‘measure (LENGTH o FST)’ >> rw[chunks5_length_lt]
 End
 
-(* Head-cons characterization of SORTED (<=) on :real lists.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Head-cons characterization of SORTED (<=) on :real lists.                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_sorted_cons[local]:
   ∀ys (x : real).
     SORTED (<=) (x :: ys) ⇔ SORTED (<=) ys ∧ ∀y. MEM y ys ⇒ x ≤ y
@@ -357,9 +392,11 @@ Proof
   Induct_on ‘ys’ >> simp[] >> metis_tac[REAL_LE_TRANS]
 QED
 
-(* Permutation, length, and sortedness of isort_insert.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Permutation, length, and sortedness of isort_insert.                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem isort_insert_perm_sorted[local]:
   (∀(x : real) ys. PERM (x :: ys) (isort_insert x ys)) ∧
   (∀(x : real) ys. LENGTH (isort_insert x ys) = SUC (LENGTH ys)) ∧
@@ -377,9 +414,11 @@ Proof
       gvs[] >> res_tac >> REAL_ASM_ARITH_TAC)
 QED
 
-(* Permutation, length, and sortedness of isort_real.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Permutation, length, and sortedness of isort_real.                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem isort_real_perm_sorted[local]:
   ∀(xs : real list).
     PERM xs (isort_real xs) ∧
@@ -393,19 +432,23 @@ Proof
   >> simp[isort_insert_perm_sorted]
 QED
 
-(* Linear bound on isort_insert_cost.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Linear bound on isort_insert_cost.                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem isort_insert_cost_bound[local]:
   ∀(x : real) ys. isort_insert_cost x ys ≤ LENGTH ys
 Proof
   gen_tac >> Induct_on ‘ys’ >> rw[isort_insert_cost_def]
 QED
 
-(* Quadratic upper bound on isort_real_cost (giving <= 5 * LENGTH c on
-   <= 5-element chunks and <= 30 * LENGTH xs on <= 30-element base cases).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Quadratic upper bound on isort_real_cost (giving <= 5 * LENGTH c on <=     *)
+(* 5-element chunks and <= 30 * LENGTH xs on <= 30-element base cases).       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem isort_real_cost_bound[local]:
   ∀(xs : real list). isort_real_cost xs ≤ LENGTH xs * LENGTH xs
 Proof
@@ -416,9 +459,11 @@ Proof
   decide_tac
 QED
 
-(* Exact order-statistic inequalities for EL k s of any sorted real list s.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact order-statistic inequalities for EL k s of any sorted real list s.   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sorted_el_order_stat[local]:
   ∀(s : real list) k.
     SORTED (<=) s ∧ k < LENGTH s ⇒
@@ -440,9 +485,11 @@ Proof
      Cases_on ‘h < EL n s’ >> simp[] >> decide_tac
 QED
 
-(* Order-statistic inequalities for EL k (isort_real xs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Order-statistic inequalities for EL k (isort_real xs).                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem isort_el_order_stat[local]:
   ∀(xs : real list) k.
     k < LENGTH xs ⇒
@@ -465,10 +512,12 @@ Proof
   simp[]
 QED
 
-(* Structural properties of chunks5: flattening, chunk sizes in [1, 5],
-   total chunk count (L + 4) DIV 5, and full 5-chunk count L DIV 5.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Structural properties of chunks5: flattening, chunk sizes in [1, 5], total *)
+(* chunk count (L + 4) DIV 5, and full 5-chunk count L DIV 5.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem chunks5_props[local]:
   ∀(xs : real list).
     FLAT (chunks5 xs) = xs ∧
@@ -502,10 +551,13 @@ Proof
          simp[])
 QED
 
-(* Elementary FILTER counting lemmas (monotone implication, complement sum,
-   inclusion-exclusion, MAP composition, FLAT aggregation, and 3-way real split).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Elementary FILTER counting lemmas (monotone implication, complement sum,   *)
+(* inclusion-exclusion, MAP composition, FLAT aggregation, and 3-way real     *)
+(* split).                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem filter_count_lemmas[local]:
   (∀(P : α -> bool) Q ls.
      (∀x. P x ⇒ Q x) ⇒ LENGTH (FILTER P ls) ≤ LENGTH (FILTER Q ls)) ∧
@@ -541,10 +593,12 @@ Proof
       Cases_on ‘h ≤ p’ >> simp[] >> REAL_ASM_ARITH_TAC)
 QED
 
-(* Each full 5-element chunk c contributes at least 3 elements >= p when
-   p <= chunk_median c, and at least 3 elements <= p when chunk_median c <= p.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Each full 5-element chunk c contributes at least 3 elements >= p when p <= *)
+(* chunk_median c, and at least 3 elements <= p when chunk_median c <= p.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem full5_chunk_three_elements[local]:
   ∀(c : real list) p.
     LENGTH c = 5 ⇒
@@ -571,11 +625,13 @@ Proof
       decide_tac)
 QED
 
-(* Unified DIV 5 / DIV 2 / DIV 10 arithmetic lemma for Median-of-Medians
-   partition cardinality and linear cost recurrence (proved by L = 10*q + r
-   with r in 0..9).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unified DIV 5 / DIV 2 / DIV 10 arithmetic lemma for Median-of-Medians      *)
+(* partition cardinality and linear cost recurrence (proved by L = 10*q + r   *)
+(* with r in 0..9).                                                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mom_div_arith[local]:
   ∀L : num.
     L DIV 10 + ((L + 4) DIV 5) DIV 2 ≤ L DIV 5 ∧
@@ -623,12 +679,14 @@ Proof
   decide_tac
 QED
 
-(* Symmetric 7/10 Median-of-Medians partition bound: whenever p satisfies the
-   median order-statistic inequalities on meds = MAP chunk_median (chunks5 xs),
-   both strict partitions lt = FILTER (\x. x < p) xs and gt = FILTER (\x. p < x) xs
-   have length at most LENGTH xs - 3 * (LENGTH xs DIV 10).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Symmetric 7/10 Median-of-Medians partition bound: whenever p satisfies the *)
+(* median order-statistic inequalities on meds = MAP chunk_median (chunks5    *)
+(* xs), both strict partitions lt = FILTER (\x. x < p) xs and gt = FILTER     *)
+(* (\x. p < x) xs have length at most LENGTH xs - 3 * (LENGTH xs DIV 10).     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mom_pivot_lt_gt_bound[local]:
   ∀(xs : real list) p.
     (let meds = MAP chunk_median (chunks5 xs);
@@ -706,11 +764,13 @@ Proof
       gvs[] >> decide_tac)
 QED
 
-(* Filter-transfer identities when recursing into lt = FILTER (\x. x < p) xs
-   (where the selected value q satisfies q < p) or gt = FILTER (\x. p < x) xs
-   (where the selected value q satisfies p < q).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Filter-transfer identities when recursing into lt = FILTER (\x. x < p) xs  *)
+(* (where the selected value q satisfies q < p) or gt = FILTER (\x. p < x) xs *)
+(* (where the selected value q satisfies p < q).                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem subpartition_filter_identities[local]:
   (∀(p : real) q xs.
      q < p ⇒
@@ -737,12 +797,14 @@ Proof
       simp[] >> REAL_ASM_ARITH_TAC)
 QED
 
-(* Order-statistic correctness of Median-of-Medians selection mom_select:
-   for every non-empty real list xs and 0 <= k < LENGTH xs, mom_select xs k
-   has at most k elements strictly smaller and strictly more than k elements
-   less than or equal to it.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Order-statistic correctness of Median-of-Medians selection mom_select: for *)
+(* every non-empty real list xs and 0 <= k < LENGTH xs, mom_select xs k has   *)
+(* at most k elements strictly smaller and strictly more than k elements less *)
+(* than or equal to it.                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mom_select_order_stat:
   ∀(xs : real list) k.
     k < LENGTH xs ⇒
@@ -819,9 +881,12 @@ Proof
       simp[] >> strip_tac >> decide_tac)
 QED
 
-(* Total chunk-sorting cost across chunks of size <= 5 is at most 5 * LENGTH (FLAT cs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Total chunk-sorting cost across chunks of size <= 5 is at most 5 * LENGTH  *)
+(* (FLAT cs).                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sum_isort_cost_chunks5[local]:
   ∀(cs : real list list).
     EVERY (λc. 1 ≤ LENGTH c ∧ LENGTH c ≤ 5) cs ⇒
@@ -834,10 +899,13 @@ Proof
   decide_tac
 QED
 
-(* Worst-case linear comparison/step bound on Median-of-Medians selection:
-   mom_select_cost xs k <= 280 * LENGTH xs + 1 for ALL real lists xs and indices k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Worst-case linear comparison/step bound on Median-of-Medians selection:    *)
+(* mom_select_cost xs k <= 280 * LENGTH xs + 1 for ALL real lists xs and      *)
+(* indices k.                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mom_select_cost_linear:
   ∀(xs : real list) k.
     mom_select_cost xs k ≤ 280 * LENGTH xs + 1
@@ -889,15 +957,17 @@ Proof
      Cases_on ‘k < LENGTH lt + LENGTH eq’ >> ASM_REWRITE_TAC[] >> decide_tac
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Part 1, Block 3: Tie-Safe Linear-Scan Index Selection & BEC Construction  *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 1, Block 3: Tie-Safe Linear-Scan Index Selection & BEC Construction   *)
+(* -------------------------------------------------------------------------- *)
 
-(* Single linear pass over zs emitting indices in ascending order:
-   every index with z < tau is included, plus the first `quota` indices
-   with z = tau.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Single linear pass over zs emitting indices in ascending order: every      *)
+(* index with z < tau is included, plus the first `quota` indices with z =    *)
+(* tau.                                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition take_threshold_indices_def:
   take_threshold_indices (tau : real) (idx : num) (quota : num) ([] : real list)
     : num list = [] ∧
@@ -910,10 +980,12 @@ Definition take_threshold_indices_def:
       take_threshold_indices tau (SUC idx) quota zs
 End
 
-(* Reusable O(N) tie-safe K-smallest-index selector on any real list zs
-   (shared by bec_polar_construct and Part 2 mc_polar_construct).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Reusable O(N) tie-safe K-smallest-index selector on any real list zs       *)
+(* (shared by bec_polar_construct and Part 2 mc_polar_construct).             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition select_k_smallest_indices_def:
   select_k_smallest_indices (zs : real list) (K : num) : num -> bool =
     if K = 0 then ∅
@@ -925,20 +997,24 @@ Definition select_k_smallest_indices_def:
         set (take_threshold_indices tau 0 (K - c_lt) zs)
 End
 
-(* Exact O(N) BEC polar code information-set constructor for erasure
-   probability eps in [0, 1], blocklength N = 2^n, and dimension K
-   (Erdal Arıkan, 2009, arXiv:0807.3917, Section IX).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact O(N) BEC polar code information-set constructor for erasure          *)
+(* probability eps in [0, 1], blocklength N = 2^n, and dimension K (Erdal     *)
+(* Arıkan, 2009, arXiv:0807.3917, Section IX).                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition bec_polar_construct_def:
   bec_polar_construct (eps : real) (n : num) (K : num) : num -> bool =
     select_k_smallest_indices (bec_bhattacharyya_vec eps n) K
 End
 
-(* Index-range invariant of take_threshold_indices: every emitted index lies
-   in [idx, idx + LENGTH zs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Index-range invariant of take_threshold_indices: every emitted index lies  *)
+(* in [idx, idx + LENGTH zs).                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_threshold_indices_range[local]:
   ∀(zs : real list) tau idx quota i.
     MEM i (take_threshold_indices tau idx quota zs) ⇒
@@ -953,9 +1029,12 @@ Proof
   strip_tac >> first_x_assum drule >> decide_tac
 QED
 
-(* Strictly ascending index emission implies ALL_DISTINCT for take_threshold_indices.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strictly ascending index emission implies ALL_DISTINCT for                 *)
+(* take_threshold_indices.                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_threshold_indices_all_distinct[local]:
   ∀(zs : real list) tau idx quota.
     ALL_DISTINCT (take_threshold_indices tau idx quota zs)
@@ -968,9 +1047,11 @@ Proof
   strip_tac >> drule take_threshold_indices_range >> decide_tac
 QED
 
-(* Exact length of take_threshold_indices whenever quota <= count(= tau).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact length of take_threshold_indices whenever quota <= count(= tau).     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_threshold_indices_length[local]:
   ∀(zs : real list) tau idx quota.
     quota ≤ LENGTH (FILTER (λx. x = tau) zs) ⇒
@@ -985,10 +1066,12 @@ Proof
   Cases_on ‘0 < quota’ >> simp[]
 QED
 
-(* Threshold separation of take_threshold_indices: selected indices have
-   EL r zs <= tau and unselected indices have tau <= EL r zs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Threshold separation of take_threshold_indices: selected indices have EL r *)
+(* zs <= tau and unselected indices have tau <= EL r zs.                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_threshold_indices_sep[local]:
   ∀(zs : real list) tau idx quota r.
     r < LENGTH zs ⇒
@@ -1018,10 +1101,12 @@ Proof
          simp[])
 QED
 
-(* General correctness of select_k_smallest_indices zs K for any real list zs
-   and K <= LENGTH zs (reusable by Part 2 mc_polar_construct).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General correctness of select_k_smallest_indices zs K for any real list zs *)
+(* and K <= LENGTH zs (reusable by Part 2 mc_polar_construct).                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem select_k_smallest_indices_correct:
   ∀(zs : real list) K.
     K ≤ LENGTH zs ⇒
@@ -1067,9 +1152,11 @@ Proof
       simp[] >> ntac 2 strip_tac >> REAL_ASM_ARITH_TAC)
 QED
 
-(* Unconditional [simp] subset property for select_k_smallest_indices.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unconditional [simp] subset property for select_k_smallest_indices.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem select_k_smallest_indices_subset[simp]:
   ∀(zs : real list) K.
     select_k_smallest_indices zs K ⊆ count (LENGTH zs)
@@ -1079,9 +1166,11 @@ Proof
   drule take_threshold_indices_range >> decide_tac
 QED
 
-(* [simp] cardinality rule for select_k_smallest_indices.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* [simp] cardinality rule for select_k_smallest_indices.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_select_k_smallest_indices[simp]:
   ∀(zs : real list) K.
     K ≤ LENGTH zs ⇒ CARD (select_k_smallest_indices zs K) = K
@@ -1090,18 +1179,23 @@ Proof
   drule select_k_smallest_indices_correct >> simp[]
 QED
 
-(* [simp] boundary rule select_k_smallest_indices zs 0 = EMPTY.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* [simp] boundary rule select_k_smallest_indices zs 0 = EMPTY.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem select_k_smallest_indices_0[simp]:
   ∀(zs : real list). select_k_smallest_indices zs 0 = ∅
 Proof
   simp[select_k_smallest_indices_def]
 QED
 
-(* [simp] full-dimension boundary rule select_k_smallest_indices zs K = count (LENGTH zs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* [simp] full-dimension boundary rule select_k_smallest_indices zs K = count *)
+(* (LENGTH zs).                                                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem select_k_smallest_indices_full[simp]:
   ∀(zs : real list) K.
     LENGTH zs ≤ K ⇒ select_k_smallest_indices zs K = count (LENGTH zs)
@@ -1109,10 +1203,12 @@ Proof
   rw[select_k_smallest_indices_def]
 QED
 
-(* Sum-minimization optimality of select_k_smallest_indices zs K over all
-   K-element subsets B SUBSET count (LENGTH zs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Sum-minimization optimality of select_k_smallest_indices zs K over all     *)
+(* K-element subsets B SUBSET count (LENGTH zs).                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem select_k_smallest_indices_sum_minimal:
   ∀(zs : real list) K B.
     K ≤ LENGTH zs ∧ B ⊆ count (LENGTH zs) ∧ CARD B = K ⇒
@@ -1132,11 +1228,13 @@ Proof
   gvs[extreal_le_eq]
 QED
 
-(* Polymorphic BEC polar construction correctness: for any channel W satisfying
-   is_bec W with bec_erasure_prob W = Normal eps and K <= 2 ** n,
-   bec_polar_construct eps n K is a valid polar information set for W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polymorphic BEC polar construction correctness: for any channel W          *)
+(* satisfying is_bec W with bec_erasure_prob W = Normal eps and K <= 2 ** n,  *)
+(* bec_polar_construct eps n K is a valid polar information set for W.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_is_bec:
   ∀(W : (bool, β) memoryless_channel) (eps : real) n K.
     is_bec W ∧ bec_erasure_prob W = Normal eps ∧ K ≤ 2 ** n ⇒
@@ -1173,10 +1271,12 @@ Proof
   ASM_REWRITE_TAC[extreal_le_eq]
 QED
 
-(* Canonical BEC polar code construction correctness theorem
-   (Erdal Arıkan, 2009, arXiv:0807.3917, Section IX).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Canonical BEC polar code construction correctness theorem (Erdal Arıkan,   *)
+(* 2009, arXiv:0807.3917, Section IX).                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_correct:
   ∀(eps : real) n K.
     0 ≤ eps ∧ eps ≤ 1 ∧ K ≤ 2 ** n ⇒
@@ -1190,10 +1290,12 @@ Proof
   simp[is_bec_binary_erasure_channel, bec_erasure_prob_binary_erasure_channel]
 QED
 
-(* Ground-numeral [simp] subset rule (handles goals like A SUBSET count 16
-   when A = bec_polar_construct eps 4 K).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ground-numeral [simp] subset rule (handles goals like A SUBSET count 16    *)
+(* when A = bec_polar_construct eps 4 K).                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_subset[simp]:
   ∀(eps : real) n K N.
     2 ** n ≤ N ⇒ bec_polar_construct eps n K ⊆ count N
@@ -1206,9 +1308,11 @@ Proof
   decide_tac
 QED
 
-(* Ground-numeral [simp] cardinality rule for bec_polar_construct.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ground-numeral [simp] cardinality rule for bec_polar_construct.            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_bec_polar_construct[simp]:
   ∀(eps : real) n K.
     K ≤ 2 ** n ⇒ CARD (bec_polar_construct eps n K) = K
@@ -1216,10 +1320,12 @@ Proof
   rpt strip_tac >> simp[bec_polar_construct_def]
 QED
 
-(* Ground-numeral [simp] is_polar_info_set rule matching literal blocklengths
-   N (e.g. N = 16 with n = 4 in T2-F19-03 and T2-F19-04).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ground-numeral [simp] is_polar_info_set rule matching literal blocklengths *)
+(* N (e.g. N = 16 with n = 4 in T2-F19-03 and T2-F19-04).                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_bec_polar_construct_eq[simp]:
   ∀(eps : real) n K N.
     0 ≤ eps ∧ eps ≤ 1 ∧ K ≤ 2 ** n ∧ N = 2 ** n ⇒
@@ -1229,10 +1335,12 @@ Proof
   rpt strip_tac >> gvs[bec_polar_construct_correct]
 QED
 
-(* Ground-numeral [simp] is_polar_info_set rule for binary_erasure_channel 0
-   (extreal numeral 0 vs Normal 0).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ground-numeral [simp] is_polar_info_set rule for binary_erasure_channel 0  *)
+(* (extreal numeral 0 vs Normal 0).                                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_bec_polar_construct_0[simp]:
   ∀n K N.
     K ≤ 2 ** n ∧ N = 2 ** n ⇒
@@ -1245,10 +1353,12 @@ Proof
   irule bec_polar_construct_correct >> simp[]
 QED
 
-(* Ground-numeral [simp] is_polar_info_set rule for binary_erasure_channel 1
-   (extreal numeral 1 vs Normal 1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ground-numeral [simp] is_polar_info_set rule for binary_erasure_channel 1  *)
+(* (extreal numeral 1 vs Normal 1).                                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_bec_polar_construct_1[simp]:
   ∀n K N.
     K ≤ 2 ** n ∧ N = 2 ** n ⇒
@@ -1261,10 +1371,12 @@ Proof
   irule bec_polar_construct_correct >> simp[]
 QED
 
-(* Ground-numeral [simp] Bhattacharyya ordering rule when is_polar_info_set_def
-   is unfolded before matching N = 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ground-numeral [simp] Bhattacharyya ordering rule when                     *)
+(* is_polar_info_set_def is unfolded before matching N = 2 ** n.              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_bhattacharyya_le[simp]:
   ∀(eps : real) n K N i j.
     0 ≤ eps ∧ eps ≤ 1 ∧ K ≤ 2 ** n ∧ N = 2 ** n ∧
@@ -1280,27 +1392,31 @@ Proof
   strip_tac >> first_x_assum irule >> ASM_REWRITE_TAC[]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Part 1, Block 4: O(N) Cost Model & Worst-Case Linear Complexity Proofs    *)
-(* (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.6 & Section IX)         *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 1, Block 4: O(N) Cost Model & Worst-Case Linear Complexity Proofs     *)
+(* (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.6 & Section IX)          *)
+(* -------------------------------------------------------------------------- *)
 
-(* Operation count of Phase 1 (bec_bhattacharyya_vec eps n):
-   1 base allocation at n = 0, plus 3 arithmetic operations (z*z, 2*z, -)
-   for each of the 2^n parent entries at level n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Operation count of Phase 1 (bec_bhattacharyya_vec eps n): 1 base           *)
+(* allocation at n = 0, plus 3 arithmetic operations (z*z, 2*z, -) for each   *)
+(* of the 2^n parent entries at level n.                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition bec_bhattacharyya_vec_cost_def:
   bec_bhattacharyya_vec_cost 0 = 1 : num ∧
   bec_bhattacharyya_vec_cost (SUC n) =
     bec_bhattacharyya_vec_cost n + 3 * (2 ** n)
 End
 
-(* Operation count of Phase 2 (select_k_smallest_indices zs K):
-   Median-of-Medians order-statistic selection + linear c_lt filter pass +
-   linear take_threshold_indices pass.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Operation count of Phase 2 (select_k_smallest_indices zs K):               *)
+(* Median-of-Medians order-statistic selection + linear c_lt filter pass +    *)
+(* linear take_threshold_indices pass.                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition select_k_smallest_indices_cost_def:
   select_k_smallest_indices_cost (zs : real list) (K : num) : num =
     if K = 0 then 1
@@ -1308,20 +1424,24 @@ Definition select_k_smallest_indices_cost_def:
     else mom_select_cost zs (K - 1) + 3 * LENGTH zs
 End
 
-(* Total end-to-end operation count of exact BEC polar code construction
-   (Phase 1 vector recursion + Phase 2 Median-of-Medians selection).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Total end-to-end operation count of exact BEC polar code construction      *)
+(* (Phase 1 vector recursion + Phase 2 Median-of-Medians selection).          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition bec_polar_construct_cost_def:
   bec_polar_construct_cost (eps : real) (n : num) (K : num) : num =
     bec_bhattacharyya_vec_cost n +
     select_k_smallest_indices_cost (bec_bhattacharyya_vec eps n) K
 End
 
-(* Exact closed-form & linear bound for Phase 1 cost:
-   bec_bhattacharyya_vec_cost n + 2 = 3 * 2^n <= 3 * 2^n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact closed-form & linear bound for Phase 1 cost:                         *)
+(* bec_bhattacharyya_vec_cost n + 2 = 3 * 2^n <= 3 * 2^n.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_bhattacharyya_vec_cost_linear:
   ∀n. bec_bhattacharyya_vec_cost n + 2 = 3 * (2 ** n) ∧
       bec_bhattacharyya_vec_cost n ≤ 3 * (2 ** n)
@@ -1330,10 +1450,12 @@ Proof
   simp[bec_bhattacharyya_vec_cost_def, arithmeticTheory.EXP] >> decide_tac
 QED
 
-(* Worst-case linear bound for Phase 2 selection cost on any real list zs
-   (reusable by Part 2 mc_polar_construct_complexity).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Worst-case linear bound for Phase 2 selection cost on any real list zs     *)
+(* (reusable by Part 2 mc_polar_construct_complexity).                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem select_k_smallest_indices_cost_linear:
   ∀(zs : real list) K.
     select_k_smallest_indices_cost zs K ≤ 283 * LENGTH zs + 2
@@ -1343,10 +1465,12 @@ Proof
   rw[] >> decide_tac
 QED
 
-(* Unconditional explicit linear bound:
-   bec_polar_construct_cost eps n K <= 288 * (2 ** n) for all eps, n, K.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unconditional explicit linear bound: bec_polar_construct_cost eps n K <=   *)
+(* 288 * (2 ** n) for all eps, n, K.                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_cost_upper:
   ∀(eps : real) n K.
     bec_polar_construct_cost eps n K ≤ 288 * (2 ** n)
@@ -1359,11 +1483,13 @@ Proof
   simp[] >> decide_tac
 QED
 
-(* Canonical O(N) worst-case linear time complexity theorem for BEC polar
-   code construction (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.6 &
-   Section IX; Roadmap Item 15).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Canonical O(N) worst-case linear time complexity theorem for BEC polar     *)
+(* code construction (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.6 &    *)
+(* Section IX; Roadmap Item 15).                                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_complexity_linear:
   ∃(C : num).
     0 < C ∧
@@ -1374,10 +1500,12 @@ Proof
   qexists_tac ‘288’ >> simp[bec_polar_construct_cost_upper]
 QED
 
-(* Asymptotic complexityTheory.big_O formulation of Phase 1 BEC Bhattacharyya
-   vector computation: O(2^n) = O(N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Asymptotic complexityTheory.big_O formulation of Phase 1 BEC Bhattacharyya *)
+(* vector computation: O(2^n) = O(N).                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_bhattacharyya_vec_cost_big_O:
   (λn. bec_bhattacharyya_vec_cost n) ∈ big_O (λn. 2 ** n)
 Proof
@@ -1385,10 +1513,12 @@ Proof
   simp[bec_bhattacharyya_vec_cost_linear]
 QED
 
-(* Asymptotic complexityTheory.big_O formulation of end-to-end BEC polar
-   code construction for any rate/dimension schedule K_fn: O(2^n) = O(N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Asymptotic complexityTheory.big_O formulation of end-to-end BEC polar code *)
+(* construction for any rate/dimension schedule K_fn: O(2^n) = O(N).          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_polar_construct_cost_big_O:
   ∀(eps : real) (K_fn : num -> num).
     (λn. bec_polar_construct_cost eps n (K_fn n)) ∈ big_O (λn. 2 ** n)
@@ -1397,16 +1527,18 @@ Proof
   simp[bec_polar_construct_cost_upper]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Part 2: Generic B-DMC Approximate Monte-Carlo Polar Code Construction     *)
-(*         (Erdal Arıkan, 2009, arXiv:0807.3917, Section IX, Eq. (79))       *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 2: Generic B-DMC Approximate Monte-Carlo Polar Code Construction      *)
+(*         (Erdal Arıkan, 2009, arXiv:0807.3917, Section IX, Eq. (79))        *)
+(* -------------------------------------------------------------------------- *)
 
-(* Zero-denominator-guarded Eq. (79) sample statistic from coordinate
-   probability pair (pF, pT) and true sample bit u_i:
-   returns sqrt (p_{~u_i} / p_{u_i}) when 0 < p_{u_i}, and 0 otherwise.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Zero-denominator-guarded Eq. (79) sample statistic from coordinate         *)
+(* probability pair (pF, pT) and true sample bit u_i: returns sqrt (p_{~u_i}  *)
+(* / p_{u_i}) when 0 < p_{u_i}, and 0 otherwise.                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_stat_from_pair_def[simp]:
   mc_stat_from_pair ((pF, pT) : real # real) (u_i : bool) : real =
     let p_den = if u_i then pT else pF;
@@ -1415,10 +1547,12 @@ Definition mc_stat_from_pair_def[simp]:
       if 0 < p_den then sqrt (p_num / p_den) else 0
 End
 
-(* Elementwise extraction of all Eq. (79) sample statistics from a length-N
-   butterfly probability-pair list and length-N input sample u.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Elementwise extraction of all Eq. (79) sample statistics from a length-N   *)
+(* butterfly probability-pair list and length-N input sample u.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_stats_from_pairs_def[simp]:
   mc_stats_from_pairs ([] : (real # real) list) (_ : bool list) : real list = [] ∧
   mc_stats_from_pairs (_ :: _) [] = [] ∧
@@ -1426,9 +1560,11 @@ Definition mc_stats_from_pairs_def[simp]:
     mc_stat_from_pair p b :: mc_stats_from_pairs ps bs
 End
 
-(* Length and element-indexing characterization of mc_stats_from_pairs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length and element-indexing characterization of mc_stats_from_pairs.       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_EL_mc_stats_from_pairs[local]:
   ∀(ps : (real # real) list) (bs : bool list).
     LENGTH ps = LENGTH bs ⇒
@@ -1441,23 +1577,28 @@ Proof
   rpt strip_tac >> Cases_on ‘i’ >> simp[]
 QED
 
-(* Full length-(2^n) vector of Eq. (79) Monte-Carlo Bhattacharyya sample
-   statistics [s_0(u, y); ...; s_{2^n - 1}(u, y)] computed in O(N log N) time
-   via a single A = EMPTY butterfly pass (fast_sc_leaf_probs W (2 ** n) EMPTY u y).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Full length-(2^n) vector of Eq. (79) Monte-Carlo Bhattacharyya sample      *)
+(* statistics [s_0(u, y); ...; s_{2^n - 1}(u, y)] computed in O(N log N) time *)
+(* via a single A = EMPTY butterfly pass (fast_sc_leaf_probs W (2 ** n) EMPTY *)
+(* u y).                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_butterfly_sample_vec_def[simp]:
   mc_butterfly_sample_vec (W : (bool, β) memoryless_channel)
     (n : num) (u : bool list) (y : β list) : real list =
     mc_stats_from_pairs (fast_sc_leaf_probs W (2 ** n) ∅ u y) u
 End
 
-(* Coordinate-i Monte-Carlo Bhattacharyya sample statistic s_i(u, y) from
-   Erdal Arıkan (2009), Section IX Eq. (79), pp. 17-18, computed via the
-   O(N log N) A = EMPTY butterfly probability-pair pass (returning 0 whenever
-   i >= LENGTH sv or the denominator transition probability is 0).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate-i Monte-Carlo Bhattacharyya sample statistic s_i(u, y) from     *)
+(* Erdal Arıkan (2009), Section IX Eq. (79), pp. 17-18, computed via the O(N  *)
+(* log N) A = EMPTY butterfly probability-pair pass (returning 0 whenever i   *)
+(* >= LENGTH sv or the denominator transition probability is 0).              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_bhattacharyya_sample_def:
   mc_bhattacharyya_sample (W : (bool, β) memoryless_channel)
     (n : num) (i : num) ((u, y) : bool list # β list) : real =
@@ -1465,19 +1606,23 @@ Definition mc_bhattacharyya_sample_def:
       if i < LENGTH sv then EL i sv else 0
 End
 
-(* Sum of a list of real numbers (simp- and compute-friendly).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Sum of a list of real numbers (simp- and compute-friendly).                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_real_sum_list_def[simp]:
   mc_real_sum_list ([] : real list) : real = 0 ∧
   mc_real_sum_list (x :: xs) = x + mc_real_sum_list xs
 End
 
-(* Empirical Monte-Carlo Bhattacharyya parameter estimate Z_hat(W_{2^n}^(i))
-   across a finite list of M samples [(u_1, y_1); ...; (u_M, y_M)] from
-   Erdal Arıkan (2009), Section IX, p. 18 (returning 0 when samples = []).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Empirical Monte-Carlo Bhattacharyya parameter estimate Z_hat(W_{2^n}^(i))  *)
+(* across a finite list of M samples [(u_1, y_1); ...; (u_M, y_M)] from Erdal *)
+(* Arıkan (2009), Section IX, p. 18 (returning 0 when samples = []).          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_bhattacharyya_estimate_def:
   mc_bhattacharyya_estimate (W : (bool, β) memoryless_channel)
     (n : num) (i : num) (samples : (bool list # β list) list) : real =
@@ -1487,21 +1632,25 @@ Definition mc_bhattacharyya_estimate_def:
       &(LENGTH samples)
 End
 
-(* Elementwise addition of two equal-length real vectors for O(M N log N)
-   single-butterfly-pass-per-sample accumulation.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Elementwise addition of two equal-length real vectors for O(M N log N)     *)
+(* single-butterfly-pass-per-sample accumulation.                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_vec_add_def[simp]:
   mc_vec_add ([] : real list) (_ : real list) : real list = [] ∧
   mc_vec_add (_ :: _) [] = [] ∧
   mc_vec_add (x :: xs) (y :: ys) = (x + y) :: mc_vec_add xs ys
 End
 
-(* Single-pass-per-sample computation of all N = 2^n empirical Bhattacharyya
-   estimates: runs mc_butterfly_sample_vec once per sample in O(N log N) time
-   and accumulates the M length-N vectors in O(M N) additions.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Single-pass-per-sample computation of all N = 2^n empirical Bhattacharyya  *)
+(* estimates: runs mc_butterfly_sample_vec once per sample in O(N log N) time *)
+(* and accumulates the M length-N vectors in O(M N) additions.                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_bhattacharyya_estimate_vec_def:
   mc_bhattacharyya_estimate_vec (W : (bool, β) memoryless_channel)
     (n : num) (samples : (bool list # β list) list) : real list =
@@ -1519,14 +1668,16 @@ Definition mc_bhattacharyya_estimate_vec_def:
         MAP (λtot. tot / M) totals
 End
 
-(* Section IX Approximate Monte-Carlo Polar Code Construction Algorithm for
-   generic B-DMCs (Erdal Arıkan, 2009, Section IX, pp. 17-18): selects a
-   K-element information set A_hat SUBSET count (2^n) minimizing the sum of
-   empirical Monte-Carlo Bhattacharyya estimates Z_hat(W_{2^n}^(i)) via
-   Part 1's non-[simp] linear-time Median-of-Medians selector
-   select_k_smallest_indices.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Section IX Approximate Monte-Carlo Polar Code Construction Algorithm for   *)
+(* generic B-DMCs (Erdal Arıkan, 2009, Section IX, pp. 17-18): selects a      *)
+(* K-element information set A_hat SUBSET count (2^n) minimizing the sum of   *)
+(* empirical Monte-Carlo Bhattacharyya estimates Z_hat(W_{2^n}^(i)) via Part  *)
+(* 1's non-[simp] linear-time Median-of-Medians selector                      *)
+(* select_k_smallest_indices.                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_polar_construct_def:
   mc_polar_construct (W : (bool, β) memoryless_channel)
     (n : num) (K : num) (samples : (bool list # β list) list) : num -> bool =
@@ -1535,9 +1686,11 @@ Definition mc_polar_construct_def:
       K
 End
 
-(* Length and elementwise sum characterization of mc_vec_add.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length and elementwise sum characterization of mc_vec_add.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_vec_add_length_el[local]:
   ∀(xs : real list) (ys : real list) N.
     LENGTH xs = N ∧ LENGTH ys = N ⇒
@@ -1549,9 +1702,11 @@ Proof
   first_x_assum (qspec_then ‘LENGTH xs’ mp_tac) >> simp[]
 QED
 
-(* Coordinatewise sum characterization of FOLDR mc_vec_add.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinatewise sum characterization of FOLDR mc_vec_add.                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem FOLDR_mc_vec_add_el[local]:
   ∀(vecs : real list list) N.
     EVERY (λv. LENGTH v = N) vecs ⇒
@@ -1569,10 +1724,12 @@ Proof
   simp[]
 QED
 
-(* Coordinatewise indexing across padded length-(2^n) sample vectors equals
-   MAP (mc_bhattacharyya_sample W n idx).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinatewise indexing across padded length-(2^n) sample vectors equals   *)
+(* MAP (mc_bhattacharyya_sample W n idx).                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem pad_vec_map_el[local]:
   ∀(W : (bool, β) memoryless_channel) n idx (ls : (bool list # β list) list).
     idx < 2 ** n ⇒
@@ -1607,11 +1764,13 @@ Proof
   ASM_REWRITE_TAC[MAP, UNCURRY_DEF] >> BETA_TAC >> ASM_REWRITE_TAC[]
 QED
 
-(* Exact equivalence between single-pass-per-sample vector accumulation
-   mc_bhattacharyya_estimate_vec and coordinatewise GENLIST of
-   mc_bhattacharyya_estimate.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact equivalence between single-pass-per-sample vector accumulation       *)
+(* mc_bhattacharyya_estimate_vec and coordinatewise GENLIST of                *)
+(* mc_bhattacharyya_estimate.                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_bhattacharyya_estimate_vec_eq_genlist:
   ∀(W : (bool, β) memoryless_channel) n samples.
     mc_bhattacharyya_estimate_vec W n samples =
@@ -1650,9 +1809,11 @@ Proof
   simp[SIMP_RULE (srw_ss()) [LET_THM] pad_vec_map_el]
 QED
 
-(* Unconditional [simp] subset rule for mc_polar_construct.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unconditional [simp] subset rule for mc_polar_construct.                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_polar_construct_SUBSET[simp]:
   ∀(W : (bool, β) memoryless_channel) n K samples.
     mc_polar_construct W n K samples ⊆ count (2 ** n)
@@ -1663,9 +1824,11 @@ Proof
   REWRITE_TAC[LENGTH_GENLIST]
 QED
 
-(* [simp] cardinality rule for mc_polar_construct whenever K <= 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* [simp] cardinality rule for mc_polar_construct whenever K <= 2 ** n.       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_mc_polar_construct[simp]:
   ∀(W : (bool, β) memoryless_channel) n K samples.
     K ≤ 2 ** n ⇒ CARD (mc_polar_construct W n K samples) = K
@@ -1673,9 +1836,11 @@ Proof
   simp[mc_polar_construct_def]
 QED
 
-(* [simp] boundary rule mc_polar_construct W n 0 samples = EMPTY.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* [simp] boundary rule mc_polar_construct W n 0 samples = EMPTY.             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_polar_construct_0[simp]:
   ∀(W : (bool, β) memoryless_channel) n samples.
     mc_polar_construct W n 0 samples = ∅
@@ -1683,9 +1848,12 @@ Proof
   simp[mc_polar_construct_def]
 QED
 
-(* [simp] full-dimension boundary rule mc_polar_construct W n K samples = count (2 ** n).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* [simp] full-dimension boundary rule mc_polar_construct W n K samples =     *)
+(* count (2 ** n).                                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_polar_construct_full[simp]:
   ∀(W : (bool, β) memoryless_channel) n K samples.
     2 ** n ≤ K ⇒ mc_polar_construct W n K samples = count (2 ** n)
@@ -1696,10 +1864,12 @@ Proof
   simp[]
 QED
 
-(* Exact subset and cardinality theorem for mc_polar_construct (holds for all
-   K <= 2 ** n and all sample lists including samples = []).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact subset and cardinality theorem for mc_polar_construct (holds for all *)
+(* K <= 2 ** n and all sample lists including samples = []).                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_polar_construct_card:
   ∀(W : (bool, β) memoryless_channel) n K samples.
     K ≤ 2 ** n ⇒
@@ -1709,12 +1879,14 @@ Proof
   simp[]
 QED
 
-(* Empirical estimate ordering and sum-minimization optimality of
-   mc_polar_construct: every selected coordinate has empirical estimate <=
-   every unselected coordinate, minimizing the sum of empirical estimates over
-   all K-element subsets B SUBSET count (2 ** n).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Empirical estimate ordering and sum-minimization optimality of             *)
+(* mc_polar_construct: every selected coordinate has empirical estimate <=    *)
+(* every unselected coordinate, minimizing the sum of empirical estimates     *)
+(* over all K-element subsets B SUBSET count (2 ** n).                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_polar_construct_minimal:
   ∀(W : (bool, β) memoryless_channel) n K samples B.
     K ≤ 2 ** n ∧ B ⊆ count (2 ** n) ∧ CARD B = K ⇒
@@ -1766,9 +1938,11 @@ Proof
       simp[])
 QED
 
-(* Exact Eq. (79) split-channel ratio formula for mc_bhattacharyya_sample.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact Eq. (79) split-channel ratio formula for mc_bhattacharyya_sample.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_bhattacharyya_sample_eq_split_channel:
   ∀(W : (bool, β) memoryless_channel) n i u y.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -1793,13 +1967,16 @@ Proof
   Cases_on ‘EL i u’ >> simp[]
 QED
 
-(* Running fast_sc_decode with information set A = EMPTY and frozen vector
-   equal to the true sample u recovers u identically (feeding u_prev = TAKE i u
-   to every coordinate decision element i < 2^n), and mc_bhattacharyya_sample
-   computes the exact Arıkan Section IX Eq. (79) split-channel likelihood-ratio
-   square-root statistic at (y, TAKE i (fast_sc_decode W (2 ** n) EMPTY u y)).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Running fast_sc_decode with information set A = EMPTY and frozen vector    *)
+(* equal to the true sample u recovers u identically (feeding u_prev = TAKE i *)
+(* u to every coordinate decision element i < 2^n), and                       *)
+(* mc_bhattacharyya_sample computes the exact Arıkan Section IX Eq. (79)      *)
+(* split-channel likelihood-ratio square-root statistic at (y, TAKE i         *)
+(* (fast_sc_decode W (2 ** n) EMPTY u y)).                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_sample_via_fast_sc_correct:
   ∀(W : (bool, β) memoryless_channel) n i u y.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -1837,11 +2014,13 @@ Proof
   simp[extreal_div_eq, extreal_sqrt_def]
 QED
 
-(* Algebraic cancellation p * sqrt(q / p) = sqrt(p * q) for all non-negative
-   reals p, q, holding both when p > 0 and when p = 0 (with zero-denominator
-   guard 0).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Algebraic cancellation p * sqrt(q / p) = sqrt(p * q) for all non-negative  *)
+(* reals p, q, holding both when p > 0 and when p = 0 (with zero-denominator  *)
+(* guard 0).                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_bhattacharyya_cancel_lemma[local]:
   ∀(p : real) (q : real).
     0 ≤ p ∧ 0 ≤ q ⇒
@@ -1871,9 +2050,11 @@ Proof
       simp[realTheory.SQRT_0])
 QED
 
-(* Normal representation of extreal reciprocal powers of two 1 / 2 pow k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Normal representation of extreal reciprocal powers of two 1 / 2 pow k.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem extreal_inv_two_pow_normal[local]:
   ∀k : num.
     ((2 : extreal) pow k = Normal ((2 : real) pow k)) ∧
@@ -1888,10 +2069,12 @@ Proof
   simp[extreal_of_num_def, extreal_div_eq]
 QED
 
-(* Splitting a finite REAL_SUM_IMAGE over a Cartesian product s x t for any
-   pair function h : alpha # beta -> real.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Splitting a finite REAL_SUM_IMAGE over a Cartesian product s x t for any   *)
+(* pair function h : alpha # beta -> real.                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_CROSS_SPLIT[local]:
   ∀(h : α # β -> real) (s : α -> bool) (t : β -> bool).
     FINITE s ∧ FINITE t ⇒
@@ -1907,10 +2090,12 @@ Proof
   simp[]
 QED
 
-(* Pure-variable real multiplication rearrangement lemmas used when factoring
-   inner marginalization constants in mc_bhattacharyya_unbiased.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pure-variable real multiplication rearrangement lemmas used when factoring *)
+(* inner marginalization constants in mc_bhattacharyya_unbiased.              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_real_mul_rearrange[local]:
   (∀(a : real) b c d. (a * b) * c * d = (a * d * b) * c) ∧
   (∀(a : real) b c. a * (b * c) = a * (c * b))
@@ -1919,10 +2104,13 @@ Proof
   CONV_TAC (AC_CONV (realTheory.REAL_MUL_ASSOC, realTheory.REAL_MUL_COMM))
 QED
 
-(* Bijection decomposing length-N bitlists at coordinate i < N into
-   (u_prev IN length_n_codes i, (u_i IN UNIV(:bool), u_later IN length_n_codes (N - i - 1))).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bijection decomposing length-N bitlists at coordinate i < N into (u_prev   *)
+(* IN length_n_codes i, (u_i IN UNIV(:bool), u_later IN length_n_codes (N - i *)
+(* - 1))).                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_split_bitlist_at[local]:
   ∀N i.
     i < N ⇒
@@ -1964,15 +2152,17 @@ Proof
       gvs[])
 QED
 
-(* Arıkan Section IX Eq. (79) Exact Expectation Unbiasedness Identity
-   (Erdal Arıkan, 2009, arXiv:0807.3917, pp. 17-18):
-   For ANY well-formed B-DMC W (including channels with zero transition
-   probabilities such as BEC and Z-channels, with no positivity assumption)
-   and any coordinate 0 <= i < 2^n, the expectation of
-   mc_bhattacharyya_sample W n i (U_1^N, Y_1^N) under the joint distribution
-   P(u, y) = 2^{-N} W_N(y | u) equals Z(W_N^(i)) identically.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arıkan Section IX Eq. (79) Exact Expectation Unbiasedness Identity (Erdal  *)
+(* Arıkan, 2009, arXiv:0807.3917, pp. 17-18): For ANY well-formed B-DMC W     *)
+(* (including channels with zero transition probabilities such as BEC and     *)
+(* Z-channels, with no positivity assumption) and any coordinate 0 <= i <     *)
+(* 2^n, the expectation of mc_bhattacharyya_sample W n i (U_1^N, Y_1^N) under *)
+(* the joint distribution P(u, y) = 2^{-N} W_N(y | u) equals Z(W_N^(i))       *)
+(* identically.                                                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_bhattacharyya_unbiased:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -2202,25 +2392,29 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Per-sample operation count of mc_butterfly_sample_vec at depth n:
-   fast_sc_decode_cost W (2 ** n) EMPTY u y (the O(N log N) butterfly pass)
-   plus 3 * 2^n coordinate ratio/sqrt evaluations.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Per-sample operation count of mc_butterfly_sample_vec at depth n:          *)
+(* fast_sc_decode_cost W (2 ** n) EMPTY u y (the O(N log N) butterfly pass)   *)
+(* plus 3 * 2^n coordinate ratio/sqrt evaluations.                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_sample_vec_cost_def:
   mc_sample_vec_cost (W : (bool, β) memoryless_channel)
     (n : num) ((u, y) : bool list # β list) : num =
     fast_sc_decode_cost W (2 ** n) ∅ u y + 3 * (2 ** n)
 End
 
-(* End-to-end operation count of Section IX Monte-Carlo polar code construction
-   across M = LENGTH samples samples at blocklength N = 2^n:
-   - M full-vector O(N log N) butterfly sample passes
-   - Vector accumulation and division by M: (M + 1) * 2^n
-   - Linear-time Median-of-Medians K-smallest selection (from Part 1):
-     select_k_smallest_indices_cost.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* End-to-end operation count of Section IX Monte-Carlo polar code            *)
+(* construction across M = LENGTH samples samples at blocklength N = 2^n:     *)
+(* - M full-vector O(N log N) butterfly sample passes                         *)
+(* - Vector accumulation and division by M: (M + 1) * 2^n                     *)
+(* - Linear-time Median-of-Medians K-smallest selection (from Part 1):        *)
+(*   select_k_smallest_indices_cost.                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mc_polar_construct_cost_def:
   mc_polar_construct_cost (W : (bool, β) memoryless_channel)
     (n : num) (K : num) (samples : (bool list # β list) list) : num =
@@ -2231,10 +2425,12 @@ Definition mc_polar_construct_cost_def:
       K
 End
 
-(* Upper bound on SUM (MAP (mc_sample_vec_cost W n) samples) across valid
-   length-(2^n) samples.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Upper bound on SUM (MAP (mc_sample_vec_cost W n) samples) across valid     *)
+(* length-(2^n) samples.                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem SUM_mc_sample_vec_cost_le[local]:
   ∀(W : (bool, β) memoryless_channel) n samples.
     EVERY (λ(u, y). LENGTH u = 2 ** n ∧ LENGTH y = 2 ** n) samples ⇒
@@ -2251,9 +2447,11 @@ Proof
   simp[ADD1, RIGHT_ADD_DISTRIB, LEFT_ADD_DISTRIB] >> decide_tac
 QED
 
-(* Pure-:num arithmetic combination lemma for mc_polar_construct_complexity.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pure-:num arithmetic combination lemma for mc_polar_construct_complexity.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_complexity_arith[local]:
   ∀(M : num) (n : num) (P : num).
     1 ≤ n ∧ 0 < P ⇒
@@ -2274,12 +2472,14 @@ Proof
   decide_tac
 QED
 
-(* End-to-end O(M N log N + N) worst-case operation count bound for generic
-   B-DMC Monte-Carlo polar code construction across M = LENGTH samples
-   samples of blocklength N = 2^n (Erdal Arıkan, 2009, Section IX, p. 18;
-   Roadmap Item 16).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* End-to-end O(M N log N + N) worst-case operation count bound for generic   *)
+(* B-DMC Monte-Carlo polar code construction across M = LENGTH samples        *)
+(* samples of blocklength N = 2^n (Erdal Arıkan, 2009, Section IX, p. 18;     *)
+(* Roadmap Item 16).                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_polar_construct_complexity:
   ∃(C : num).
     0 < C ∧
@@ -2307,10 +2507,12 @@ Proof
   >- (irule mc_complexity_arith >> simp[ZERO_LESS_EXP])
 QED
 
-(* Asymptotic complexityTheory.big_O formulation of per-sample butterfly
-   Monte-Carlo Bhattacharyya estimation cost: O(N log N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Asymptotic complexityTheory.big_O formulation of per-sample butterfly      *)
+(* Monte-Carlo Bhattacharyya estimation cost: O(N log N).                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mc_sample_vec_cost_big_O:
   ∀(W : (bool, β) memoryless_channel) u_seq y_seq.
     (∀n. LENGTH (y_seq n) = 2 ** n) ⇒

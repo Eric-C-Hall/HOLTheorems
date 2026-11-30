@@ -20,7 +20,7 @@ Libs dep_rewrite liftLib transferLib realLib;
 (* according to P and then passing it through W.                              *)
 (*                                                                            *)
 (* Assumes the domain is finite, so that we may sum over it, and uses the     *)
-(* fact that every section {y | (x,y) ∈ s} of a product-measurable set s is  *)
+(* fact that every section {y | (x,y) ∈ s} of a product-measurable set s is   *)
 (* measurable in the output sigma algebra.                                    *)
 (*                                                                            *)
 (* Written by Claude                                                          *)

@@ -57,18 +57,22 @@ End
 
 Overload length_n_state_sequences = “λn. {σs : bool list list | LENGTH σs = n}”;
 
-(* Possible improvement:
-   This only includes one requirement for validity. A valid sequence will
-   also require, for example, each state to be reachable from the
-   previous. So I should probably rename this to something *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: This only includes one requirement for validity. A   *)
+(* valid sequence will also require, for example, each state to be reachable  *)
+(* from the previous. So I should probably rename this to something           *)
+(* -------------------------------------------------------------------------- *)
 Overload valid_state_sequences = “λn. {σs : bool list list | ∀σ. MEM σ σs ⇒
                                                                  LENGTH σ = n}”;
 
 Overload length_n_valid_state_sequences =
 “λn l. {σs : bool list list | LENGTH σs = n ∧ (∀σ. MEM σ σs ⇒ LENGTH σ = l)}”
 
-(* I'm no longer sure that it's better to treat these components separately,
-v  because finiteness of the set only holds when both components are present. *)
+(* -------------------------------------------------------------------------- *)
+(* I'm no longer sure that it's better to treat these components separately,  *)
+(* v  because finiteness of the set only holds when both components are       *)
+(* present.                                                                   *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_n_state_sequences_valid_state_sequences_inter:
   ∀n l.
     length_n_valid_state_sequences n l =
@@ -454,8 +458,8 @@ QED
 (* -------------------------------------------------------------------------- *)
 (* A simpler version of COND_PROB_EXTREAL_SUM_IMAGE_FN which is easier to     *)
 (* prove. In particular, this one requires us to know that                    *)
-(* p_space p ⊆ BIGUNION (IMAGE f s), which is a stronger condition than      *)
-(* e2 ⊆ BIGUNION (IMAGE f s)                                                 *)
+(* p_space p ⊆ BIGUNION (IMAGE f s), which is a stronger condition than       *)
+(* e2 ⊆ BIGUNION (IMAGE f s)                                                  *)
 (* -------------------------------------------------------------------------- *)
 Theorem COND_PROB_EXTREAL_SUM_IMAGE_FN_SIMPLE:
   ∀p f e1 e2 s.
@@ -820,11 +824,15 @@ Proof
   >> metis_tac[]
 QED
 
-(* Should this be a simp rule, or is it wiser to avoid it being a simp rule
-   because in some situations one event will be more useful and in other
-   situations the other event will be more useful? *)
-(* Possible improvement: can we remove the precondition LENGTH bs = n
-                         and LENGTH σs = n + 1*)
+(* -------------------------------------------------------------------------- *)
+(* Should this be a simp rule, or is it wiser to avoid it being a simp rule   *)
+(* because in some situations one event will be more useful and in other      *)
+(* situations the other event will be more useful?                            *)
+(* -------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: can we remove the precondition LENGTH bs = n and     *)
+(* LENGTH σs = n + 1                                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem inter_input_state_eq_input:
   ∀n m ps qs ts bs σs.
     LENGTH bs = n ∧
@@ -1076,8 +1084,10 @@ Proof
          event_srcc_parity_string_starts_with_def]
 QED*)
 
-(* Possible improvement: remove assumption that LENGTH bs = n (also remove
-   this assumption from theorems this depends on) *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: remove assumption that LENGTH bs = n (also remove    *)
+(* this assumption from theorems this depends on)                             *)
+(* -------------------------------------------------------------------------- *)
 (* Possible improvement: Fix this
 Theorem mdr_summed_out_values_event_input_state_parity_empty:
   ∀ps qs n m ts i x bs σs cs_p.
@@ -1132,8 +1142,10 @@ Proof
   >> metis_tac[IS_PREFIX_LENGTH_ANTI]
 QED*)
 
-(* Possible improvement: remove assumption that LENGTH bs = n (also remove
-   this assumption from theorems this depends on) *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: remove assumption that LENGTH bs = n (also remove    *)
+(* this assumption from theorems this depends on)                             *)
+(* -------------------------------------------------------------------------- *)
 Theorem event_input_bit_takes_value_event_input_state_parity_el_i_x:
   ∀n m i x ps qs ts bs σs cs_p.
     LENGTH bs = n ∧
@@ -1287,8 +1299,10 @@ Proof
   >> gvs[is_prefix_el_better]
 QED
 
-(* A version of the above theorem which will only simplify, and not make the
-   expression more complicated, and thus can be used as a simp rule *)
+(* -------------------------------------------------------------------------- *)
+(* A version of the above theorem which will only simplify, and not make the  *)
+(* expression more complicated, and thus can be used as a simp rule           *)
+(* -------------------------------------------------------------------------- *)
 Theorem event_input_string_starts_with_inter_event_input_bit_takes_value_simp_rule[simp]:
   ∀n m bs i x.
     (i < LENGTH bs ∧ x = EL i bs ⇒
@@ -1460,7 +1474,7 @@ QED
 (* 4. If desired, we can combine P(c_i|σ_ib_i) with P(σ_{i+1}|σ_ib_i), but    *)
 (*    this may not be helpful and may be a waste of time.                     *)
 (*                                                                            *)
-(* Possible improvement: not sure if 0 < p ∧ p < 1 is necessary              *)
+(* Possible improvement: not sure if 0 < p ∧ p < 1 is necessary               *)
 (* -------------------------------------------------------------------------- *)
 Theorem split_mdr_events_prob:
   ∀n m p ps qs ts bs σs cs_p.
@@ -1818,8 +1832,10 @@ Proof
   >> gvs[]
 QED
 
-(* Possible improvement: can we remove some of these assumptions, especially
-   LENGTH ps = LENGTH ts + 1?*)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: can we remove some of these assumptions, especially  *)
+(* LENGTH ps = LENGTH ts + 1?                                                 *)
+(* -------------------------------------------------------------------------- *)
 
 Theorem event_input_bit_takes_value_inter_event_input_state_parity:
   ∀n m i x ps qs ts bs σs cs_p.

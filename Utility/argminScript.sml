@@ -47,7 +47,7 @@ End
 (* list and function.                                                         *)
 (*                                                                            *)
 (* However, the non-constructive properties are useful and proven in the      *)
-(* functions argmin_mem and argmin_inle                                   *)
+(* functions argmin_mem and argmin_inle                                       *)
 (* -------------------------------------------------------------------------- *)
 (* Would it be better for this to return an option type?                      *)
 (* -------------------------------------------------------------------------- *)
@@ -80,7 +80,7 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* First defining property of argmin: the result is an element of the list  *)
+(* First defining property of argmin: the result is an element of the list    *)
 (* that we took the argmin over                                               *)
 (* -------------------------------------------------------------------------- *)
 Theorem argmin_mem[simp]:
@@ -101,7 +101,7 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* Second defining property of argmin: the result has a lower value of f    *)
+(* Second defining property of argmin: the result has a lower value of f      *)
 (* than any other member of the list we took the argmin over                  *)
 (* -------------------------------------------------------------------------- *)
 Theorem argmin_inle[simp]:
@@ -114,7 +114,7 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* Associativity of argmin2                                                 *)
+(* Associativity of argmin2                                                   *)
 (* -------------------------------------------------------------------------- *)
 Theorem argmin2_assoc:
   ∀f x y z.

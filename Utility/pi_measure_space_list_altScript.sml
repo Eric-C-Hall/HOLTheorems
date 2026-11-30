@@ -125,8 +125,10 @@ Proof
   >> rw[] >> gvs[]
 QED
 
-(* If the function is entirely ARB after the index n, it can be represented as
-   a finite list of length n. *)
+(* -------------------------------------------------------------------------- *)
+(* If the function is entirely ARB after the index n, it can be represented   *)
+(* as a finite list of length n.                                              *)
+(* -------------------------------------------------------------------------- *)
 Theorem list_to_function_surj:
   ∀y n.
     (∀i. n ≤ i ⇒ y i = ARB) ⇒

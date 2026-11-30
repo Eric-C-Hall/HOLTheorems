@@ -1,10 +1,10 @@
-(* ========================================================================= *)
-(*   Single-Step & Multi-Step Polar Channel Recursion:                       *)
-(*   Propositions 4, 5 (and Lemma 4), 6, and 7                               *)
-(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Section III & Appendices C-E).    *)
-(*                                                                           *)
-(*   Written by Gemini (Google DeepMind AI agent).                           *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Single-Step & Multi-Step Polar Channel Recursion:                        *)
+(*   Propositions 4, 5 (and Lemma 4), 6, and 7                                *)
+(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Section III & Appendices C-E).     *)
+(*                                                                            *)
+(*   Written by Gemini (Google DeepMind AI agent).                            *)
+(* ========================================================================== *)
 
 Theory channel_recursion
 
@@ -60,13 +60,15 @@ in
          realLib.REAL_ASM_ARITH_TAC) (asl2, w2)))) (asl, w)
 end;
 
-(* ------------------------------------------------------------------------- *)
-(* Block 1: Shared Finite Real-Sum Helpers                                   *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 1: Shared Finite Real-Sum Helpers                                    *)
+(* -------------------------------------------------------------------------- *)
 
-(* Two-point expansion of REAL_SUM_IMAGE over UNIV(:bool).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Two-point expansion of REAL_SUM_IMAGE over UNIV(:bool).                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_BOOL[local]:
   ∀f : bool -> real. REAL_SUM_IMAGE f 𝕌(:bool) = f F + f T
 Proof
@@ -76,9 +78,12 @@ Proof
   simp[REAL_SUM_IMAGE_THM, DELETE_NON_ELEMENT_RWT]
 QED
 
-(* A non-negative real sum over a finite set vanishes iff every summand vanishes.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* A non-negative real sum over a finite set vanishes iff every summand       *)
+(* vanishes.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_POS_EQ_0[local]:
   ∀s (f : α -> real).
     FINITE s ∧ (∀x. x ∈ s ⇒ 0 ≤ f x) ∧ REAL_SUM_IMAGE f s = 0 ⇒
@@ -95,9 +100,11 @@ Proof
       first_x_assum irule >> simp[])
 QED
 
-(* Factorization of REAL_SUM_IMAGE of a separable product over s × t.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Factorization of REAL_SUM_IMAGE of a separable product over s × t.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_CROSS_MUL[local]:
   ∀(s : α -> bool) (t : β -> bool) (f : α -> real) (g : β -> real).
     FINITE s ∧ FINITE t ⇒
@@ -113,10 +120,12 @@ Proof
   simp[REAL_SUM_IMAGE_CMUL, REAL_MUL_COMM]
 QED
 
-(* Equality of finite real sums under a pointwise upper bound holds iff
-   equality holds at every element of the domain.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equality of finite real sums under a pointwise upper bound holds iff       *)
+(* equality holds at every element of the domain.                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_EQ_IFF_POINTWISE_LE[local]:
   ∀(s : α -> bool) (f : α -> real) (g : α -> real).
     FINITE s ∧ (∀x. x ∈ s ⇒ f x ≤ g x) ⇒
@@ -134,9 +143,11 @@ Proof
   >- (irule REAL_SUM_IMAGE_EQ >> simp[])
 QED
 
-(* Non-looping real PMF bounds and sum-to-one property for simp/gvs contexts.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-looping real PMF bounds and sum-to-one property for simp/gvs contexts. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_bdmc_real_pmf_safe[local]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒
@@ -148,9 +159,11 @@ Proof
   gen_tac >> strip_tac >> drule wf_bdmc_real_pmf >> simp[]
 QED
 
-(* Targeted Normal (real ...) extraction for a single transition mass.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Targeted Normal (real ...) extraction for a single transition mass.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_bdmc_mcchannel_eq_normal[local]:
   ∀(W : (bool, β) memoryless_channel) x y.
     wf_bdmc W ∧ y ∈ mccodomain W ⇒
@@ -159,14 +172,16 @@ Proof
   rpt strip_tac >> drule wf_bdmc_real_pmf >> simp[]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 2: Strict Log-Sum Inequality, cap_term Algebra & Proposition 4      *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 2: Strict Log-Sum Inequality, cap_term Algebra & Proposition 4       *)
+(* -------------------------------------------------------------------------- *)
 
-(* Strict exponential tangent inequality 1 + x < exp x for all x ≠ 0,
-   proved algebraically via EXP_LE_X_FULL at x / 2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strict exponential tangent inequality 1 + x < exp x for all x ≠ 0, proved  *)
+(* algebraically via EXP_LE_X_FULL at x / 2.                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem exp_lt_x_ne[local]:
   ∀x : real. x ≠ 0 ⇒ 1 + x < exp x
 Proof
@@ -191,10 +206,12 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* Fundamental logarithm inequality ln u ≤ u - 1 on (0, +infty) with strict
-   equality characterization (ln u = u - 1 ⇔ u = 1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fundamental logarithm inequality ln u ≤ u - 1 on (0, +infty) with strict   *)
+(* equality characterization (ln u = u - 1 ⇔ u = 1).                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem ln_le_sub_1_eq[local]:
   ∀u : real. 0 < u ⇒ ln u ≤ u - 1 ∧ (ln u = u - 1 ⇔ u = 1)
 Proof
@@ -212,11 +229,13 @@ Proof
   simp[LN_1]
 QED
 
-(* Two-point log-sum inequality (a1 + a2) log_2 ((a1 + a2)/(s1 + s2)) ≤
-   a1 log_2 (a1/s1) + a2 log_2 (a2/s2) with exact proportionality condition
-   for equality (a1 * s2 = a2 * s1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Two-point log-sum inequality (a1 + a2) log_2 ((a1 + a2)/(s1 + s2)) ≤ a1    *)
+(* log_2 (a1/s1) + a2 log_2 (a2/s2) with exact proportionality condition for  *)
+(* equality (a1 * s2 = a2 * s1).                                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem log_sum_2_real[local]:
   ∀(a1 : real) (a2 : real) (s1 : real) (s2 : real).
     0 ≤ a1 ∧ 0 ≤ a2 ∧ 0 < s1 ∧ 0 < s2 ⇒
@@ -362,9 +381,11 @@ Proof
       simp[])
 QED
 
-(* Special values and symmetry of cap_term on non-negative arguments.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Special values and symmetry of cap_term on non-negative arguments.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem cap_term_special[local]:
   (cap_term 0 0 = 0) ∧
   (∀a b : real. cap_term a b = cap_term b a) ∧
@@ -395,9 +416,12 @@ Proof
       PURE_REWRITE_TAC[cap_term_def] >> simp[])
 QED
 
-(* Positive 1-homogeneity of cap_term: cap_term (c * a) (c * b) = c * cap_term a b.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Positive 1-homogeneity of cap_term: cap_term (c * a) (c * b) = c *         *)
+(* cap_term a b.                                                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem cap_term_cmul[local]:
   ∀(c : real) (a : real) (b : real).
     0 ≤ c ∧ 0 ≤ a ∧ 0 ≤ b ⇒
@@ -426,10 +450,12 @@ Proof
   realLib.REAL_ARITH_TAC
 QED
 
-(* Subadditivity of cap_term on [0, +infty)^2 with exact determinant equality
-   condition (u1 * v2 = u2 * v1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Subadditivity of cap_term on [0, +infty)^2 with exact determinant equality *)
+(* condition (u1 * v2 = u2 * v1).                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem cap_term_subadd[local]:
   ∀(u1 : real) (v1 : real) (u2 : real) (v2 : real).
     0 ≤ u1 ∧ 0 ≤ v1 ∧ 0 ≤ u2 ∧ 0 ≤ v2 ⇒
@@ -469,10 +495,12 @@ Proof
             realLib.REAL_ARITH_TAC))))
 QED
 
-(* Pointwise W_plus >= W inequality & Arıkan Eq. (87) equality condition
-   b * g * (a - d) = 0 for 4 non-negative transition masses.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pointwise W_plus >= W inequality & Arıkan Eq. (87) equality condition b *  *)
+(* g * (a - d) = 0 for 4 non-negative transition masses.                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_cap_term_plus_ge[local]:
   ∀(a : real) (d : real) (b : real) (g : real).
     0 ≤ a ∧ 0 ≤ d ∧ 0 ≤ b ∧ 0 ≤ g ⇒
@@ -521,9 +549,12 @@ Proof
   gvs[]
 QED
 
-(* Product-logarithm splitting identity for non-negative x, y (handling zeros).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Product-logarithm splitting identity for non-negative x, y (handling       *)
+(* zeros).                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mul_logr_split[local]:
   ∀(x : real) (y : real) (m1 : real) (m2 : real).
     0 ≤ x ∧ 0 ≤ y ∧ 0 < m1 ∧ 0 < m2 ⇒
@@ -542,9 +573,12 @@ Proof
   realLib.REAL_ARITH_TAC
 QED
 
-(* Telescoping chain-rule helper combining one half of W_minus with one branch of W_plus.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Telescoping chain-rule helper combining one half of W_minus with one       *)
+(* branch of W_plus.                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem cap_term_split_pair[local]:
   ∀(u : real) (v : real) (M : real).
     0 ≤ u ∧ 0 ≤ v ∧ 0 < M ⇒
@@ -632,9 +666,11 @@ Proof
   realLib.REAL_ARITH_TAC
 QED
 
-(* Pointwise 4-mass rate conservation identity underlying Arıkan Eq. (24).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pointwise 4-mass rate conservation identity underlying Arıkan Eq. (24).    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_cap_term_conservation[local]:
   ∀(a : real) (d : real) (b : real) (g : real).
     0 ≤ a ∧ 0 ≤ d ∧ 0 ≤ b ∧ 0 ≤ g ⇒
@@ -698,10 +734,12 @@ Proof
   realLib.REAL_ARITH_TAC
 QED
 
-(* Real-sum representations of I(W), I(W_minus), and I(W_plus) over
-   mccodomain W × mccodomain W under single_step_polar W W_minus W_plus.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-sum representations of I(W), I(W_minus), and I(W_plus) over           *)
+(* mccodomain W × mccodomain W under single_step_polar W W_minus W_plus.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem single_step_polar_cap_sums[local]:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -806,11 +844,14 @@ Proof
       realLib.REAL_ARITH_TAC)
 QED
 
-(* Proposition 4 (Erdal Arıkan, 2009, arXiv:0807.3917, Section III-A Eqs. (24)-(25)
-   & Appendix C Eqs. (86)-(87)): Single-step symmetric capacity conservation,
-   ordering, [0, 1] bounds, and extremal fixed-point characterization.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 4 (Erdal Arıkan, 2009, arXiv:0807.3917, Section III-A Eqs.     *)
+(* (24)-(25) & Appendix C Eqs. (86)-(87)): Single-step symmetric capacity     *)
+(* conservation, ordering, [0, 1] bounds, and extremal fixed-point            *)
+(* characterization.                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_4:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -952,10 +993,12 @@ Proof
   simp[extreal_of_num_def, extreal_add_eq, extreal_mul_eq, extreal_le_eq]
 QED
 
-(* Strict interior capacity polarization corollary of Proposition 4:
-   0 < I(W) < 1 implies I(W_minus) < I(W) < I(W_plus).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strict interior capacity polarization corollary of Proposition 4: 0 < I(W) *)
+(* < 1 implies I(W_minus) < I(W) < I(W_plus).                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_4_strict:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -982,15 +1025,18 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 3: Lemma 4 & Proposition 5 (Single-Step Bhattacharyya Relations)    *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 3: Lemma 4 & Proposition 5 (Single-Step Bhattacharyya Relations)     *)
+(* -------------------------------------------------------------------------- *)
 
-(* Real-sum form of Arıkan Lemma 4 (Appendix D, Eq. (88), p. 22): concavity
-   of the Bhattacharyya functional across any finite non-negative mixture,
-   proved via finite Cauchy-Schwarz (bdmcTheory.REAL_SUM_IMAGE_CAUCHY_SCHWARZ).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-sum form of Arıkan Lemma 4 (Appendix D, Eq. (88), p. 22): concavity   *)
+(* of the Bhattacharyya functional across any finite non-negative mixture,    *)
+(* proved via finite Cauchy-Schwarz                                           *)
+(* (bdmcTheory.REAL_SUM_IMAGE_CAUCHY_SCHWARZ).                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem lemma_4_bhattacharyya_concave_real[local]:
   ∀(J : α -> bool) (Y : β -> bool) (q : α -> real)
    (pF : α -> β -> real) (pT : α -> β -> real).
@@ -1054,11 +1100,13 @@ Proof
   irule realTheory.SQRT_MONO_LE >> simp[]
 QED
 
-(* Lemma 4 (Erdal Arıkan, 2009, Appendix D, Eq. (88), p. 22):
-   Concavity of the Bhattacharyya parameter Z(W) in the channel transition
-   probabilities across any finite mixture W(y|x) = ∑_{j ∈ J} Q(j) W_j(y|x).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Lemma 4 (Erdal Arıkan, 2009, Appendix D, Eq. (88), p. 22): Concavity of    *)
+(* the Bhattacharyya parameter Z(W) in the channel transition probabilities   *)
+(* across any finite mixture W(y|x) = ∑_{j ∈ J} Q(j) W_j(y|x).                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem lemma_4_bhattacharyya_concave:
   ∀(J : α -> bool) (Q : α -> extreal)
    (Ws : α -> (bool, β) memoryless_channel)
@@ -1140,10 +1188,12 @@ Proof
   simp[]
 QED
 
-(* Real-sum reduction of Z(W_minus) onto mccodomain W × mccodomain W across
-   the output bijection f under single_step_polar W W_minus W_plus.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-sum reduction of Z(W_minus) onto mccodomain W × mccodomain W across   *)
+(* the output bijection f under single_step_polar W W_minus W_plus.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem single_step_bhattacharyya_minus_real_sum[local]:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1216,10 +1266,12 @@ Proof
   simp[]
 QED
 
-(* Proposition 5, Eq. (26) (Erdal Arıkan, 2009, Section III-A & Appendix D):
-   Exact squaring relation Z(W_plus) = Z(W)^2 under single_step_polar.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 5, Eq. (26) (Erdal Arıkan, 2009, Section III-A & Appendix D):  *)
+(* Exact squaring relation Z(W_plus) = Z(W)^2 under single_step_polar.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_5_plus_sq:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1289,10 +1341,12 @@ Proof
   realLib.REAL_ARITH_TAC
 QED
 
-(* Arıkan's Appendix D polynomial identity (arXiv:0807.3917, p. 22) expressed
-   in square-root coordinates u = sqrt a, v = sqrt d, r = sqrt b, s = sqrt g.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arıkan's Appendix D polynomial identity (arXiv:0807.3917, p. 22) expressed *)
+(* in square-root coordinates u = sqrt a, v = sqrt d, r = sqrt b, s = sqrt g. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem arikan_prop5_poly_identity[local]:
   ∀(u : real) v r s.
     (u pow 2 * r pow 2 + v pow 2 * s pow 2) *
@@ -1307,10 +1361,12 @@ Proof
   rpt gen_tac >> realLib.REAL_ARITH_TAC
 QED
 
-(* Pointwise Arıkan Appendix D inequality and exact equality condition for
-   Eq. (27) on non-negative transition masses a, d, b, g.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pointwise Arıkan Appendix D inequality and exact equality condition for    *)
+(* Eq. (27) on non-negative transition masses a, d, b, g.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem arikan_prop5_pointwise_real[local]:
   ∀(a : real) d b g.
     0 ≤ a ∧ 0 ≤ d ∧ 0 ≤ b ∧ 0 ≤ g ⇒
@@ -1424,9 +1480,11 @@ Proof
       simp[])
 QED
 
-(* Real-PMF characterization of is_bec for any well-formed B-DMC W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-PMF characterization of is_bec for any well-formed B-DMC W.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_bec_real_iff[local]:
   ∀W : (bool, α) memoryless_channel.
     wf_bdmc W ⇒
@@ -1451,10 +1509,12 @@ Proof
   REWRITE_TAC [extreal_mul_eq, extreal_of_num_def, extreal_11]
 QED
 
-(* Proposition 5, Eq. (27) and exact BEC equality characterization
-   (Erdal Arıkan, 2009, Section III-A Eq. (27) & Appendix D, p. 22).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 5, Eq. (27) and exact BEC equality characterization (Erdal     *)
+(* Arıkan, 2009, Section III-A Eq. (27) & Appendix D, p. 22).                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_5_minus_upper_bec:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1546,10 +1606,12 @@ Proof
       metis_tac[])
 QED
 
-(* Factorization of sqrt ((a * b) * (d * b)) and sqrt ((d * b) * (a * b))
-   for non-negative reals a, d, b.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Factorization of sqrt ((a * b) * (d * b)) and sqrt ((d * b) * (a * b)) for *)
+(* non-negative reals a, d, b.                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sqrt_pair_factor[local]:
   ∀(a : real) d b.
     0 ≤ a ∧ 0 ≤ d ∧ 0 ≤ b ⇒
@@ -1565,10 +1627,12 @@ Proof
    >- (simp[POW_MUL, realTheory.SQRT_POW_2] >> realLib.REAL_ARITH_TAC))
 QED
 
-(* Proposition 5, Eq. (28) (Erdal Arıkan, 2009, Section III-A & Appendix D):
-   Centrifugal ordering Z(W_plus) ≤ Z(W) ≤ Z(W_minus) via Lemma 4 concavity.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 5, Eq. (28) (Erdal Arıkan, 2009, Section III-A & Appendix D):  *)
+(* Centrifugal ordering Z(W_plus) ≤ Z(W) ≤ Z(W_minus) via Lemma 4 concavity.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_5_ordering:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1702,17 +1766,19 @@ Proof
       simp[])
 QED
 
-(* Proposition 5 (Erdal Arıkan, 2009, Section III-A Eqs. (26)-(29) & Appendix D):
-   Complete single-step Bhattacharyya reliability transformation under
-   single_step_polar W W_minus W_plus:
-   (1) Eq. (26): Z(W_plus) = Z(W)^2
-   (2) Eq. (27): Z(W_minus) ≤ 2 Z(W) - Z(W)^2
-   (3) Equality in Eq. (27) iff W is a BEC
-   (4)-(5) Eq. (28): Z(W_plus) ≤ Z(W) ∧ Z(W) ≤ Z(W_minus)
-   (6) Eq. (29): Z(W_minus) + Z(W_plus) ≤ 2 Z(W)
-   (7) Extremal equality: Z(W_minus) = Z(W_plus) ⇔ Z(W) = 0 ∨ Z(W) = 1.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 5 (Erdal Arıkan, 2009, Section III-A Eqs. (26)-(29) & Appendix *)
+(* D): Complete single-step Bhattacharyya reliability transformation under    *)
+(* single_step_polar W W_minus W_plus:                                        *)
+(* (1) Eq. (26): Z(W_plus) = Z(W)^2                                           *)
+(* (2) Eq. (27): Z(W_minus) ≤ 2 Z(W) - Z(W)^2                                 *)
+(* (3) Equality in Eq. (27) iff W is a BEC                                    *)
+(* (4)-(5) Eq. (28): Z(W_plus) ≤ Z(W) ∧ Z(W) ≤ Z(W_minus)                     *)
+(* (6) Eq. (29): Z(W_minus) + Z(W_plus) ≤ 2 Z(W)                              *)
+(* (7) Extremal equality: Z(W_minus) = Z(W_plus) ⇔ Z(W) = 0 ∨ Z(W) = 1.       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_5:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1754,10 +1820,12 @@ Proof
       >- (gvs[] >> REAL_ASM_ARITH_TAC))
 QED
 
-(* Equality in Proposition 5 Eq. (29) holds iff W is a BEC
-   (used directly in Proposition 7 Eq. (31)).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equality in Proposition 5 Eq. (29) holds iff W is a BEC (used directly in  *)
+(* Proposition 7 Eq. (31)).                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_5_sum_eq_bec:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1779,10 +1847,12 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* Extremal equivalence between Z(W) ∈ {0, 1} and I(W) ∈ {1, 0} for any B-DMC W,
-   derived directly from Proposition 1 (used in Propositions 4, 5, and 7).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extremal equivalence between Z(W) ∈ {0, 1} and I(W) ∈ {1, 0} for any B-DMC *)
+(* W, derived directly from Proposition 1 (used in Propositions 4, 5, and 7). *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bdmc_extremal_z_iff_i:
   ∀W : (bool, α) memoryless_channel.
     wf_bdmc W ⇒
@@ -1828,11 +1898,13 @@ Proof
           qpat_x_assum ‘z ≤ 1’ mp_tac >> realLib.REAL_ARITH_TAC))
 QED
 
-(* Companion extremal capacity characterization for Proposition 5
-   (Erdal Arıkan, 2009, Section III-A, p. 7):
-   Z(W_minus) = Z(W_plus) ⇔ I(W) = 1 ∨ I(W) = 0.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Companion extremal capacity characterization for Proposition 5 (Erdal      *)
+(* Arıkan, 2009, Section III-A, p. 7): Z(W_minus) = Z(W_plus) ⇔ I(W) = 1 ∨    *)
+(* I(W) = 0.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_5_extremal_capacity:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1848,16 +1920,18 @@ Proof
   metis_tac[]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 4: Proposition 6 — BEC Closure & Exact Erasure Recursion            *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 4: Proposition 6 — BEC Closure & Exact Erasure Recursion             *)
+(* -------------------------------------------------------------------------- *)
 
-(* Proposition 6 (Erdal Arıkan, 2009, Section III-A, p. 7 & Appendix E,
-   pp. 22-23): Closure and converse closure of Binary Erasure Channels under
-   any single-step polar channel transformation, with exact erasure
-   probabilities 2 * eps - eps^2 and eps^2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 6 (Erdal Arıkan, 2009, Section III-A, p. 7 & Appendix E, pp.   *)
+(* 22-23): Closure and converse closure of Binary Erasure Channels under any  *)
+(* single-step polar channel transformation, with exact erasure probabilities *)
+(* 2 * eps - eps^2 and eps^2.                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_6:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -1968,9 +2042,11 @@ Proof
               disj2_tac >> REAL_ASM_ARITH_TAC)))
 QED
 
-(* Specialization of Proposition 6 to concrete binary_erasure_channel p.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Specialization of Proposition 6 to concrete binary_erasure_channel p.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_6_binary_erasure_channel:
   ∀p (W_minus : (bool, γ) memoryless_channel)
      (W_plus : (bool, δ) memoryless_channel).
@@ -1986,22 +2062,26 @@ Proof
   simp[is_bec_binary_erasure_channel, bec_erasure_prob_binary_erasure_channel]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 5: Base N = 1 Simp Bridges, Tree Invariants & Proposition 7         *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 5: Base N = 1 Simp Bridges, Tree Invariants & Proposition 7          *)
+(* -------------------------------------------------------------------------- *)
 
-(* Left and right multiplication by Normal 1 on all extreals.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Left and right multiplication by Normal 1 on all extreals.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem normal_1_mul[simp]:
   ∀x : extreal. Normal 1 * x = x ∧ x * Normal 1 = x
 Proof
   Cases >> simp[extreal_mul_def]
 QED
 
-(* Well-formedness of the N = 1, i = 0 base split channel.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Well-formedness of the N = 1, i = 0 base split channel.                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_bdmc_split_channel_1_0[simp]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒ wf_bdmc (split_channel W 1 0)
@@ -2011,9 +2091,11 @@ Proof
   simp[]
 QED
 
-(* Simp export for base N = 1 Bhattacharyya identity Z(W_1^(0)) = Z(W).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Simp export for base N = 1 Bhattacharyya identity Z(W_1^(0)) = Z(W).       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_split_channel_1_0_simp[simp]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒ bhattacharyya (split_channel W 1 0) = bhattacharyya W
@@ -2021,9 +2103,11 @@ Proof
   rw[bhattacharyya_split_channel_1_0]
 QED
 
-(* Base N = 1 Bhattacharyya identity directly under is_bec W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 Bhattacharyya identity directly under is_bec W.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_split_channel_1_0_bec[simp]:
   ∀W : (bool, β) memoryless_channel.
     is_bec W ⇒ bhattacharyya (split_channel W 1 0) = bhattacharyya W
@@ -2031,9 +2115,11 @@ Proof
   rw[is_bec_def, bhattacharyya_split_channel_1_0]
 QED
 
-(* Simp export for base N = 1 symmetric capacity identity I(W_1^(0)) = I(W).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Simp export for base N = 1 symmetric capacity identity I(W_1^(0)) = I(W).  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem symmetric_capacity_split_channel_1_0_simp[simp]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒
@@ -2042,9 +2128,11 @@ Proof
   rw[symmetric_capacity_split_channel_1_0]
 QED
 
-(* Base N = 1 symmetric capacity identity directly under is_bec W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 symmetric capacity identity directly under is_bec W.            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem symmetric_capacity_split_channel_1_0_bec[simp]:
   ∀W : (bool, β) memoryless_channel.
     is_bec W ⇒
@@ -2053,9 +2141,11 @@ Proof
   rw[is_bec_def, symmetric_capacity_split_channel_1_0]
 QED
 
-(* Simp export for base N = 1 BEC equivalence is_bec (W_1^(0)) <=> is_bec W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Simp export for base N = 1 BEC equivalence is_bec (W_1^(0)) <=> is_bec W.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_bec_split_channel_1_0_simp[simp]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒ (is_bec (split_channel W 1 0) ⇔ is_bec W)
@@ -2063,9 +2153,11 @@ Proof
   rw[is_bec_split_channel_1_0]
 QED
 
-(* Base N = 1 BEC closure directly under is_bec W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 BEC closure directly under is_bec W.                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_bec_split_channel_1_0_bec[simp]:
   ∀W : (bool, β) memoryless_channel.
     is_bec W ⇒ is_bec (split_channel W 1 0)
@@ -2075,9 +2167,12 @@ Proof
   simp[is_bec_split_channel_1_0]
 QED
 
-(* Simp export for base N = 1 erasure probability identity eps(W_1^(0)) = eps(W).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Simp export for base N = 1 erasure probability identity eps(W_1^(0)) =     *)
+(* eps(W).                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_erasure_prob_split_channel_1_0_simp[simp]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒ bec_erasure_prob (split_channel W 1 0) = bec_erasure_prob W
@@ -2085,9 +2180,11 @@ Proof
   rw[bec_erasure_prob_split_channel_1_0]
 QED
 
-(* Base N = 1 erasure probability identity directly under is_bec W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 erasure probability identity directly under is_bec W.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_erasure_prob_split_channel_1_0_bec[simp]:
   ∀W : (bool, β) memoryless_channel.
     is_bec W ⇒ bec_erasure_prob (split_channel W 1 0) = bec_erasure_prob W
@@ -2095,10 +2192,12 @@ Proof
   rw[is_bec_def, bec_erasure_prob_split_channel_1_0]
 QED
 
-(* Extremal parameter characterizations from Proposition 1:
-   I(C) = 0 <=> Z(C) = 1 and I(C) = 1 <=> Z(C) = 0 for any wf_bdmc C.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extremal parameter characterizations from Proposition 1: I(C) = 0 <=> Z(C) *)
+(* = 1 and I(C) = 1 <=> Z(C) = 0 for any wf_bdmc C.                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bdmc_extremal_capacity_bhattacharyya:
   ∀C : (bool, β) memoryless_channel.
     wf_bdmc C ⇒
@@ -2110,9 +2209,11 @@ Proof
   metis_tac[]
 QED
 
-(* Single-step invariance of extremal capacity/Bhattacharyya values {0, 1}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Single-step invariance of extremal capacity/Bhattacharyya values {0, 1}.   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem single_step_polar_extremal_iff[local]:
   ∀(W : (bool, α) memoryless_channel)
    (W_minus : (bool, γ) memoryless_channel)
@@ -2164,10 +2265,12 @@ Proof
       fs[REAL_ENTIRE] >> REAL_ASM_ARITH_TAC)
 QED
 
-(* Tree-wide BEC and extremal-capacity invariance across all split channels
-   W_{2^n}^(i) (Erdal Arıkan, 2009, Section III-B, p. 8).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Tree-wide BEC and extremal-capacity invariance across all split channels   *)
+(* W_{2^n}^(i) (Erdal Arıkan, 2009, Section III-B, p. 8).                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_invariants:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -2194,9 +2297,11 @@ Proof
       gvs[] >> metis_tac[])
 QED
 
-(* Disjoint even/odd partition of count (2 * N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Disjoint even/odd partition of count (2 * N).                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem count_double_even_odd_partition[local]:
   ∀N : num.
     count (2 * N) =
@@ -2221,9 +2326,11 @@ Proof
   >- rw[INJ_DEF]
 QED
 
-(* Even/odd pairing identity for REAL_SUM_IMAGE over count (2 * N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Even/odd pairing identity for REAL_SUM_IMAGE over count (2 * N).           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_COUNT_DOUBLE[local]:
   ∀N (f : num -> real).
     REAL_SUM_IMAGE f (count (2 * N)) =
@@ -2245,9 +2352,12 @@ Proof
   irule REAL_SUM_IMAGE_EQ >> simp[o_DEF]
 QED
 
-(* Local stepwise Proposition 7 relations (Eqs. 30-35 + equality conditions in W).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Local stepwise Proposition 7 relations (Eqs. 30-35 + equality conditions   *)
+(* in W).                                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_step_local[local]:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -2305,9 +2415,12 @@ Proof
   rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> metis_tac[]
 QED
 
-(* Normal real-sum representation of level-2^m capacity and Bhattacharyya sums.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Normal real-sum representation of level-2^m capacity and Bhattacharyya     *)
+(* sums.                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_sums_eq_normal[local]:
   ∀(W : (bool, β) memoryless_channel) m.
     wf_bdmc W ⇒
@@ -2329,10 +2442,12 @@ Proof
   >- (drule bhattacharyya_bounds >> strip_tac >> simp[real_normal])
 QED
 
-(* Real-valued single-step capacity conservation and Bhattacharyya relations
-   across level 2^m -> 2 * 2^m.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued single-step capacity conservation and Bhattacharyya relations  *)
+(* across level 2^m -> 2 * 2^m.                                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_real_step[local]:
   ∀(W : (bool, β) memoryless_channel) m i.
     wf_bdmc W ∧ i < 2 ** m ⇒
@@ -2367,10 +2482,12 @@ Proof
       extreal_11, real_normal]
 QED
 
-(* Proposition 7, Eq. (36) (Erdal Arıkan, 2009, Section III-B, p. 7):
-   Cumulative symmetric capacity conservation across all 2^n split channels.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 7, Eq. (36) (Erdal Arıkan, 2009, Section III-B, p. 7):         *)
+(* Cumulative symmetric capacity conservation across all 2^n split channels.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_capacity_sum:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒
@@ -2399,10 +2516,12 @@ Proof
       REAL_ASM_ARITH_TAC)
 QED
 
-(* Proposition 7, Eq. (37) (Erdal Arıkan, 2009, Section III-B, p. 7):
-   Cumulative Bhattacharyya upper bound across all 2^n split channels.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 7, Eq. (37) (Erdal Arıkan, 2009, Section III-B, p. 7):         *)
+(* Cumulative Bhattacharyya upper bound across all 2^n split channels.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_bhattacharyya_sum:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒
@@ -2430,9 +2549,12 @@ Proof
       REAL_ASM_ARITH_TAC)
 QED
 
-(* Forward cumulative Bhattacharyya sum equality for all n >= 0 when is_bec W.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Forward cumulative Bhattacharyya sum equality for all n >= 0 when is_bec   *)
+(* W.                                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_bhattacharyya_sum_bec[local]:
   ∀(W : (bool, β) memoryless_channel) n.
     is_bec W ⇒
@@ -2462,12 +2584,14 @@ Proof
       REAL_ASM_ARITH_TAC)
 QED
 
-(* Proposition 7, Eq. (37) BEC Equality Characterization:
-   Forward sum equality holds for all n >= 0 when is_bec W; bidirectional
-   sum equality <=> is_bec W holds for all 1 <= n (at n = 0, N = 1, equality
-   holds trivially for every B-DMC).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 7, Eq. (37) BEC Equality Characterization: Forward sum         *)
+(* equality holds for all n >= 0 when is_bec W; bidirectional sum equality    *)
+(* <=> is_bec W holds for all 1 <= n (at n = 0, N = 1, equality holds         *)
+(* trivially for every B-DMC).                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_bhattacharyya_sum_eq_iff:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒
@@ -2519,10 +2643,13 @@ Proof
       >- rw[proposition_7_bhattacharyya_sum_bec])
 QED
 
-(* Proposition 7, Eq. (38) (Erdal Arıkan, 2009, Section III-B, p. 8):
-   Multi-step BEC closure and exact Bhattacharyya recursion across split channels.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 7, Eq. (38) (Erdal Arıkan, 2009, Section III-B, p. 8):         *)
+(* Multi-step BEC closure and exact Bhattacharyya recursion across split      *)
+(* channels.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_bec_recursion:
   ∀(W : (bool, β) memoryless_channel) n i.
     is_bec W ∧ i < 2 ** n ⇒
@@ -2540,10 +2667,12 @@ Proof
   >- (drule_all proposition_7_step_local >> simp[])
 QED
 
-(* Proposition 7 / Section I-B Eq. (6) (Erdal Arıkan, 2009, p. 2 & p. 8):
-   Exact symmetric capacity recursion for BEC split channels.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 7 / Section I-B Eq. (6) (Erdal Arıkan, 2009, p. 2 & p. 8):     *)
+(* Exact symmetric capacity recursion for BEC split channels.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7_bec_capacity_recursion:
   ∀(W : (bool, β) memoryless_channel) n i.
     is_bec W ∧ i < 2 ** n ⇒
@@ -2588,11 +2717,13 @@ Proof
       realLib.REAL_ARITH_TAC)
 QED
 
-(* Master Proposition 7 (Erdal Arıkan, 2009, Section III-B, Eqs. (30)-(37)):
-   All 8 local and cumulative conservation, ordering, recursive reliability,
-   and equality characterizations for split_channel W (2 ** n) i.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Master Proposition 7 (Erdal Arıkan, 2009, Section III-B, Eqs. (30)-(37)):  *)
+(* All 8 local and cumulative conservation, ordering, recursive reliability,  *)
+(* and equality characterizations for split_channel W (2 ** n) i.             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_7:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -2651,9 +2782,11 @@ Proof
   simp[]
 QED
 
-(* Elementary characterization: any positive divisor of 2^k is a power of 2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Elementary characterization: any positive divisor of 2^k is a power of 2.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem divisor_of_two_exp_is_pow2[local]:
   ∀k N. 0 < N ∧ (2 ** k) MOD N = 0 ⇒ ∃n. N = 2 ** n
 Proof
@@ -2688,10 +2821,12 @@ Proof
           qexists_tac ‘SUC n’ >> simp[EXP]))
 QED
 
-(* Pure REDUCE_ss-evaluatable characterization of powers of two:
-   0 < N /\ (2 ** N) MOD N = 0 <=> ?n. N = 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pure REDUCE_ss-evaluatable characterization of powers of two: 0 < N /\ (2  *)
+(* ** N) MOD N = 0 <=> ?n. N = 2 ** n.                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_pow2_mod_iff[local]:
   ∀N. (0 < N ∧ (2 ** N) MOD N = 0 ⇔ ∃n. N = 2 ** n) ∧
       (2 ≤ N ∧ (2 ** N) MOD N = 0 ⇔ ∃m. N = 2 * 2 ** m)
@@ -2724,9 +2859,12 @@ Proof
       metis_tac[])
 QED
 
-(* Terminating [simp] BEC closure on power-of-2 blocklengths (e.g. N = 2, 4, 8).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] BEC closure on power-of-2 blocklengths (e.g. N = 2, 4,  *)
+(* 8).                                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_bec_split_channel_pow2[simp]:
   ∀(W : (bool, β) memoryless_channel) N k.
     is_bec W ∧ 0 < N ∧ (2 ** N) MOD N = 0 ∧ k < N ⇒
@@ -2737,10 +2875,13 @@ Proof
   gvs[] >> drule_all proposition_7_bec_recursion >> simp[]
 QED
 
-(* Terminating [simp] BEC Bhattacharyya and erasure-probability step recursion
-   for concrete power-of-2 numerals N >= 2 (halving N -> N DIV 2 down to N = 1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] BEC Bhattacharyya and erasure-probability step          *)
+(* recursion for concrete power-of-2 numerals N >= 2 (halving N -> N DIV 2    *)
+(* down to N = 1).                                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_split_channel_pow2_step[simp]:
   ∀(W : (bool, β) memoryless_channel) N k.
     is_bec W ∧ 2 ≤ N ∧ (2 ** N) MOD N = 0 ∧ k < N ⇒
@@ -2787,9 +2928,11 @@ Proof
       simp[GSYM is_bec_bhattacharyya])
 QED
 
-(* Terminating [simp] numeral-friendly local capacity pair conservation.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] numeral-friendly local capacity pair conservation.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_pow2_capacity_pair[simp]:
   ∀(W : (bool, β) memoryless_channel) N k1 k2.
     wf_bdmc W ∧ 2 ≤ N ∧ (2 ** N) MOD N = 0 ∧
@@ -2813,9 +2956,11 @@ Proof
   simp[]
 QED
 
-(* Terminating [simp] extremal capacity propagation I(W) in {0, 1}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] extremal capacity propagation I(W) in {0, 1}.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_pow2_extremal_capacity[simp]:
   ∀(W : (bool, β) memoryless_channel) N k.
     wf_bdmc W ∧ 0 < N ∧ (2 ** N) MOD N = 0 ∧ k < N ⇒
@@ -2827,9 +2972,11 @@ Proof
   gvs[] >> drule_all split_channel_invariants >> simp[]
 QED
 
-(* Terminating [simp] cumulative capacity sum on power-of-2 numerals.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] cumulative capacity sum on power-of-2 numerals.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem symmetric_capacity_sum_pow2[simp]:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ∧ 0 < N ∧ (2 ** N) MOD N = 0 ⇒
@@ -2841,9 +2988,11 @@ Proof
   gvs[GSYM extreal_of_num_def, proposition_7_capacity_sum]
 QED
 
-(* Terminating [simp] N = 1 cumulative Bhattacharyya sum.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] N = 1 cumulative Bhattacharyya sum.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_sum_1[simp]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒
@@ -2854,9 +3003,12 @@ Proof
   simp[EXTREAL_SUM_IMAGE_SING]
 QED
 
-(* Terminating [simp] cumulative Bhattacharyya upper bound on power-of-2 numerals.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] cumulative Bhattacharyya upper bound on power-of-2      *)
+(* numerals.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_sum_pow2_le[simp]:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ∧ 0 < N ∧ (2 ** N) MOD N = 0 ⇒
@@ -2870,9 +3022,12 @@ Proof
   gvs[GSYM extreal_of_num_def, proposition_7_bhattacharyya_sum]
 QED
 
-(* Terminating [simp] exact BEC cumulative Bhattacharyya sum on power-of-2 numerals.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Terminating [simp] exact BEC cumulative Bhattacharyya sum on power-of-2    *)
+(* numerals.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_sum_pow2_bec[simp]:
   ∀(W : (bool, β) memoryless_channel) N.
     is_bec W ∧ 0 < N ∧ (2 ** N) MOD N = 0 ⇒

@@ -1,10 +1,10 @@
-(* ========================================================================= *)
-(*   Asymptotic Channel Polarization and Rate of Polarization:               *)
-(*   Theorem 1, Proposition 11, Lemma 1, and Theorem 2                       *)
-(*   (Erdal Arıkan, 2009, arXiv:0807.3917v5, Sections I & IV & Appendix F).  *)
-(*                                                                           *)
-(*   Written by Gemini (Google DeepMind AI agent).                           *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Asymptotic Channel Polarization and Rate of Polarization:                *)
+(*   Theorem 1, Proposition 11, Lemma 1, and Theorem 2                        *)
+(*   (Erdal Arıkan, 2009, arXiv:0807.3917v5, Sections I & IV & Appendix F).   *)
+(*                                                                            *)
+(*   Written by Gemini (Google DeepMind AI agent).                            *)
+(* ========================================================================== *)
 
 Theory channel_polarization
 
@@ -63,29 +63,35 @@ in
   val REAL_ARITH_TAC : tactic = REAL_ASM_ARITH_TAC
 end;
 
-(* ------------------------------------------------------------------------- *)
-(* Part 1: Asymptotic Channel Polarization (Theorem 1 & Proposition 11)      *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 1: Asymptotic Channel Polarization (Theorem 1 & Proposition 11)       *)
+(* -------------------------------------------------------------------------- *)
 
-(* Real-valued Bhattacharyya parameter Z(W_{2^n}^{(i)}) in [0, 1].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued Bhattacharyya parameter Z(W_{2^n}^{(i)}) in [0, 1].            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_Z_def:
   polar_Z (W : (bool, β) memoryless_channel) (n : num) (i : num) : real =
     real (bhattacharyya (split_channel W (2 ** n) i))
 End
 
-(* Real-valued symmetric capacity I(W_{2^n}^{(i)}) in [0, 1].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued symmetric capacity I(W_{2^n}^{(i)}) in [0, 1].                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_I_def:
   polar_I (W : (bool, β) memoryless_channel) (n : num) (i : num) : real =
     real (symmetric_capacity (split_channel W (2 ** n) i))
 End
 
-(* Positivity of 2^n in num and real.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Positivity of 2^n in num and real.                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem two_pow_pos_real[local]:
   ∀n : num. 0 < 2 ** n ∧ (0 : real) < &(2 ** n) ∧ (&(2 ** n) : real) ≠ 0
 Proof
@@ -94,10 +100,12 @@ Proof
   simp[REAL_OF_NUM_LT, REAL_OF_NUM_EQ]
 QED
 
-(* Fundamental Normal representations, [0, 1] bounds, Proposition 1 bounds,
-   and single-step Proposition 7 relations for polar_Z and polar_I.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fundamental Normal representations, [0, 1] bounds, Proposition 1 bounds,   *)
+(* and single-step Proposition 7 relations for polar_Z and polar_I.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_Z_I_props:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -185,10 +193,12 @@ Proof
       gvs[polar_Z_def, arithmeticTheory.EXP, real_normal, extreal_pow_def])
 QED
 
-(* Real-valued cumulative capacity conservation & Bhattacharyya upper bound
-   from Proposition 7 Eqs. (36)-(37).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued cumulative capacity conservation & Bhattacharyya upper bound   *)
+(* from Proposition 7 Eqs. (36)-(37).                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_Z_I_sums_real[local]:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒
@@ -220,9 +230,11 @@ Proof
       simp[real_normal, extreal_of_num_def, extreal_mul_eq, extreal_le_eq])
 QED
 
-(* Even/odd pairing identity for REAL_SUM_IMAGE over count (2 * N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Even/odd pairing identity for REAL_SUM_IMAGE over count (2 * N).           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_COUNT_DOUBLE_LOCAL[local]:
   ∀N (f : num -> real).
     REAL_SUM_IMAGE f (count (2 * N)) =
@@ -237,10 +249,12 @@ Proof
       REAL_ARITH_TAC)
 QED
 
-(* Fundamental algebraic polarization decay inequality on [0, 1]:
-     (1/2)*z + (1/2)*sqrt(2*z - z^2) <= sqrt(z) - (1/8)*sqrt(z)*(1 - z)^2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fundamental algebraic polarization decay inequality on [0, 1]:             *)
+(*   (1/2)*z + (1/2)*sqrt(2*z - z^2) <= sqrt(z) - (1/8)*sqrt(z)*(1 - z)^2.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sqrt_polar_step_ineq[local]:
   ∀z : real.
     0 ≤ z ∧ z ≤ 1 ⇒
@@ -312,9 +326,12 @@ Proof
   gvs[realTheory.SQRT_POW_2, GSYM realTheory.SQRT_MUL]
 QED
 
-(* Pointwise polynomial bound (z * (1 - z))^2 <= sqrt z * (1 - z)^2 on [0, 1].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pointwise polynomial bound (z * (1 - z))^2 <= sqrt z * (1 - z)^2 on [0,    *)
+(* 1].                                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem z_one_minus_z_sq_le_sqrt[local]:
   ∀z : real.
     0 ≤ z ∧ z ≤ 1 ⇒
@@ -341,36 +358,45 @@ Proof
   irule REAL_LE_RMUL_IMP >> simp[REAL_LE_POW2]
 QED
 
-(* Level-n potential S_n = 2^{-n} sum_{i < 2^n} sqrt(Z_{n,i}).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Level-n potential S_n = 2^{-n} sum_{i < 2^n} sqrt(Z_{n,i}).                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_S_def:
   polar_S (W : (bool, β) memoryless_channel) (n : num) : real =
     REAL_SUM_IMAGE (λi. real$sqrt (polar_Z W n i)) (count (2 ** n)) / &(2 ** n)
 End
 
-(* Level-n dissipation D_n = 2^{-n} sum_{i < 2^n} sqrt(Z_{n,i})*(1 - Z_{n,i})^2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Level-n dissipation D_n = 2^{-n} sum_{i < 2^n} sqrt(Z_{n,i})*(1 -          *)
+(* Z_{n,i})^2.                                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_D_def:
   polar_D (W : (bool, β) memoryless_channel) (n : num) : real =
     REAL_SUM_IMAGE (λi. real$sqrt (polar_Z W n i) * (1 - polar_Z W n i) pow 2)
       (count (2 ** n)) / &(2 ** n)
 End
 
-(* Level-n variance proxy M_n = 2^{-n} sum_{i < 2^n} Z_{n,i}*(1 - Z_{n,i}).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Level-n variance proxy M_n = 2^{-n} sum_{i < 2^n} Z_{n,i}*(1 - Z_{n,i}).   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_M_def:
   polar_M (W : (bool, β) memoryless_channel) (n : num) : real =
     REAL_SUM_IMAGE (λi. polar_Z W n i * (1 - polar_Z W n i))
       (count (2 ** n)) / &(2 ** n)
 End
 
-(* Bounds 0 <= S_n <= 1, 0 <= D_n, 0 <= M_n and one-step decay
-   S_{n+1} <= S_n - (1/8) * D_n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bounds 0 <= S_n <= 1, 0 <= D_n, 0 <= M_n and one-step decay S_{n+1} <= S_n *)
+(* - (1/8) * D_n.                                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_S_D_M_step[local]:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒
@@ -449,9 +475,11 @@ Proof
       REAL_ARITH_TAC)
 QED
 
-(* Telescoping sum of polar_D yields polar_D W --> 0 and polar_M W --> 0.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Telescoping sum of polar_D yields polar_D W --> 0 and polar_M W --> 0.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_D_M_tendsto_0[local]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒
@@ -550,19 +578,23 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Middle-capacity fraction at threshold eps:
-   2^{-n} * |{i < 2^n : eps <= I_{n,i} <= 1 - eps}|.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Middle-capacity fraction at threshold eps: 2^{-n} * |{i < 2^n : eps <=     *)
+(* I_{n,i} <= 1 - eps}|.                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_mid_frac_def:
   polar_mid_frac (W : (bool, β) memoryless_channel) (eps : real) (n : num) : real =
     (&(CARD {i | i < 2 ** n ∧ eps ≤ polar_I W n i ∧ polar_I W n i ≤ 1 - eps}) : real) /
     &(2 ** n)
 End
 
-(* High-capacity fraction matching Theorem 1 verbatim.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* High-capacity fraction matching Theorem 1 verbatim.                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_high_frac_def:
   polar_high_frac (W : (bool, β) memoryless_channel) (d : real) (n : num) : real =
     (&(CARD {i | i < 2 ** n ∧
@@ -571,9 +603,11 @@ Definition polar_high_frac_def:
     &(2 ** n)
 End
 
-(* Low-capacity fraction matching Theorem 1 verbatim.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Low-capacity fraction matching Theorem 1 verbatim.                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_low_frac_def:
   polar_low_frac (W : (bool, β) memoryless_channel) (d : real) (n : num) : real =
     (&(CARD {i | i < 2 ** n ∧
@@ -582,9 +616,11 @@ Definition polar_low_frac_def:
     &(2 ** n)
 End
 
-(* Cardinality of a disjoint union of two finite sets.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Cardinality of a disjoint union of two finite sets.                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_DISJOINT_UNION_LOCAL[local]:
   ∀(s : α -> bool) t.
     FINITE s ∧ FINITE t ∧ DISJOINT s t ⇒
@@ -594,9 +630,12 @@ Proof
   fs[DISJOINT_DEF]
 QED
 
-(* Vanishing of the unpolarized middle capacity fraction for every eps in (0, 1/2).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Vanishing of the unpolarized middle capacity fraction for every eps in (0, *)
+(* 1/2).                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_mid_frac_tendsto_0[local]:
   ∀(W : (bool, β) memoryless_channel) (eps : real).
     wf_bdmc W ∧ 0 < eps ∧ eps < 1 / 2 ⇒
@@ -732,11 +771,14 @@ Proof
   rpt strip_tac >> BETA_TAC >> ASM_REWRITE_TAC[]
 QED
 
-(* Partition and capacity-conservation bounds for any threshold eps in (0, 1/2):
-     high_frac(eps) + mid_frac(eps) + low_frac(eps) = 1,
-     I_0 - eps - mid_frac(eps) <= high_frac(eps) <= I_0 + eps.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Partition and capacity-conservation bounds for any threshold eps in (0,    *)
+(* 1/2):                                                                      *)
+(*   high_frac(eps) + mid_frac(eps) + low_frac(eps) = 1, I_0 - eps -          *)
+(*   mid_frac(eps) <= high_frac(eps) <= I_0 + eps.                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_frac_conservation_bounds[local]:
   ∀(W : (bool, β) memoryless_channel) (eps : real) (n : num).
     wf_bdmc W ∧ 0 < eps ∧ eps < 1 / 2 ⇒
@@ -899,11 +941,13 @@ Proof
       REWRITE_TAC[polar_high_frac_def] >> ASM_REWRITE_TAC[] >> REAL_ARITH_TAC)
 QED
 
-(* Theorem 1 (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-B.3, p. 3 &
-   Section IV-A, pp. 8-9): Asymptotic channel polarization for any B-DMC W
-   and any fixed threshold delta in (0, 1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 1 (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-B.3, p. 3 &      *)
+(* Section IV-A, pp. 8-9): Asymptotic channel polarization for any B-DMC W    *)
+(* and any fixed threshold delta in (0, 1).                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_1_channel_polarization:
   ∀(W : (bool, β) memoryless_channel) (delta : real).
     wf_bdmc W ∧ 0 < delta ∧ delta < 1 ⇒
@@ -1028,10 +1072,13 @@ Proof
   qexists_tac ‘N0’ >> rw[]
 QED
 
-(* Bhattacharyya polarization corollary of Theorem 1: for any threshold alpha in
-   (0, 1), both fractions P_n(Z_n < alpha) and P_n(Z_n <= alpha) converge to I(W).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bhattacharyya polarization corollary of Theorem 1: for any threshold alpha *)
+(* in (0, 1), both fractions P_n(Z_n < alpha) and P_n(Z_n <= alpha) converge  *)
+(* to I(W).                                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_1_bhattacharyya_polarization:
   ∀(W : (bool, β) memoryless_channel) (alpha : real).
     wf_bdmc W ∧ 0 < alpha ∧ alpha < 1 ⇒
@@ -1197,10 +1244,12 @@ Proof
    first_x_assum (qspec_then ‘n’ strip_assume_tac) >> REAL_ARITH_TAC)
 QED
 
-(* Inequality part of Proposition 11, polymorphic in the output alphabet β so
-   it can be applied both to W and to split_channel W 2 {0, 1}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Inequality part of Proposition 11, polymorphic in the output alphabet β so *)
+(* it can be applied both to W and to split_channel W 2 {0, 1}.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_11_le[local]:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒ 1 ≤ symmetric_capacity W + bhattacharyya W
@@ -1311,10 +1360,13 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Proposition 11 (Erdal Arıkan, 2009, arXiv:0807.3917, Section IV-A, p. 9):
-   For any B-DMC W, I(W) + Z(W) >= 1, with equality if and only if W is a BEC.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 11 (Erdal Arıkan, 2009, arXiv:0807.3917, Section IV-A, p. 9):  *)
+(* For any B-DMC W, I(W) + Z(W) >= 1, with equality if and only if W is a     *)
+(* BEC.                                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_11:
   ∀W : (bool, β) memoryless_channel.
     wf_bdmc W ⇒
@@ -1360,13 +1412,15 @@ Proof
           REAL_ARITH_TAC))
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Part 2: Finite-Horizon Lemma 1 and Rate of Polarization (Theorem 2)       *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Part 2: Finite-Horizon Lemma 1 and Rate of Polarization (Theorem 2)        *)
+(* -------------------------------------------------------------------------- *)
 
-(* Cardinality of u INTER s expressed as a real indicator sum over u.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Cardinality of u INTER s expressed as a real indicator sum over u.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_INTER_AS_REAL_SUM[local]:
   ∀(u : α -> bool) s.
     FINITE u ⇒
@@ -1379,9 +1433,11 @@ Proof
      >- (REWRITE_TAC[realTheory.REAL] >> REAL_ARITH_TAC)
 QED
 
-(* Cardinality of any subset of count N as a real indicator sum over count N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Cardinality of any subset of count N as a real indicator sum over count N. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_SUBSET_COUNT_AS_SUM[local]:
   ∀N (s : num -> bool).
     s ⊆ count N ⇒
@@ -1394,9 +1450,11 @@ Proof
   simp[]
 QED
 
-(* Set-difference cardinality lower bound: |s| <= |s \ t| + |t|.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Set-difference cardinality lower bound: |s| <= |s \ t| + |t|.              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_DIFF_LOWER_BOUND[local]:
   ∀(s : α -> bool) t.
     FINITE s ∧ FINITE t ⇒
@@ -1414,9 +1472,11 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Euclidean division bijection count M x count D -> count (M * D).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Euclidean division bijection count M x count D -> count (M * D).           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_COUNT_MUL_ADD[local]:
   ∀M D : num.
     0 < D ⇒
@@ -1450,10 +1510,12 @@ Proof
       decide_tac)
 QED
 
-(* Fubini decomposition of REAL_SUM_IMAGE over count (M * D) via Euclidean
-   division i = j * D + r.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fubini decomposition of REAL_SUM_IMAGE over count (M * D) via Euclidean    *)
+(* division i = j * D + r.                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_COUNT_MUL[local]:
   ∀M D (f : num -> real).
     0 < D ⇒
@@ -1473,9 +1535,11 @@ Proof
   irule REAL_SUM_IMAGE_EQ >> simp[FORALL_PROD]
 QED
 
-(* Ancestor bound: for m <= n and i < 2 ** n, i DIV (2 ** (n - m)) < 2 ** m.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ancestor bound: for m <= n and i < 2 ** n, i DIV (2 ** (n - m)) < 2 ** m.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem div_pow2_lt[local]:
   ∀i m n : num.
     m ≤ n ∧ i < 2 ** n ⇒ i DIV (2 ** (n - m)) < 2 ** m
@@ -1485,9 +1549,12 @@ Proof
   simp[GSYM arithmeticTheory.EXP_ADD]
 QED
 
-(* Helper: DIV and upper-bound identities across AC variants of j * 2 ** d + r.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Helper: DIV and upper-bound identities across AC variants of j * 2 ** d +  *)
+(* r.                                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mul_add_pow2_props[local]:
   ∀m d j r : num.
     j < 2 ** m ∧ r < 2 ** d ⇒
@@ -1521,10 +1588,12 @@ Proof
   ASM_REWRITE_TAC[]
 QED
 
-(* Exact cardinality scaling when lifting a level-m predicate P along
-   i |-> i DIV (2 ** d) to level m + d.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact cardinality scaling when lifting a level-m predicate P along i |-> i *)
+(* DIV (2 ** d) to level m + d.                                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_LIFT_DIV_POW2[local]:
   ∀m d (P : num -> bool).
     (&(CARD {i | i < 2 ** (m + d) ∧ P (i DIV (2 ** d))}) : real) =
@@ -1556,17 +1625,21 @@ Proof
   simp[Abbr ‘S_hi’, Abbr ‘S_lo’]
 QED
 
-(* Real-valued Bhattacharyya parameter of the j-th split channel at level m.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued Bhattacharyya parameter of the j-th split channel at level m.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition z_node_def:
   z_node (W : (bool, β) memoryless_channel) (m : num) (j : num) : real =
     real (bhattacharyya (split_channel W (2 ** m) j))
 End
 
-(* Range bounds [0, 1] and Normal lifting for z_node W m j.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Range bounds [0, 1] and Normal lifting for z_node W m j.                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem z_node_bounds:
   ∀(W : (bool, β) memoryless_channel) m j.
     wf_bdmc W ∧ j < 2 ** m ⇒
@@ -1579,9 +1652,12 @@ Proof
   simp[z_node_def, polar_Z_def]
 QED
 
-(* Single-step Bhattacharyya recursion and supermartingale inequality on z_node.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Single-step Bhattacharyya recursion and supermartingale inequality on      *)
+(* z_node.                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem z_node_step:
   ∀(W : (bool, β) memoryless_channel) m j.
     wf_bdmc W ∧ j < 2 ** m ⇒
@@ -1600,10 +1676,12 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Recursive count of d-step descendant paths from node (m, j) whose
-   z_node trajectory exceeds threshold zeta at some time t in [0, d].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Recursive count of d-step descendant paths from node (m, j) whose z_node   *)
+(* trajectory exceeds threshold zeta at some time t in [0, d].                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition bad_count_def:
   bad_count (W : (bool, β) memoryless_channel) (zeta : real) 0 m j =
     (if zeta < z_node W m j then 1n else 0n) ∧
@@ -1613,10 +1691,12 @@ Definition bad_count_def:
           bad_count W zeta d (SUC m) (2 * j + 1))
 End
 
-(* Ville's finite-horizon supermartingale maximal inequality for bad_count
-   starting from an arbitrary node (m, j).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ville's finite-horizon supermartingale maximal inequality for bad_count    *)
+(* starting from an arbitrary node (m, j).                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bad_count_ville_bound[local]:
   ∀(W : (bool, β) memoryless_channel) (zeta : real) d m j.
     wf_bdmc W ∧ 0 ≤ zeta ∧ j < 2 ** m ⇒
@@ -1654,9 +1734,11 @@ Proof
          ASM_REWRITE_TAC[] >> REAL_ARITH_TAC)
 QED
 
-(* Helper: exact quotient (j * D + r) DIV D = j across all AC permutations.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Helper: exact quotient (j * D + r) DIV D = j across all AC permutations.   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem div_mul_add_ac[local]:
   ∀D j r : num.
     r < D ⇒
@@ -1672,10 +1754,12 @@ Proof
   metis_tac[]
 QED
 
-(* Identification of bad_count W zeta d m j with the exact cardinality of
-   exceeding descendant suffixes r < 2 ** d of node (m, j).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Identification of bad_count W zeta d m j with the exact cardinality of     *)
+(* exceeding descendant suffixes r < 2 ** d of node (m, j).                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bad_count_eq_fiber_card[local]:
   ∀(W : (bool, β) memoryless_channel) (zeta : real) d m j.
     (&(bad_count W zeta d m j) : real) =
@@ -1793,10 +1877,12 @@ Proof
              ASM_REWRITE_TAC[]))
 QED
 
-(* Finite-horizon stopped supermartingale maximal inequality across all
-   level-(m + d) paths starting from level-m nodes with z_node <= alpha.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finite-horizon stopped supermartingale maximal inequality across all       *)
+(* level-(m + d) paths starting from level-m nodes with z_node <= alpha.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem supermartingale_maximal_ineq:
   ∀(W : (bool, β) memoryless_channel) (alpha : real) (zeta : real) m d.
     wf_bdmc W ∧ 0 ≤ alpha ∧ 0 ≤ zeta ⇒
@@ -1864,10 +1950,12 @@ Proof
       simp[] >> irule realTheory.REAL_LE_MUL >> simp[])
 QED
 
-(* Polynomial consequence of Proposition 1 Upper Bound: for 0 < alpha <= 1/2,
-   I(W') > 1 - alpha^2 / 2 implies Z(W') <= alpha (zero logarithms required).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polynomial consequence of Proposition 1 Upper Bound: for 0 < alpha <= 1/2, *)
+(* I(W') > 1 - alpha^2 / 2 implies Z(W') <= alpha (zero logarithms required). *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem high_capacity_imp_low_bhattacharyya[local]:
   ∀(W' : (bool, γ) memoryless_channel) (alpha : real).
     wf_bdmc W' ∧ 0 < alpha ∧ alpha ≤ 1 / 2 ∧
@@ -1908,12 +1996,14 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Arıkan Lemma 1 (Section IV-B, p. 9 & Appendix F, p. 23), finite-horizon
-   uniform form: for any B-DMC W and zeta, delta > 0, there exists m0 such
-   that for all n >= m0, at least a fraction I(W) - delta/2 of all 2^n paths
-   satisfy Z_k <= zeta at every intermediate level k in [m0, n].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arıkan Lemma 1 (Section IV-B, p. 9 & Appendix F, p. 23), finite-horizon    *)
+(* uniform form: for any B-DMC W and zeta, delta > 0, there exists m0 such    *)
+(* that for all n >= m0, at least a fraction I(W) - delta/2 of all 2^n paths  *)
+(* satisfy Z_k <= zeta at every intermediate level k in [m0, n].              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem lemma_1_finite_horizon:
   ∀(W : (bool, β) memoryless_channel) (zeta : real) (delta : real).
     wf_bdmc W ∧ 0 < zeta ∧ 0 < delta ⇒
@@ -2043,17 +2133,21 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Popcount of 1-bits among the d least-significant binary digits of i.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Popcount of 1-bits among the d least-significant binary digits of i.       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition popcount_low_def:
   popcount_low 0 (i : num) = 0 ∧
   popcount_low (SUC d) i = (i MOD 2) + popcount_low d (i DIV 2)
 End
 
-(* Even/odd step identities for popcount_low.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Even/odd step identities for popcount_low.                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem popcount_low_even_odd[local]:
   ∀d r : num.
     popcount_low (SUC d) (2 * r) = popcount_low d r ∧
@@ -2067,9 +2161,11 @@ Proof
   simp[]
 QED
 
-(* Shift invariance of popcount_low modulo 2 ** d.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Shift invariance of popcount_low modulo 2 ** d.                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem popcount_low_add_pow2[local]:
   ∀d j r : num.
     r < 2 ** d ⇒
@@ -2104,10 +2200,12 @@ Proof
   ASM_REWRITE_TAC[] >> first_x_assum irule >> simp[]
 QED
 
-(* Exact binomial second-central-moment sum over count (2 ** d):
-   sum_{r < 2^d} (popcount_low d r - d / 2)^2 = 2^d * (d / 4).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact binomial second-central-moment sum over count (2 ** d): sum_{r <     *)
+(* 2^d} (popcount_low d r - d / 2)^2 = 2^d * (d / 4).                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem popcount_low_variance_sum:
   ∀d : num.
     REAL_SUM_IMAGE (λr. (&(popcount_low d r) - &d / 2) pow 2)
@@ -2138,10 +2236,12 @@ Proof
      CONV_TAC (EQT_INTRO o REAL_FIELD)
 QED
 
-(* Chebyshev upper bound on the number of d-bit suffixes with at most
-   (9 / 20) * d ones (corresponding to eta_0 = 1 / 20).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Chebyshev upper bound on the number of d-bit suffixes with at most (9 /    *)
+(* 20) * d ones (corresponding to eta_0 = 1 / 20).                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem popcount_low_chebyshev_bound:
   ∀d : num.
     1 ≤ d ⇒
@@ -2192,10 +2292,13 @@ Proof
   conj_tac >- simp[] >- first_assum ACCEPT_TAC
 QED
 
-(* Explicit closed-form threshold n1 = m1 + flr (200 / delta) + 1 ensuring
-   fraction of i < 2^n with <= (9/20)(n - m1) ones in lower bits is <= delta/2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit closed-form threshold n1 = m1 + flr (200 / delta) + 1 ensuring    *)
+(* fraction of i < 2^n with <= (9/20)(n - m1) ones in lower bits is <=        *)
+(* delta/2.                                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem popcount_low_tail_concentration:
   ∀(delta : real) (m1 : num) (n : num).
     0 < delta ∧ m1 + flr (200 / delta) + 1 ≤ n ⇒
@@ -2279,10 +2382,12 @@ Proof
   conj_tac >- simp[] >- REAL_ARITH_TAC
 QED
 
-(* Division-free stepwise Bhattacharyya upper bound along a good tail
-   T_{m, m+d}(zeta) in terms of popcount_low d i.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Division-free stepwise Bhattacharyya upper bound along a good tail T_{m,   *)
+(* m+d}(zeta) in terms of popcount_low d i.                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem z_node_good_tail_stepwise[local]:
   ∀(W : (bool, β) memoryless_channel) (zeta : real) m d i.
     wf_bdmc W ∧ 0 ≤ zeta ∧ i < 2 ** (m + d) ∧
@@ -2351,11 +2456,13 @@ Proof
          REAL_ARITH_TAC)
 QED
 
-(* Arıkan Eq. (45) in exact fourth-power polynomial form (zeta_0 = 1/16,
-   eta_0 = 1/20, (1/2 + 1/20) - 4*(1/2 - 1/20) = -5/4):
-   (z_{m+d, i})^4 * (2^{m+d})^5 <= 2^{5m}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arıkan Eq. (45) in exact fourth-power polynomial form (zeta_0 = 1/16,      *)
+(* eta_0 = 1/20, (1/2 + 1/20) - 4*(1/2 - 1/20) = -5/4): (z_{m+d, i})^4 *      *)
+(* (2^{m+d})^5 <= 2^{5m}.                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem arikan_eq_45_fourth_power[local]:
   ∀(W : (bool, β) memoryless_channel) m d i.
     wf_bdmc W ∧ i < 2 ** (m + d) ∧
@@ -2447,10 +2554,12 @@ Proof
   metis_tac[realTheory.REAL_LE_TRANS]
 QED
 
-(* Fourth-root extraction: 0 <= z /\ 0 <= C /\ z^4 * (2^n)^5 <= C^4
-   implies z <= C * inv (sqrt (sqrt (&((2 ** n) ** 5)))).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fourth-root extraction: 0 <= z /\ 0 <= C /\ z^4 * (2^n)^5 <= C^4 implies z *)
+(* <= C * inv (sqrt (sqrt (&((2 ** n) ** 5)))).                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fourth_power_inv_sqrt_sqrt_le[local]:
   ∀(z : real) (C : real) (n : num).
     0 ≤ z ∧ 0 ≤ C ∧ z pow 4 * &((2 ** n) ** 5) ≤ C pow 4 ⇒
@@ -2485,22 +2594,24 @@ Proof
   gvs[realTheory.REAL_MUL_RINV]
 QED
 
-(* Theorem 2 (Erdal Arıkan, 2009, arXiv:0807.3917v5, Section I-B.4 p. 3 &
-   Section IV-B pp. 9-10):
-   For any B-DMC W with I(W) > 0 and any fixed R < I(W), there exist C > 0
-   and information sets A_seq n <= count (2^n) with |A_seq n| >= 2^n * R
-   and Z(W_{2^n}^{(i)}) <= C * (2^n)^{-5/4} for all n >= 0 and i in A_seq n.
-
-   Not yet validated.
-   
-   Things to validate:
-   - This theorem itself (not yet validated)
-   - wf_bdmc (validated)
-   - symmetric_capacity
-   - bhattacharyya (validated: human-written)
-   - split_channel (validated: abstract conversion of human-written code)
-   
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 2 (Erdal Arıkan, 2009, arXiv:0807.3917v5, Section I-B.4 p. 3 &     *)
+(* Section IV-B pp. 9-10): For any B-DMC W with I(W) > 0 and any fixed R <    *)
+(* I(W), there exist C > 0 and information sets A_seq n <= count (2^n) with   *)
+(* |A_seq n| >= 2^n * R and Z(W_{2^n}^{(i)}) <= C * (2^n)^{-5/4} for all n >= *)
+(* 0 and i in A_seq n.                                                        *)
+(*                                                                            *)
+(* Not yet validated.                                                         *)
+(*                                                                            *)
+(* Things to validate:                                                        *)
+(* - This theorem itself (not yet validated)                                  *)
+(* - wf_bdmc (validated)                                                      *)
+(* - symmetric_capacity                                                       *)
+(* - bhattacharyya (validated: human-written)                                 *)
+(* - split_channel (validated: abstract conversion of human-written code)     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_2_polarization_rate:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 < symmetric_capacity W ∧
@@ -2621,10 +2732,12 @@ Proof
       REAL_ARITH_TAC)
 QED
 
-(* Exact algebraic equivalence between inv (sqrt (sqrt (&((2 ** n) ** 5))))
-   and (&(2 ** n)) powr (-5 / 4) in transcTheory.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact algebraic equivalence between inv (sqrt (sqrt (&((2 ** n) ** 5))))   *)
+(* and (&(2 ** n)) powr (-5 / 4) in transcTheory.                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem inv_sqrt_sqrt_pow5_eq_powr:
   ∀n : num.
     inv (sqrt (sqrt (&((2 ** n) ** 5)))) =
@@ -2663,10 +2776,12 @@ Proof
   ASM_REWRITE_TAC[]
 QED
 
-(* Companion identity inv (sqrt (sqrt (&(2 ** n)))) = (&(2 ** n)) powr (-1 / 4)
-   exported for Theorem 3 in polar_coding_theoremScript.sml.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Companion identity inv (sqrt (sqrt (&(2 ** n)))) = (&(2 ** n)) powr (-1 /  *)
+(* 4) exported for Theorem 3 in polar_coding_theoremScript.sml.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem inv_sqrt_sqrt_eq_powr:
   ∀n : num.
     inv (sqrt (sqrt (&(2 ** n)))) =
@@ -2704,18 +2819,23 @@ Proof
   ASM_REWRITE_TAC[]
 QED
 
-(* Real-valued asymptotic Landau Big-O class O(g(n)) on sequences num -> real.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued asymptotic Landau Big-O class O(g(n)) on sequences num ->      *)
+(* real.                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition real_big_O_def:
   real_big_O (g : num -> real) =
     {f : num -> real |
      ∃N0 (C : real). 0 < C ∧ ∀n. N0 ≤ n ⇒ abs (f n) ≤ C * abs (g n)}
 End
 
-(* Membership criterion for real_big_O from a global non-negative bound.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Membership criterion for real_big_O from a global non-negative bound.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_big_O_global_pos:
   ∀(f : num -> real) (g : num -> real) (C : real).
     0 < C ∧ (∀n. 0 ≤ f n ∧ 0 ≤ g n ∧ f n ≤ C * g n) ⇒
@@ -2728,9 +2848,12 @@ Proof
   REAL_ARITH_TAC
 QED
 
-(* Theorem 2 formulated with transcTheory real power (&(2 ** n)) powr (-5 / 4).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 2 formulated with transcTheory real power (&(2 ** n)) powr (-5 /   *)
+(* 4).                                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_2_polarization_rate_powr:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 < symmetric_capacity W ∧
@@ -2749,9 +2872,11 @@ Proof
   simp[GSYM inv_sqrt_sqrt_pow5_eq_powr]
 QED
 
-(* Theorem 2 formulated with real_big_O ((2^n)^{-5/4}).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 2 formulated with real_big_O ((2^n)^{-5/4}).                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_2_polarization_rate_big_O:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 < symmetric_capacity W ∧

@@ -1,16 +1,16 @@
-(* ========================================================================= *)
-(*   Split-channel well-formedness, abstract lifting, single-step polar      *)
-(*   channel transformation, and Proposition 3 of Arıkan (arXiv:0807.3917).  *)
-(*                                                                           *)
-(*   Original split_channel0_def, mcdomain0_split_channel0, and              *)
-(*   mcchannel0_split_channel0 by Eric Hall (preserved byte-for-byte).       *)
-(*   Edited and extended by Gemini (Google DeepMind AI agent): expanded      *)
-(*   Ancestors for B-DMC and measure/sigma-algebra lemmas, removed           *)
-(*   commented-out draft stubs, proved wf_memoryless_channel_split_channel0, *)
-(*   defined split_channel and single_step_polar, and proved                 *)
-(*   wf_bdmc_split_channel, mcchannel_split_channel_singleton, root N = 1    *)
-(*   identities, adjacent marginalization, and Proposition 3.                *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Split-channel well-formedness, abstract lifting, single-step polar       *)
+(*   channel transformation, and Proposition 3 of Arıkan (arXiv:0807.3917).   *)
+(*                                                                            *)
+(*   Original split_channel0_def, mcdomain0_split_channel0, and               *)
+(*   mcchannel0_split_channel0 by Eric Hall (preserved byte-for-byte).        *)
+(*   Edited and extended by Gemini (Google DeepMind AI agent): expanded       *)
+(*   Ancestors for B-DMC and measure/sigma-algebra lemmas, removed            *)
+(*   commented-out draft stubs, proved wf_memoryless_channel_split_channel0,  *)
+(*   defined split_channel and single_step_polar, and proved                  *)
+(*   wf_bdmc_split_channel, mcchannel_split_channel_singleton, root N = 1     *)
+(*   identities, adjacent marginalization, and Proposition 3.                 *)
+(* ========================================================================== *)
 
 Theory split_channel
 
@@ -130,24 +130,30 @@ QED
 (* Block 1: Finite Powerset Product Sigma-Algebras & Representation Collapse  *)
 (* -------------------------------------------------------------------------- *)
 
-(* Finiteness of cross_list when every component set is finite.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finiteness of cross_list when every component set is finite. Written by    *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem FINITE_cross_list:
   ∀(ds : (α -> bool) list). EVERY FINITE ds ⇒ FINITE (cross_list ds)
 Proof
   simp[finite_cross_list]
 QED
 
-(* Base case of length_n_codes at length 0.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base case of length_n_codes at length 0. Written by Gemini (Google         *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_n_codes_0[simp]:
   length_n_codes 0 = {[]}
 Proof
   rw[Once EXTENSION] >> Cases_on ‘x’ >> simp[]
 QED
 
-(* Full algebra equality for prod_sigma of two finite powerset sigma-algebras.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Full algebra equality for prod_sigma of two finite powerset                *)
+(* sigma-algebras. Written by Gemini (Google DeepMind AI agent)               *)
+(* -------------------------------------------------------------------------- *)
 Theorem prod_sigma_POW_eq:
   ∀(A : α -> bool) (B : γ -> bool).
     FINITE A ∧ FINITE B ⇒
@@ -156,9 +162,11 @@ Proof
   rw[ALGEBRA_CONG_ALT, SPACE_PROD_SIGMA, prod_sigma_POW]
 QED
 
-(* Specialization of cross_list (REPLICATE k {T; F}) to length_n_codes k
-   after UNIV_BOOL normalization.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Specialization of cross_list (REPLICATE k {T; F}) to length_n_codes k      *)
+(* after UNIV_BOOL normalization. Written by Gemini (Google DeepMind AI       *)
+(* agent)                                                                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem cross_list_replicate_bool[local]:
   ∀k. cross_list (REPLICATE k {T; F}) = length_n_codes k
 Proof
@@ -167,9 +175,10 @@ Proof
   REFL_TAC
 QED
 
-(* Exact powerset sigma-algebra collapse of mcsigma0 (split_channel0 W N i)
-   for any well-formed B-DMC W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact powerset sigma-algebra collapse of mcsigma0 (split_channel0 W N i)   *)
+(* for any well-formed B-DMC W. Written by Gemini (Google DeepMind AI agent)  *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcsigma0_split_channel0_bdmc:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ⇒
@@ -186,8 +195,10 @@ QED
 (* Block 2: Power-of-Two Arithmetic & Well-Formedness of split_channel0       *)
 (* -------------------------------------------------------------------------- *)
 
-(* Normalization of 2 ** k and 1 / 2 pow k across num, real, and extreal.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Normalization of 2 ** k and 1 / 2 pow k across num, real, and extreal.     *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem extreal_two_pow_props[local]:
   ∀k. (&(2 ** k) : real) = (2 : real) pow k ∧
       (0 : real) < (2 : real) pow k ∧
@@ -210,8 +221,10 @@ Proof
        real_div, REAL_MUL_RINV]
 QED
 
-(* Real exponent doubling identity 1 / 2^(2N - 1) = (1/2) * (1 / 2^(N - 1))^2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real exponent doubling identity 1 / 2^(2N - 1) = (1/2) * (1 / 2^(N -       *)
+(* 1))^2. Written by Gemini (Google DeepMind AI agent)                        *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_inv_two_pow_double[local]:
   ∀N. 0n < N ⇒
       (1 / (2 : real) pow (2 * N - 1)) =
@@ -225,8 +238,10 @@ Proof
   simp[pow, POW_ADD, real_div, REAL_INV_MUL, REAL_MUL_ASSOC]
 QED
 
-(* Constant-summand collapse for REAL_SUM_IMAGE over a finite set.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Constant-summand collapse for REAL_SUM_IMAGE over a finite set. Written by *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_EQ_CONST[local]:
   ∀s (f : α -> real) c.
     FINITE s ∧ (∀x. x ∈ s ⇒ f x = c) ⇒
@@ -239,8 +254,10 @@ Proof
   irule REAL_SUM_IMAGE_FINITE_CONST >> simp[]
 QED
 
-(* Real-valued singleton PMF sum-to-one property for combine_channel W N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued singleton PMF sum-to-one property for combine_channel W N.     *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem combine_channel_real_pmf_sum_1[local]:
   ∀(W : (bool, β) memoryless_channel) N u.
     wf_bdmc W ∧ LENGTH u = N ⇒
@@ -270,8 +287,10 @@ Proof
   simp[EXTREAL_SUM_IMAGE_NORMAL, extreal_of_num_def, Abbr ‘Y_N’]
 QED
 
-(* General well-formedness of split_channel0 W N i for any wf_bdmc W and i < N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General well-formedness of split_channel0 W N i for any wf_bdmc W and i <  *)
+(* N. Written by Gemini (Google DeepMind AI agent)                            *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_memoryless_channel_split_channel0_gen:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒
@@ -399,9 +418,11 @@ Proof
       irule EXTREAL_SUM_IMAGE_DISJOINT_UNION >> simp[])
 QED
 
-(* Contract theorem: split_channel0 W (2 ** n) i is a well-formed memoryless
-   channel whenever wf_bdmc W and i < 2 ** n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Contract theorem: split_channel0 W (2 ** n) i is a well-formed memoryless  *)
+(* channel whenever wf_bdmc W and i < 2 ** n. Written by Gemini (Google       *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_memoryless_channel_split_channel0:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -414,21 +435,24 @@ QED
 (* Block 3: Abstract split_channel, Accessors, Singleton Eq. (5) & Base N = 1 *)
 (* -------------------------------------------------------------------------- *)
 
-(* Abstract coordinate split channel W_N^(i) lifted via memoryless_channel_ABS.
-   Written by Gemini (Google DeepMind AI agent)
-
-   Validated by Eric Hall: abstract type version of split_channel, using
-   human-written definition of split_channel0 and human-written type
-   memoryless_channel.
- *)
+(* -------------------------------------------------------------------------- *)
+(* Abstract coordinate split channel W_N^(i) lifted via                       *)
+(* memoryless_channel_ABS. Written by Gemini (Google DeepMind AI agent)       *)
+(*                                                                            *)
+(* Validated by Eric Hall: abstract type version of split_channel, using      *)
+(* human-written definition of split_channel0 and human-written type          *)
+(* memoryless_channel.                                                        *)
+(* -------------------------------------------------------------------------- *)
 Definition split_channel_def:
   split_channel (W : (bool, β) memoryless_channel) (num_inputs : num) (i : num)
     : (bool, β list # bool list) memoryless_channel =
     memoryless_channel_ABS (split_channel0 W num_inputs i)
 End
 
-(* Combined lifted accessors of split_channel W N i under wf_bdmc W and i < N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Combined lifted accessors of split_channel W N i under wf_bdmc W and i <   *)
+(* N. Written by Gemini (Google DeepMind AI agent)                            *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_accessors_gen:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒
@@ -451,8 +475,10 @@ Proof
   rw[Once EXTENSION] >> Cases_on ‘x’ >> simp[]
 QED
 
-(* Domain of split_channel W N i under wf_bdmc W and i < N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Domain of split_channel W N i under wf_bdmc W and i < N. Written by Gemini *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcdomain_split_channel:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒
@@ -461,8 +487,10 @@ Proof
   rw[split_channel_accessors_gen]
 QED
 
-(* Output alphabet (codomain) of split_channel W N i under wf_bdmc W and i < N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output alphabet (codomain) of split_channel W N i under wf_bdmc W and i <  *)
+(* N. Written by Gemini (Google DeepMind AI agent)                            *)
+(* -------------------------------------------------------------------------- *)
 Theorem mccodomain_split_channel:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒
@@ -472,8 +500,10 @@ Proof
   rw[split_channel_accessors_gen]
 QED
 
-(* Event sigma-algebra subsets of split_channel W N i under wf_bdmc W and i < N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Event sigma-algebra subsets of split_channel W N i under wf_bdmc W and i < *)
+(* N. Written by Gemini (Google DeepMind AI agent)                            *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcevents_split_channel:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒
@@ -483,8 +513,10 @@ Proof
   rw[split_channel_accessors_gen]
 QED
 
-(* Explicit pair-membership characterization of mccodomain (split_channel W N i).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit pair-membership characterization of mccodomain (split_channel W N *)
+(* i). Written by Gemini (Google DeepMind AI agent)                           *)
+(* -------------------------------------------------------------------------- *)
 Theorem mccodomain_split_channel_alt:
   ∀(W : (bool, β) memoryless_channel) N i y u_prev.
     wf_bdmc W ∧ i < N ⇒
@@ -494,8 +526,10 @@ Proof
   simp[split_channel_accessors_gen, in_cross_list_replicate, CONJ_ASSOC]
 QED
 
-(* General B-DMC preservation of split_channel W N i for i < N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General B-DMC preservation of split_channel W N i for i < N. Written by    *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_bdmc_split_channel_gen:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒ wf_bdmc (split_channel W N i)
@@ -505,8 +539,10 @@ Proof
   fs[wf_bdmc_def, FINITE_CROSS, finite_cross_list_replicate]
 QED
 
-(* Contract theorem: split_channel W (2 ** n) i is a well-formed B-DMC.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Contract theorem: split_channel W (2 ** n) i is a well-formed B-DMC.       *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem wf_bdmc_split_channel:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒ wf_bdmc (split_channel W (2 ** n) i)
@@ -514,9 +550,11 @@ Proof
   rw[wf_bdmc_split_channel_gen]
 QED
 
-(* General Eq. (5) singleton transition probability formula for split_channel W N i
-   without side conditions on (y, u_prev).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General Eq. (5) singleton transition probability formula for split_channel *)
+(* W N i without side conditions on (y, u_prev). Written by Gemini (Google    *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_singleton_gen:
   ∀(W : (bool, β) memoryless_channel) N i u_i y u_prev.
     wf_bdmc W ∧ i < N ⇒
@@ -538,8 +576,10 @@ Proof
   irule pos_not_neginf >> simp[mcchannel_combine_channel_pos]
 QED
 
-(* Unconditional power-of-two Eq. (5) singleton transition formula.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unconditional power-of-two Eq. (5) singleton transition formula. Written   *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_singleton_uncond:
   ∀(W : (bool, β) memoryless_channel) n i u_i y u_prev.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -554,9 +594,11 @@ Proof
   rw[mcchannel_split_channel_singleton_gen]
 QED
 
-(* Contract theorem (Arıkan Eq. 5): singleton transition probability formula for
-   split_channel W (2 ** n) i on valid output/history pairs (y, u_prev).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Contract theorem (Arıkan Eq. 5): singleton transition probability formula  *)
+(* for split_channel W (2 ** n) i on valid output/history pairs (y, u_prev).  *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_singleton:
   ∀(W : (bool, β) memoryless_channel) n i u_i y u_prev.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -573,8 +615,10 @@ Proof
   rw[mcchannel_split_channel_singleton_gen]
 QED
 
-(* Real-valued Normal representation of split_channel W N i singleton transitions.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued Normal representation of split_channel W N i singleton         *)
+(* transitions. Written by Gemini (Google DeepMind AI agent)                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_singleton_real:
   ∀(W : (bool, β) memoryless_channel) N i u_i y u_prev.
     wf_bdmc W ∧ i < N ∧
@@ -609,9 +653,10 @@ Proof
   simp[EXTREAL_SUM_IMAGE_NORMAL, extreal_two_pow_props, extreal_mul_eq]
 QED
 
-(* Singleton transition probabilities of split_channel W (2 ** n) i lie in [0, 1]
-   and are Normal.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton transition probabilities of split_channel W (2 ** n) i lie in    *)
+(* [0, 1] and are Normal. Written by Gemini (Google DeepMind AI agent)        *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_singleton_normal:
   ∀(W : (bool, β) memoryless_channel) n i u_i y u_prev.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -631,10 +676,12 @@ Proof
   simp[] >> qexists_tac ‘r’ >> simp[]
 QED
 
-(* Exact marginalization identity between adjacent split channels j and j + 1:
-   W_N^[j](y, u_prev | b0) = W_N^[j+1](y, u_prev ++ [b0] | F) +
-                             W_N^[j+1](y, u_prev ++ [b0] | T).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact marginalization identity between adjacent split channels j and j +   *)
+(* 1: W_N^[j](y, u_prev | b0) = W_N^[j+1](y, u_prev ++ [b0] | F) +            *)
+(*                           W_N^[j+1](y, u_prev ++ [b0] | T).                *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_marginalize:
   ∀(W : (bool, β) memoryless_channel) N j b0 y u_prev.
     wf_bdmc W ∧ j + 1 < N ⇒
@@ -674,8 +721,10 @@ Proof
   irule EXTREAL_SUM_IMAGE_POS >> simp[mcchannel_combine_channel_pos]
 QED
 
-(* Base N = 1 (n = 0, i = 0) split channel codomain characterization.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 (n = 0, i = 0) split channel codomain characterization. Written *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem mccodomain_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒
@@ -692,8 +741,10 @@ Proof
   metis_tac[]
 QED
 
-(* Base N = 1 (n = 0, i = 0) split channel singleton transition identity.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 (n = 0, i = 0) split channel singleton transition identity.     *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel) u0 y.
     wf_bdmc W ∧ y ∈ mccodomain W ⇒
@@ -709,8 +760,10 @@ Proof
   simp[Once polar_encode_def]
 QED
 
-(* Output-alphabet bijection between W and split_channel W 1 0.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output-alphabet bijection between W and split_channel W 1 0. Written by    *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem bdmc_output_bij_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒
@@ -725,8 +778,10 @@ Proof
   metis_tac[]
 QED
 
-(* Base N = 1 Bhattacharyya parameter identity Z(W_1^(0)) = Z(W).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 Bhattacharyya parameter identity Z(W_1^(0)) = Z(W). Written by  *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒ bhattacharyya (split_channel W 1 0) = bhattacharyya W
@@ -736,8 +791,10 @@ Proof
   drule bdmc_output_bij_invariance >> simp[]
 QED
 
-(* Base N = 1 symmetric capacity identity I(W_1^(0)) = I(W).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 symmetric capacity identity I(W_1^(0)) = I(W). Written by       *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem symmetric_capacity_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒ symmetric_capacity (split_channel W 1 0) = symmetric_capacity W
@@ -747,8 +804,10 @@ Proof
   drule bdmc_output_bij_invariance >> simp[]
 QED
 
-(* Base N = 1 BEC predicate equivalence is_bec (W_1^(0)) <=> is_bec W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 BEC predicate equivalence is_bec (W_1^(0)) <=> is_bec W.        *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_bec_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒ (is_bec (split_channel W 1 0) ⇔ is_bec W)
@@ -758,8 +817,10 @@ Proof
   drule bdmc_output_bij_invariance >> simp[]
 QED
 
-(* Base N = 1 erasure probability identity bec_erasure_prob (W_1^(0)) = bec_erasure_prob W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 erasure probability identity bec_erasure_prob (W_1^(0)) =       *)
+(* bec_erasure_prob W. Written by Gemini (Google DeepMind AI agent)           *)
+(* -------------------------------------------------------------------------- *)
 Theorem bec_erasure_prob_split_channel_1_0:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒ bec_erasure_prob (split_channel W 1 0) = bec_erasure_prob W
@@ -773,10 +834,12 @@ QED
 (* Block 4: single_step_polar & Proposition 3 (Arıkan Section II Eqs. 22-23)  *)
 (* -------------------------------------------------------------------------- *)
 
-(* Polymorphic single-step polar channel transformation (W, W) |-> (W_minus, W_plus)
-   corresponding to Arıkan Section II Eqs. (17)-(18), parameterized with general
-   codomain bijections f : Y x Y -> Y_minus and h : Y_minus x bool -> Y_plus.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polymorphic single-step polar channel transformation (W, W) |-> (W_minus,  *)
+(* W_plus) corresponding to Arıkan Section II Eqs. (17)-(18), parameterized   *)
+(* with general codomain bijections f : Y x Y -> Y_minus and h : Y_minus x    *)
+(* bool -> Y_plus. Written by Gemini (Google DeepMind AI agent)               *)
+(* -------------------------------------------------------------------------- *)
 Definition single_step_polar_def:
   single_step_polar (W : (bool, α) memoryless_channel)
                     (W_minus : (bool, γ) memoryless_channel)
@@ -796,8 +859,10 @@ Definition single_step_polar_def:
            (1 / 2) * mcchannel W (u1 ⇎ u2) {y1} * mcchannel W u2 {y2})
 End
 
-(* 2-step recurrence for get_every_nth_element with stride 2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* 2-step recurrence for get_every_nth_element with stride 2. Written by      *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem get_every_2nd_cons2:
   ∀(x : α) y rest.
     get_every_nth_element (x :: y :: rest) 2 0 =
@@ -808,8 +873,10 @@ Proof
   simp[get_every_2nd_cons]
 QED
 
-(* Deinterleaving interleave [l0; l1] recovers l0 and l1 when LENGTH l0 = LENGTH l1.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Deinterleaving interleave [l0; l1] recovers l0 and l1 when LENGTH l0 =     *)
+(* LENGTH l1. Written by Gemini (Google DeepMind AI agent)                    *)
+(* -------------------------------------------------------------------------- *)
 Theorem deinterleave_2_interleave_two:
   ∀(l0 : α list) l1.
     LENGTH l0 = LENGTH l1 ⇒
@@ -819,8 +886,10 @@ Proof
   simp[]
 QED
 
-(* Right-XOR translation is a permutation on length_n_codes k.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Right-XOR translation is a permutation on length_n_codes k. Written by     *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_right_permutes:
   ∀k v_odd.
     LENGTH v_odd = k ⇒
@@ -829,8 +898,10 @@ Proof
   simp[bxor_right_bij]
 QED
 
-(* Bitwise XOR distributes over list append for equal-length prefixes and suffixes.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bitwise XOR distributes over list append for equal-length prefixes and     *)
+(* suffixes. Written by Gemini (Google DeepMind AI agent)                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_append_eq[local]:
   ∀a1 a2 b1 b2.
     LENGTH a1 = LENGTH b1 ∧ LENGTH a2 = LENGTH b2 ⇒
@@ -839,16 +910,20 @@ Proof
   simp[bxor_append]
 QED
 
-(* Bitwise XOR on singleton boolean lists.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bitwise XOR on singleton boolean lists. Written by Gemini (Google DeepMind *)
+(* AI agent)                                                                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_sing[local]:
   ∀x y. bxor [x] [y] = [x ⇎ y]
 Proof
   Cases >> Cases >> EVAL_TAC
 QED
 
-(* Right-constant multiplication factoring for REAL_SUM_IMAGE over a finite set.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Right-constant multiplication factoring for REAL_SUM_IMAGE over a finite   *)
+(* set. Written by Gemini (Google DeepMind AI agent)                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_CMUL_R[local]:
   ∀s (f : α -> real) c.
     FINITE s ⇒
@@ -859,9 +934,11 @@ Proof
   irule REAL_SUM_IMAGE_CMUL >> simp[]
 QED
 
-(* Proposition 3 (Odd index 2 * i + 1, corresponding to Arıkan 1-indexed Eq. 23):
-   Exact recursive expression of W_{2N}^{[2i+1]} in terms of W_N^{[i]}.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 3 (Odd index 2 * i + 1, corresponding to Arıkan 1-indexed Eq.  *)
+(* 23): Exact recursive expression of W_{2N}^{[2i+1]} in terms of W_N^{[i]}.  *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_3_odd:
   ∀(W : (bool, β) memoryless_channel) n i y1 y2 u_prev u1 u2.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -1050,9 +1127,11 @@ Proof
   simp[Abbr ‘S1’, Abbr ‘S2’]
 QED
 
-(* Proposition 3 (Even index 2 * i, corresponding to Arıkan 1-indexed Eq. 22):
-   Exact recursive expression of W_{2N}^{[2i]} in terms of W_N^{[i]}.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 3 (Even index 2 * i, corresponding to Arıkan 1-indexed Eq.     *)
+(* 22): Exact recursive expression of W_{2N}^{[2i]} in terms of W_N^{[i]}.    *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_3_even:
   ∀(W : (bool, β) memoryless_channel) n i y1 y2 u_prev u1.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -1107,8 +1186,10 @@ Proof
   (fn (asl, w) => ACCEPT_TAC (RealField.REAL_RING w) (asl, w))
 QED
 
-(* Bundled Proposition 3 combining even (Eq. 22) and odd (Eq. 23) recurrences.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bundled Proposition 3 combining even (Eq. 22) and odd (Eq. 23)             *)
+(* recurrences. Written by Gemini (Google DeepMind AI agent)                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_3:
   (∀(W : (bool, β) memoryless_channel) n i y1 y2 u_prev u1.
      wf_bdmc W ∧ i < 2 ** n ∧
@@ -1147,9 +1228,11 @@ Proof
   simp[proposition_3_even, proposition_3_odd]
 QED
 
-(* Explicit output bijection f for Proposition 3 single-step channel transformation:
-   ((y1, a), (y2, b)) |-> (y1 ++ y2, interleave [bxor a b; b]).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit output bijection f for Proposition 3 single-step channel          *)
+(* transformation: ((y1, a), (y2, b)) |-> (y1 ++ y2, interleave [bxor a b;    *)
+(* b]). Written by Gemini (Google DeepMind AI agent)                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_split_step_f:
   ∀(Y : β -> bool) N i.
     BIJ (λ((y1, a), (y2, b)). (y1 ++ y2, interleave [bxor a b; b]))
@@ -1189,9 +1272,11 @@ Proof
   simp[deinterleave_2_eq, bxor_inv_right, interleave_get_every_2nd]
 QED
 
-(* Explicit output bijection h for Proposition 3 single-step channel transformation:
-   ((ys, us), u1) |-> (ys, us ++ [u1]).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit output bijection h for Proposition 3 single-step channel          *)
+(* transformation: ((ys, us), u1) |-> (ys, us ++ [u1]). Written by Gemini     *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_split_step_h:
   ∀(S_y : β list -> bool) k.
     BIJ (λ((ys, us), u1 : bool). (ys, us ++ [u1]))
@@ -1222,9 +1307,11 @@ Proof
   simp[]
 QED
 
-(* Contract theorem: Proposition 3 instantiated as single_step_polar between
-   level 2**n channel i and level 2 * 2**n channels 2*i and 2*i + 1.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Contract theorem: Proposition 3 instantiated as single_step_polar between  *)
+(* level 2**n channel i and level 2 * 2**n channels 2*i and 2*i + 1. Written  *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_3_single_step:
   ∀(W : (bool, β) memoryless_channel) n i.
     wf_bdmc W ∧ i < 2 ** n ⇒
@@ -1277,9 +1364,10 @@ Proof
   simp[deinterleave_2_eq, bxor_inv_right]
 QED
 
-(* Root single-step polar transformation:
-   (W, W) |-> (split_channel W 2 0, split_channel W 2 1).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Root single-step polar transformation: (W, W) |-> (split_channel W 2 0,    *)
+(* split_channel W 2 1). Written by Gemini (Google DeepMind AI agent)         *)
+(* -------------------------------------------------------------------------- *)
 Theorem single_step_polar_root:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒
@@ -1325,17 +1413,21 @@ Proof
   simp[deinterleave_2_eq, mcchannel_split_channel_1_0]
 QED
 
-(* Exhaustiveness of erasure_bit constructors (discharging x IN UNIV(:erasure_bit)
-   after UNIV_ERASURE_BIT[simp] expansion).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exhaustiveness of erasure_bit constructors (discharging x IN               *)
+(* UNIV(:erasure_bit) after UNIV_ERASURE_BIT[simp] expansion). Written by     *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem erasure_bit_exhaust[simp]:
   ∀(x : erasure_bit). x = E_T ∨ x = E_F ∨ x = Erasure
 Proof
   Cases >> simp[]
 QED
 
-(* Last-coordinate split channel boundary formula (i + 1 = N, zero future bits).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Last-coordinate split channel boundary formula (i + 1 = N, zero future     *)
+(* bits). Written by Gemini (Google DeepMind AI agent)                        *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_last:
   ∀(W : (bool, β) memoryless_channel) N i u_i y u_prev.
     wf_bdmc W ∧ i + 1 = N ⇒

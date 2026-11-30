@@ -111,8 +111,10 @@ Proof
   gvs[bitwise_def]
 QED
 
-(* A helper function to solve bitwise_comm, for the special case of same-length
-   inputs *)
+(* -------------------------------------------------------------------------- *)
+(* A helper function to solve bitwise_comm, for the special case of           *)
+(* same-length inputs                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem bitwise_comm_same_length[local]:
   ∀f bs cs.
     (∀x y. f x y = f y x) ∧

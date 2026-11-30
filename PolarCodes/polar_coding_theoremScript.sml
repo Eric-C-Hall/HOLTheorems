@@ -1,11 +1,11 @@
-(* ========================================================================= *)
-(*   Polar Coding Theorem: Block Error Probability Decay O(N^{-1/4}) and     *)
-(*   Asymptotic Convergence to Zero under Successive Cancellation Decoding   *)
-(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C Theorem 3 &           *)
-(*   Section V-C Eq. 54).                                                    *)
-(*                                                                           *)
-(*   Written by Gemini (Google DeepMind AI agent).                           *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Polar Coding Theorem: Block Error Probability Decay O(N^{-1/4}) and      *)
+(*   Asymptotic Convergence to Zero under Successive Cancellation Decoding    *)
+(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C Theorem 3 &            *)
+(*   Section V-C Eq. 54).                                                     *)
+(*                                                                            *)
+(*   Written by Gemini (Google DeepMind AI agent).                            *)
+(* ========================================================================== *)
 
 Theory polar_coding_theorem
 
@@ -24,14 +24,16 @@ val _ = hide "W";
 val _ = hide "S";
 val _ = hide "K";
 
-(* ------------------------------------------------------------------------- *)
-(* Block 1: Finite Subset Extraction, Radical Algebra, and Sequence Limit    *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 1: Finite Subset Extraction, Radical Algebra, and Sequence Limit     *)
+(* -------------------------------------------------------------------------- *)
 
-(* Every finite set s admits a subset t ⊆ s of any prescribed cardinality
-   k ≤ CARD s.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Every finite set s admits a subset t ⊆ s of any prescribed cardinality k ≤ *)
+(* CARD s.                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_choose_subset[local]:
   ∀(s : α -> bool).
     FINITE s ⇒
@@ -47,9 +49,11 @@ Proof
       simp[SUBSET_INSERT_RIGHT])
 QED
 
-(* Projecting an extreal upper bound e ≤ Normal u (with 0 ≤ u) to real e ≤ u.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Projecting an extreal upper bound e ≤ Normal u (with 0 ≤ u) to real e ≤ u. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem extreal_le_normal_imp_real_le[local]:
   ∀(e : extreal) (u : real).
     e ≤ Normal u ∧ 0 ≤ u ⇒ real e ≤ u
@@ -57,19 +61,23 @@ Proof
   Cases >> simp[extreal_le_def]
 QED
 
-(* Projecting non-negativity (0 : extreal) ≤ e to (0 : real) ≤ real e.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Projecting non-negativity (0 : extreal) ≤ e to (0 : real) ≤ real e.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem extreal_pos_imp_real_pos[local]:
   ∀(e : extreal). 0 ≤ e ⇒ 0 ≤ real e
 Proof
   Cases >> simp[extreal_of_num_def, extreal_le_def]
 QED
 
-(* Fourth-root factorization of (2 ** n) ** 5:
-   sqrt (sqrt (&((2 ** n) ** 5))) = sqrt (sqrt (&(2 ** n))) * &(2 ** n).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fourth-root factorization of (2 ** n) ** 5: sqrt (sqrt (&((2 ** n) ** 5))) *)
+(* = sqrt (sqrt (&(2 ** n))) * &(2 ** n).                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sqrt_sqrt_two_pow_five[local]:
   ∀n : num.
     (sqrt (sqrt (&((2 ** n) ** 5) : real)) : real) =
@@ -95,10 +103,13 @@ Proof
   ASM_SIMP_TAC std_ss [realTheory.SQRT_MUL, realTheory.POW_2_SQRT]
 QED
 
-(* Exact exponent reduction (2^n) * (2^n)^{-5/4} = (2^n)^{-1/4} in radical form:
-   &(2 ** n) * inv (sqrt (sqrt (&((2 ** n) ** 5)))) = inv (sqrt (sqrt (&(2 ** n)))).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact exponent reduction (2^n) * (2^n)^{-5/4} = (2^n)^{-1/4} in radical    *)
+(* form: &(2 ** n) * inv (sqrt (sqrt (&((2 ** n) ** 5)))) = inv (sqrt (sqrt   *)
+(* (&(2 ** n)))).                                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem two_pow_mul_inv_sqrt_sqrt_five:
   ∀n : num.
     (&(2 ** n) : real) * inv (sqrt (sqrt (&((2 ** n) ** 5)))) =
@@ -121,9 +132,11 @@ Proof
   simp[realTheory.REAL_MUL_RINV]
 QED
 
-(* Positivity of inv (sqrt (sqrt (&(2 ** n)))) for all n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Positivity of inv (sqrt (sqrt (&(2 ** n)))) for all n.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem inv_sqrt_sqrt_two_pow_pos[local]:
   ∀n : num.
     0 < inv (real$sqrt (real$sqrt (&((2 ** n) : num) : real))) ∧
@@ -143,19 +156,23 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* Strict exponential growth k < 2 ** k on natural numbers.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strict exponential growth k < 2 ** k on natural numbers.                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem lt_two_pow[local]:
   ∀k : num. k < 2 ** k
 Proof
   Induct >> simp[arithmeticTheory.EXP] >> decide_tac
 QED
 
-(* Asymptotic decay of (2^n)^{-1/4} = inv (sqrt (sqrt (&(2 ** n)))) to 0
-   as n -> infty.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Asymptotic decay of (2^n)^{-1/4} = inv (sqrt (sqrt (&(2 ** n)))) to 0 as n *)
+(* -> infty.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem inv_sqrt_sqrt_two_pow_tendsto_zero:
   ((λn : num. inv (sqrt (sqrt (&(2 ** n))))) : num -> real) --> (0 : real)
 Proof
@@ -183,10 +200,12 @@ Proof
   gvs[realTheory.real_gt] >> REAL_ASM_ARITH_TAC
 QED
 
-(* Equivalence between inv (sqrt (sqrt (&(2 ** n)))) and powr (-1 / 4),
-   re-exporting channel_polarizationTheory.inv_sqrt_sqrt_eq_powr.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equivalence between inv (sqrt (sqrt (&(2 ** n)))) and powr (-1 / 4),       *)
+(* re-exporting channel_polarizationTheory.inv_sqrt_sqrt_eq_powr.             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem inv_sqrt_sqrt_two_pow_eq_powr:
   ∀n : num.
     inv (sqrt (sqrt (&(2 ** n)))) =
@@ -195,14 +214,16 @@ Proof
   ACCEPT_TAC inv_sqrt_sqrt_eq_powr
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 2: Non-Negativity of Block Error Probabilities                      *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 2: Non-Negativity of Block Error Probabilities                       *)
+(* -------------------------------------------------------------------------- *)
 
-(* Non-negativity of fixed-frozen and ensemble-averaged block error
-   probabilities for any well-formed B-DMC W at block-length 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-negativity of fixed-frozen and ensemble-averaged block error           *)
+(* probabilities for any well-formed B-DMC W at block-length 2 ** n.          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_nonneg[local]:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ⇒
@@ -220,17 +241,19 @@ Proof
       irule block_error_prob_fixed_pos >> simp[])
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 3: Core Polar Coding Sum Bound (Arıkan Section V-C Eq. 54)          *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 3: Core Polar Coding Sum Bound (Arıkan Section V-C Eq. 54)           *)
+(* -------------------------------------------------------------------------- *)
 
-(* Master Bhattacharyya sum bound for polar information sets (Arıkan Eq. 54):
-   given wf_bdmc W, 0 ≤ R, and Normal R < symmetric_capacity W, there exists
-   C > 0 such that for every n and every polar information set A of dimension
-   K = flr (&(2 ** n) * R), the extreal sum of Z(W_{2^n}^{(i)}) over i ∈ A is
-   at most Normal (C * inv (sqrt (sqrt (&(2 ** n))))).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Master Bhattacharyya sum bound for polar information sets (Arıkan Eq. 54): *)
+(* given wf_bdmc W, 0 ≤ R, and Normal R < symmetric_capacity W, there exists  *)
+(* C > 0 such that for every n and every polar information set A of dimension *)
+(* K = flr (&(2 ** n) * R), the extreal sum of Z(W_{2^n}^{(i)}) over i ∈ A is *)
+(* at most Normal (C * inv (sqrt (sqrt (&(2 ** n))))).                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_info_set_bhattacharyya_sum_bound:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ⇒
@@ -326,17 +349,19 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 4: Theorem 3 (O(N^{-1/4}) Bound, Convergence -> 0, & Fixed Frozen)  *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 4: Theorem 3 (O(N^{-1/4}) Bound, Convergence -> 0, & Fixed Frozen)   *)
+(* -------------------------------------------------------------------------- *)
 
-(* Theorem 3 (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C Eq. 15 &
-   Section V-C Eq. 54): for any well-formed B-DMC W and fixed rate 0 ≤ R < I(W),
-   there exists C > 0 such that for every level n and every polar information
-   set A of dimension flr (&(2 ** n) * R), the ensemble-averaged block error
-   probability under SC decoding is at most C * (2^n)^{-1/4}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 3 (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C Eq. 15 &       *)
+(* Section V-C Eq. 54): for any well-formed B-DMC W and fixed rate 0 ≤ R <    *)
+(* I(W), there exists C > 0 such that for every level n and every polar       *)
+(* information set A of dimension flr (&(2 ** n) * R), the ensemble-averaged  *)
+(* block error probability under SC decoding is at most C * (2^n)^{-1/4}.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ⇒
@@ -366,12 +391,14 @@ Proof
   simp[inv_sqrt_sqrt_two_pow_pos] >> REAL_ASM_ARITH_TAC
 QED
 
-(* Theorem 3 asymptotic convergence corollary (Erdal Arıkan, 2009, Section I-C
-   & Section V-C): for any well-formed B-DMC W, fixed rate 0 ≤ R < I(W), and
-   sequence A_seq of polar information sets of dimension flr (&(2 ** n) * R),
-   the SC block error probability converges to 0 as n -> infty.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 3 asymptotic convergence corollary (Erdal Arıkan, 2009, Section    *)
+(* I-C & Section V-C): for any well-formed B-DMC W, fixed rate 0 ≤ R < I(W),  *)
+(* and sequence A_seq of polar information sets of dimension flr (&(2 ** n) * *)
+(* R), the SC block error probability converges to 0 as n -> infty.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding_tendsto_zero:
   ∀(W : (bool, β) memoryless_channel) (R : real) (A_seq : num -> num -> bool).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ∧
@@ -404,15 +431,17 @@ Proof
   >- simp[]
 QED
 
-(* Theorem 3 existential fixed-frozen-vector O(N^{-1/4}) corollary
-   (Erdal Arıkan, 2009, combining Eq. 14 of Proposition 2 with Theorem 3):
-   for any well-formed B-DMC W (without assuming channel symmetry) and
-   0 ≤ R < I(W), there exists C > 0 such that for every n and polar
-   information set A of dimension flr (&(2 ** n) * R), there exists a
-   deterministic frozen vector u_frozen of length 2 ** n achieving fixed-coset
-   block error probability at most C * (2^n)^{-1/4}.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 3 existential fixed-frozen-vector O(N^{-1/4}) corollary (Erdal     *)
+(* Arıkan, 2009, combining Eq. 14 of Proposition 2 with Theorem 3): for any   *)
+(* well-formed B-DMC W (without assuming channel symmetry) and 0 ≤ R < I(W),  *)
+(* there exists C > 0 such that for every n and polar information set A of    *)
+(* dimension flr (&(2 ** n) * R), there exists a deterministic frozen vector  *)
+(* u_frozen of length 2 ** n achieving fixed-coset block error probability at *)
+(* most C * (2^n)^{-1/4}.                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding_fixed:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ⇒
@@ -445,13 +474,16 @@ Proof
   simp[inv_sqrt_sqrt_two_pow_pos] >> REAL_ASM_ARITH_TAC
 QED
 
-(* Theorem 3 existential fixed-frozen-vector asymptotic convergence corollary:
-   for any well-formed B-DMC W, fixed rate 0 ≤ R < I(W), and sequence A_seq of
-   polar information sets of dimension flr (&(2 ** n) * R), there exists a
-   sequence u_frozen_seq of deterministic frozen vectors of length 2 ** n whose
-   fixed-coset SC block error probability converges to 0 as n -> infty.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 3 existential fixed-frozen-vector asymptotic convergence           *)
+(* corollary: for any well-formed B-DMC W, fixed rate 0 ≤ R < I(W), and       *)
+(* sequence A_seq of polar information sets of dimension flr (&(2 ** n) * R), *)
+(* there exists a sequence u_frozen_seq of deterministic frozen vectors of    *)
+(* length 2 ** n whose fixed-coset SC block error probability converges to 0  *)
+(* as n -> infty.                                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding_fixed_tendsto_zero:
   ∀(W : (bool, β) memoryless_channel) (R : real) (A_seq : num -> num -> bool).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ∧
@@ -499,13 +531,15 @@ Proof
   >- simp[]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 5: powr (-1 / 4), real_big_O, and End-to-End Existence Corollaries  *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 5: powr (-1 / 4), real_big_O, and End-to-End Existence Corollaries   *)
+(* -------------------------------------------------------------------------- *)
 
-(* Theorem 3 formulated with transcTheory.powr (-1 / 4).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 3 formulated with transcTheory.powr (-1 / 4).                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding_powr:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ⇒
@@ -522,10 +556,12 @@ Proof
   qexists_tac ‘C’ >> ASM_REWRITE_TAC[GSYM inv_sqrt_sqrt_eq_powr]
 QED
 
-(* Theorem 3 formulated via channel_polarizationTheory.real_big_O ((2^n)^{-1/4})
-   (Arıkan Eq. 15: P_e(N, R) = O(N^{-1/4})).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem 3 formulated via channel_polarizationTheory.real_big_O             *)
+(* ((2^n)^{-1/4}) (Arıkan Eq. 15: P_e(N, R) = O(N^{-1/4})).                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding_big_O:
   ∀(W : (bool, β) memoryless_channel) (R : real) (A_seq : num -> num -> bool).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ∧
@@ -547,12 +583,14 @@ Proof
       fs[])
 QED
 
-(* Self-contained existential Polar Coding Theorem: for any B-DMC W and fixed
-   rate 0 ≤ R < I(W), constructively exhibits a sequence of polar information
-   sets A_seq and deterministic frozen vectors u_frozen_seq achieving
-   O((2^n)^{-1/4}) block error decay to 0 as n -> infty.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Self-contained existential Polar Coding Theorem: for any B-DMC W and fixed *)
+(* rate 0 ≤ R < I(W), constructively exhibits a sequence of polar information *)
+(* sets A_seq and deterministic frozen vectors u_frozen_seq achieving         *)
+(* O((2^n)^{-1/4}) block error decay to 0 as n -> infty.                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem theorem_3_polar_coding_canonical_exists:
   ∀(W : (bool, β) memoryless_channel) (R : real).
     wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ⇒

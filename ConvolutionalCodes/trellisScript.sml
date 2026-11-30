@@ -496,12 +496,13 @@ Proof
   >> gvs[viterbi_trellis_node_slow_def]
 QED
 
-(* Possible improvement: rename get_num_errors to reflect the fact that now we
-   are using hamming distance of encode directly instead?
-.
-   This theorem in particular can probably be removed and simply replaced with
-   doing vd_encode_append followed by hamming_distance_append_right
- *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: rename get_num_errors to reflect the fact that now   *)
+(* we are using hamming distance of encode directly instead?                  *)
+(*                                                                            *)
+(* This theorem in particular can probably be removed and simply replaced     *)
+(* with doing vd_encode_append followed by hamming_distance_append_right      *)
+(* -------------------------------------------------------------------------- *)
 Theorem get_num_errors_append:
   ∀m rs bs bs' s.
     wfmachine m ∧
@@ -1069,8 +1070,10 @@ Proof
   >> gvs[vd_decode_to_state_def, pairTheory.UNCURRY]
 QED
 
-(* This could go in state_machineScript, but it currently doesn't depend on
-   argminScript, and I didn't want to add that dependency. *)
+(* -------------------------------------------------------------------------- *)
+(* This could go in state_machineScript, but it currently doesn't depend on   *)
+(* argminScript, and I didn't want to add that dependency.                    *)
+(* -------------------------------------------------------------------------- *)
 Theorem argmin_count_list_num_states[simp]:
   ∀m f.
     wfmachine m ⇒

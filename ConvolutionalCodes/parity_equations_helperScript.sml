@@ -56,18 +56,12 @@ Proof
   >> gvs[]
 QED
 
-(* Potentially useful:
-
- LT_EXP_LOG
- LOG2_UNIQUE
- LOG_DIV
- LOG_EVAL
- LOG_LE_MONO
- LOG_POWER
- LOG_TEST
- LOG_THM
- LOG_UNIQUE
- TWO_EXP_LOG2_LE*)
+(* -------------------------------------------------------------------------- *)
+(* Potentially useful:                                                        *)
+(*                                                                            *)
+(* LT_EXP_LOG LOG2_UNIQUE LOG_DIV LOG_EVAL LOG_LE_MONO LOG_POWER LOG_TEST     *)
+(* LOG_THM LOG_UNIQUE TWO_EXP_LOG2_LE                                         *)
+(* -------------------------------------------------------------------------- *)
 
 Theorem SUC_LOG_LE:
   ∀n l b.
@@ -201,9 +195,11 @@ Proof
   >> qexists ‘n'’ >> gvs[]
 QED
 
-(* For some reason, l2n takes input in little-endian form whereas v2n takes
-   input in big-endian form. bitify reverses the order of its input in the
-   process of performing the conversion. *)
+(* -------------------------------------------------------------------------- *)
+(* For some reason, l2n takes input in little-endian form whereas v2n takes   *)
+(* input in big-endian form. bitify reverses the order of its input in the    *)
+(* process of performing the conversion.                                      *)
+(* -------------------------------------------------------------------------- *)
 
 (*
 Theorem v2n_lt_imp2:
@@ -463,8 +459,10 @@ Proof
   >> Induct_on ‘n'’ >> gvs[zero_extend_suc]
 QED
 
-(* our vector must start with true because leading zeros have no impact on
-  v2n but do increase the length of v *)
+(* -------------------------------------------------------------------------- *)
+(* our vector must start with true because leading zeros have no impact on    *)
+(* v2n but do increase the length of v                                        *)
+(* -------------------------------------------------------------------------- *)
 Theorem le_v2n:
   ∀v.
     2 ** (LENGTH v) ≤ v2n (T::v)

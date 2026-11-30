@@ -67,11 +67,12 @@ rewrs = List.concat
             )
 };
 
-(* This is a tactic which splits the current proof state according to all
-   extreal terms.
-
-   Parse the conclusion, and
- *)
+(* -------------------------------------------------------------------------- *)
+(* This is a tactic which splits the current proof state according to all     *)
+(* extreal terms.                                                             *)
+(*                                                                            *)
+(* Parse the conclusion, and                                                  *)
+(* -------------------------------------------------------------------------- *)
 (*val Cases_extreal = (fn (g : goal) =>
                         let
 val extreal_term_quotations = [‘a’, ‘b’, ‘c’, ‘d’]

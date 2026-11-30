@@ -40,9 +40,9 @@ val _ = augment_srw_ss [rewrites[fsgedges_addNode,
 (* require all variables to be the same length, but in the BCJR algorithm, we *)
 (* want some variables to be length 1 and some variables to be length l)      *)
 (*                                                                            *)
-(* variable_length_map maps a variable node to the number of bits in the values   *)
-(* it can take. For example, a variable node with length 3 could take the     *)
-(* value [1; 0; 0] or the value [1; 1; 1], etc.                               *)
+(* variable_length_map maps a variable node to the number of bits in the      *)
+(* values it can take. For example, a variable node with length 3 could take  *)
+(* the value [1; 0; 0] or the value [1; 1; 1], etc.                           *)
 (*                                                                            *)
 (* function_map maps a function node to its function. The function takes the  *)
 (* values associated with each of the input variables (represented as a       *)
@@ -224,7 +224,7 @@ QED
 
 (* -------------------------------------------------------------------------- *)
 (* A special case of var_assignments_finite where we have                     *)
-(* assign_nodes ⊆ var_nodes fg and we have                                   *)
+(* assign_nodes ⊆ var_nodes fg and we have                                    *)
 (* assign_lengths = fg.variable_length_map. If we just used                   *)
 (* var_assignments_finite, this wouldn't be automatically recognised by the   *)
 (* simplifier because to determine FINITE inputs, we would need to use the    *)
@@ -275,7 +275,7 @@ Definition wffactor_graph_def:
 End
 
 (* -------------------------------------------------------------------------- *)
-(* Simplify INR x ∈ nodes fg.underlying_graph                                *)
+(* Simplify INR x ∈ nodes fg.underlying_graph                                 *)
 (* -------------------------------------------------------------------------- *)
 Theorem inr_in_nodes_underlying_graph[simp]:
   ∀fg x.
@@ -308,7 +308,7 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* The next few theorems explore the properties of {INR i | i ∈ count n},    *)
+(* The next few theorems explore the properties of {INR i | i ∈ count n},     *)
 (* which can equivalently be described as {INR i | i < n}                     *)
 (* -------------------------------------------------------------------------- *)
 
@@ -747,9 +747,12 @@ End
 (* we have been given valid arguments. This way, we can ensure that adding a  *)
 (* function node will always return a valid factor graph.                     *)
 (* -------------------------------------------------------------------------- *)
-(* Due to changes, this has been replaced with its first conjunct (the second
-   conjunct is no longer necessary and so it is no longer necessary to have this
-   definition, but I'm keeping it for now in case I change my mind again.) *)
+(* -------------------------------------------------------------------------- *)
+(* Due to changes, this has been replaced with its first conjunct (the second *)
+(* conjunct is no longer necessary and so it is no longer necessary to have   *)
+(* this definition, but I'm keeping it for now in case I change my mind       *)
+(* again.)                                                                    *)
+(* -------------------------------------------------------------------------- *)
 (*Definition wf_fg_fn_def:
   wf_fg_fn inputs fn fg ⇔
     inputs ⊆ var_nodes fg ∧
@@ -1242,8 +1245,9 @@ Theorem FDOM_FMAP_MAP2[simp] = GEN_ALL (cj 1 FMAP_MAP2_THM);
 (* If the factor graphs are equivalent then their underlying graphs are the   *)
 (* same                                                                       *)
 (*                                                                            *)
-(* Is there a way to write underlying_graph_respects without lambda functions? *)
-(* Kinda like how you can write $f rather than a f b for an infix operator?   *)
+(* Is there a way to write underlying_graph_respects without lambda           *)
+(* functions? Kinda like how you can write $f rather than a f b for an infix  *)
+(* operator?                                                                  *)
 (* -------------------------------------------------------------------------- *)
 Theorem get_underlying_graph0_respects:
   ∀fg.

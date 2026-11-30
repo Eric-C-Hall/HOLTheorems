@@ -2443,7 +2443,7 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* A version of cond_prob_string_given_input, calculated relative to the *)
+(* A version of cond_prob_string_given_input, calculated relative to the      *)
 (* sent string taking a particular value rather than the input string taking  *)
 (* a particular value. It may be possible to remove the assumption that the   *)
 (* encoder is injective.                                                      *)
@@ -3276,8 +3276,10 @@ val ecc2_ss = ecc_ss ++ rewrites[PROB_POSITIVE,
                                  COND_PROB_BOUNDS,
                                  COND_PROB_FINITE];
 
-(* Possible improvement: add all these things to the stateful simpset, if it
-   would be sensible *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: add all these things to the stateful simpset, if it  *)
+(* would be sensible                                                          *)
+(* -------------------------------------------------------------------------- *)
 
 (* -------------------------------------------------------------------------- *)
 (* Add some more rewrites that may be a bit more time-intensive, or you may   *)
@@ -3300,10 +3302,11 @@ val ecc3_ss = ecc2_ss ++ rewrites[mul_not_infty2,
 (* Step 4 (invalid): map_decoder_bitwise_simp1                                *)
 (* Step 5 (invalid): map_decoder_bitwise_simp2                                *)
 (* -------------------------------------------------------------------------- *)
-(* Possible improvement:
-         Fix this (broken after change to events where previously we required
-         the bitstring to be exactly equal and now we only require the
-         bitstring to be a prefix *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: Fix this (broken after change to events where        *)
+(* previously we required the bitstring to be exactly equal and now we only   *)
+(* require the bitstring to be a prefix                                       *)
+(* -------------------------------------------------------------------------- *)
 (*Theorem map_decoder_bitwise_sent_sum_bayes_prod:
   ∀enc n m p ds.
     0 < p ∧ p < 1 ∧

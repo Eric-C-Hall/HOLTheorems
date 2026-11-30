@@ -1,18 +1,18 @@
-(* ========================================================================= *)
-(*   Edited and extended by Gemini (Google DeepMind AI agent):               *)
-(*                                                                           *)
-(*   Preserved combine_channel_alt unmodified. Added Ancestors, Libs, and    *)
-(*   val _ = hide "W"; / val _ = hide "S"; parser guards, defined genuine    *)
-(*   recursive channel combining (recursive_combine_channel_def via          *)
-(*   combine_channel_base0_def and combine_channel_step0_def), and proved    *)
-(*   equivalence with combine_channel and polar_encode_channel               *)
-(*   (combine_channel_eq_recursive_combine,                                  *)
-(*   polar_encode_channel_eq_recursive_combine), Arikan Eq. (4) singleton    *)
-(*   product transition probabilities (mcchannel_combine_channel_singleton), *)
-(*   domain/codomain/events/prob_space properties, finite-powerset           *)
-(*   sigma_list and prod_list append-product lemmas, and recursive step      *)
-(*   factorizations (mcchannel_combine_channel_step).                        *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Edited and extended by Gemini (Google DeepMind AI agent):                *)
+(*                                                                            *)
+(*   Preserved combine_channel_alt unmodified. Added Ancestors, Libs, and     *)
+(*   val _ = hide "W"; / val _ = hide "S"; parser guards, defined genuine     *)
+(*   recursive channel combining (recursive_combine_channel_def via           *)
+(*   combine_channel_base0_def and combine_channel_step0_def), and proved     *)
+(*   equivalence with combine_channel and polar_encode_channel                *)
+(*   (combine_channel_eq_recursive_combine,                                   *)
+(*   polar_encode_channel_eq_recursive_combine), Arikan Eq. (4) singleton     *)
+(*   product transition probabilities (mcchannel_combine_channel_singleton),  *)
+(*   domain/codomain/events/prob_space properties, finite-powerset            *)
+(*   sigma_list and prod_list append-product lemmas, and recursive step       *)
+(*   factorizations (mcchannel_combine_channel_step).                         *)
+(* ========================================================================== *)
 
 Theory combine_channel
 
@@ -81,8 +81,10 @@ End
 (* Block 1: Unpacked Accessors for transform_input_channel & repeat_channel   *)
 (* -------------------------------------------------------------------------- *)
 
-(* Unpacked accessors for transform_input_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unpacked accessors for transform_input_channel. Written by Gemini (Google  *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem transform_input_channel_accessors:
   ∀(f : α -> β) (S_dom : α -> bool) (W : (β, γ) memoryless_channel).
     mcdomain (transform_input_channel f S_dom W) =
@@ -102,8 +104,10 @@ Proof
           mcchannel0_def, mcsigma_alt]
 QED
 
-(* Unpacked accessors for repeat_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unpacked accessors for repeat_channel. Written by Gemini (Google DeepMind  *)
+(* AI agent)                                                                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem repeat_channel_accessors:
   ∀(W : (α, β) memoryless_channel) (N : num).
     mcdomain (repeat_channel W N) = cross_list (REPLICATE N (mcdomain W)) ∧
@@ -135,8 +139,10 @@ QED
 (* Block 2: cross_list, Powerset sigma_list, & repeat_channel Product Lemmas  *)
 (* -------------------------------------------------------------------------- *)
 
-(* Membership characterization for cross_list of REPLICATE.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Membership characterization for cross_list of REPLICATE. Written by Gemini *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem in_cross_list_replicate:
   ∀n (s : α -> bool) xs.
     xs ∈ cross_list (REPLICATE n s) ⇔
@@ -150,8 +156,10 @@ Proof
   >> metis_tac[]
 QED
 
-(* Set-comprehension equality for cross_list (REPLICATE n s).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Set-comprehension equality for cross_list (REPLICATE n s). Written by      *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem cross_list_replicate_alt:
   ∀n (s : α -> bool).
     cross_list (REPLICATE n s) = {xs | LENGTH xs = n ∧ EVERY (λx. x ∈ s) xs}
@@ -159,8 +167,10 @@ Proof
   rpt gen_tac >> simp[EXTENSION, in_cross_list_replicate]
 QED
 
-(* cross_list of n copies of UNIV(:bool) equals length_n_codes n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* cross_list of n copies of UNIV(:bool) equals length_n_codes n. Written by  *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem cross_list_replicate_univ_bool:
   ∀n. cross_list (REPLICATE n 𝕌(:bool)) = length_n_codes n
 Proof
@@ -168,8 +178,10 @@ Proof
   >> gen_tac >> EQ_TAC >> strip_tac >> simp[EVERY_MEM]
 QED
 
-(* Appending two lists from cross_list ds1 and cross_list ds2 lands in cross_list (ds1 ++ ds2).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Appending two lists from cross_list ds1 and cross_list ds2 lands in        *)
+(* cross_list (ds1 ++ ds2). Written by Gemini (Google DeepMind AI agent)      *)
+(* -------------------------------------------------------------------------- *)
 Theorem append_in_cross_list:
   ∀ds1 ds2 xs ys.
     xs ∈ cross_list ds1 ∧ ys ∈ cross_list ds2 ⇒
@@ -181,8 +193,10 @@ Proof
   >> qexistsl [‘a’, ‘b ++ ys’] >> simp[]
 QED
 
-(* Finiteness of cross_list when every component set is finite.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finiteness of cross_list when every component set is finite. Written by    *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_cross_list:
   ∀ds : (α -> bool) list.
     EVERY FINITE ds ⇒ FINITE (cross_list ds)
@@ -196,8 +210,10 @@ Proof
   >> irule IMAGE_FINITE >> simp[FINITE_CROSS]
 QED
 
-(* Finiteness of cross_list (REPLICATE n s) for finite s.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finiteness of cross_list (REPLICATE n s) for finite s. Written by Gemini   *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_cross_list_replicate:
   ∀n (s : α -> bool).
     FINITE s ⇒ FINITE (cross_list (REPLICATE n s))
@@ -206,8 +222,10 @@ Proof
   >> Induct_on ‘n’ >> simp[]
 QED
 
-(* Left-split recurrence for EXTREAL_PROD_IMAGE over count (SUC n).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Left-split recurrence for EXTREAL_PROD_IMAGE over count (SUC n). Written   *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem EXTREAL_PROD_IMAGE_COUNT_SUC_LEFT:
   ∀(f : num -> extreal) n.
     ∏ f (count (SUC n)) = f 0 * ∏ (λi. f (SUC i)) (count n)
@@ -217,8 +235,10 @@ Proof
   >> simp[EXTREAL_PROD_IMAGE_COUNT_SUC, mul_assoc]
 QED
 
-(* Singleton measurability in sigma_list when each coordinate singleton is measurable.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton measurability in sigma_list when each coordinate singleton is    *)
+(* measurable. Written by Gemini (Google DeepMind AI agent)                   *)
+(* -------------------------------------------------------------------------- *)
 Theorem singleton_in_subsets_sigma_list:
   ∀sal (ys : α list).
     LENGTH ys = LENGTH sal ∧
@@ -242,8 +262,10 @@ Proof
   >> rw[] >> first_x_assum (qspec_then ‘SUC i’ mp_tac) >> simp[]
 QED
 
-(* sigma_list of finite powerset sigma-algebras equals the powerset sigma-algebra on cross_list.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* sigma_list of finite powerset sigma-algebras equals the powerset           *)
+(* sigma-algebra on cross_list. Written by Gemini (Google DeepMind AI agent)  *)
+(* -------------------------------------------------------------------------- *)
 Theorem sigma_list_pow:
   ∀ds : (α -> bool) list.
     EVERY FINITE ds ⇒
@@ -285,8 +307,10 @@ Proof
   >> rw[] >> irule in_cross_list_el >> simp[]
 QED
 
-(* Specialization of sigma_list_pow to REPLICATE n (Y, POW Y).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Specialization of sigma_list_pow to REPLICATE n (Y, POW Y). Written by     *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem sigma_list_replicate_pow:
   ∀(Y : α -> bool) n.
     FINITE Y ⇒
@@ -301,8 +325,10 @@ Proof
   >> Induct_on ‘n’ >> ASM_REWRITE_TAC[REPLICATE, EVERY_DEF]
 QED
 
-(* Non-negativity of prod_list probability measure on arbitrary subsets.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-negativity of prod_list probability measure on arbitrary subsets.      *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem prob_prod_list_pos:
   ∀(ml : α m_space list) s.
     EVERY prob_space ml ⇒ 0 ≤ prob (prod_list ml) s
@@ -320,8 +346,10 @@ Proof
   >> simp[INDICATOR_FN_POS]
 QED
 
-(* Singleton measurability and product probability formula for prod_list.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton measurability and product probability formula for prod_list.     *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem prob_prod_list_singleton:
   ∀(ml : α m_space list) (ys : α list).
     EVERY prob_space ml ∧
@@ -359,8 +387,10 @@ Proof
   >> gvs[prob_def]
 QED
 
-(* Singleton product transition probability theorem for repeat_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton product transition probability theorem for repeat_channel.       *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_repeat_channel_singleton:
   ∀(W : (α, β) memoryless_channel) N xs ys.
     LENGTH xs = N ∧ LENGTH ys = N ∧
@@ -391,8 +421,10 @@ QED
 (* Block 3: combine_channel Accessors, Arikan Eq. (4), & Step Factorizations  *)
 (* -------------------------------------------------------------------------- *)
 
-(* Input domain of combine_channel W N under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Input domain of combine_channel W N under wf_bdmc W. Written by Gemini     *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcdomain_combine_channel:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ⇒ mcdomain (combine_channel W N) = length_n_codes N
@@ -406,8 +438,10 @@ Proof
   >> rw[] >> qpat_x_assum ‘mcdomain W = _’ SUBST1_TAC >> simp[]
 QED
 
-(* Output sigma-algebra of combine_channel W N under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output sigma-algebra of combine_channel W N under wf_bdmc W. Written by    *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcsigma_combine_channel:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ⇒
@@ -423,8 +457,10 @@ Proof
   >> simp[sigma_list_replicate_pow]
 QED
 
-(* Output codomain of combine_channel W N under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output codomain of combine_channel W N under wf_bdmc W. Written by Gemini  *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem mccodomain_combine_channel:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ⇒
@@ -436,8 +472,10 @@ Proof
          transform_input_channel_accessors, repeat_channel_accessors]
 QED
 
-(* Output events of combine_channel W N under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output events of combine_channel W N under wf_bdmc W. Written by Gemini    *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcevents_combine_channel:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ⇒
@@ -449,8 +487,10 @@ Proof
   >> simp[mcsigma_alt]
 QED
 
-(* Output probability space of combine_channel W N on any u of length N under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output probability space of combine_channel W N on any u of length N under *)
+(* wf_bdmc W. Written by Gemini (Google DeepMind AI agent)                    *)
+(* -------------------------------------------------------------------------- *)
 Theorem prob_space_combine_channel:
   ∀(W : (bool, β) memoryless_channel) N u.
     wf_bdmc W ∧ LENGTH u = N ⇒
@@ -465,8 +505,10 @@ Proof
           mcevents_combine_channel, mcprob_space_alt]
 QED
 
-(* Non-negativity of mcchannel (combine_channel W N) u s for arbitrary u and s under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-negativity of mcchannel (combine_channel W N) u s for arbitrary u and  *)
+(* s under wf_bdmc W. Written by Gemini (Google DeepMind AI agent)            *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_pos:
   ∀(W : (bool, β) memoryless_channel) N u s.
     wf_bdmc W ⇒ 0 ≤ mcchannel (combine_channel W N) u s
@@ -481,8 +523,10 @@ Proof
   >> fs[wf_bdmc_def]
 QED
 
-(* Combined structural accessors, probability space, and non-negativity for combine_channel W N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Combined structural accessors, probability space, and non-negativity for   *)
+(* combine_channel W N. Written by Gemini (Google DeepMind AI agent)          *)
+(* -------------------------------------------------------------------------- *)
 Theorem combine_channel_bdmc_props:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ⇒
@@ -503,8 +547,10 @@ Proof
   >- simp[mcchannel_combine_channel_pos]
 QED
 
-(* Unpacked domain, codomain, events, and channel of combine_channel W (2 ** n) under wf_bdmc W.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unpacked domain, codomain, events, and channel of combine_channel W (2 **  *)
+(* n) under wf_bdmc W. Written by Gemini (Google DeepMind AI agent)           *)
+(* -------------------------------------------------------------------------- *)
 Theorem combine_channel_bdmc_accessors:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒
@@ -528,8 +574,10 @@ Proof
           transform_input_channel_accessors, repeat_channel_accessors, FUN_EQ_THM]
 QED
 
-(* General-N singleton product transition probability of combine_channel W N.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General-N singleton product transition probability of combine_channel W N. *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_singleton_gen:
   ∀(W : (bool, β) memoryless_channel) N u y.
     wf_bdmc W ∧ LENGTH u = N ∧ LENGTH y = N ∧
@@ -544,8 +592,10 @@ Proof
   >> gvs[wf_bdmc_def, polar_encode_length_any, EVERY_EL, IN_POW, SUBSET_DEF]
 QED
 
-(* Arikan Eq. (4): Singleton transition probability of combine_channel W (2 ** n).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arikan Eq. (4): Singleton transition probability of combine_channel W (2   *)
+(* ** n). Written by Gemini (Google DeepMind AI agent)                        *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_singleton:
   ∀(W : (bool, β) memoryless_channel) n u y.
     wf_bdmc W ∧ LENGTH u = 2 ** n ∧ LENGTH y = 2 ** n ∧
@@ -556,8 +606,10 @@ Proof
   rpt strip_tac >> irule mcchannel_combine_channel_singleton_gen >> simp[]
 QED
 
-(* Singleton transition probabilities of combine_channel W N lie in [0, 1] and are Normal.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton transition probabilities of combine_channel W N lie in [0, 1]    *)
+(* and are Normal. Written by Gemini (Google DeepMind AI agent)               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_singleton_normal_gen:
   ∀(W : (bool, β) memoryless_channel) N u y.
     wf_bdmc W ∧ LENGTH u = N ∧ LENGTH y = N ∧
@@ -576,9 +628,11 @@ Proof
   >> qexists ‘r’ >> simp[]
 QED
 
-(* Power-of-two specialization: singleton transition probabilities of combine_channel W (2 ** n)
-   lie in [0, 1] and are Normal.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Power-of-two specialization: singleton transition probabilities of         *)
+(* combine_channel W (2 ** n) lie in [0, 1] and are Normal. Written by Gemini *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_singleton_normal:
   ∀(W : (bool, β) memoryless_channel) n u y.
     wf_bdmc W ∧ LENGTH u = 2 ** n ∧ LENGTH y = 2 ** n ∧
@@ -593,8 +647,11 @@ Proof
   >> simp[]
 QED
 
-(* Recursive step factorization of combine_channel W (2 * 2 ** n) on concatenated outputs y1 ++ y2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Recursive step factorization of combine_channel W (2 * 2 ** n) on          *)
+(* concatenated outputs y1 ++ y2. Written by Gemini (Google DeepMind AI       *)
+(* agent)                                                                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_step:
   ∀(W : (bool, β) memoryless_channel) n u y1 y2.
     wf_bdmc W ∧ LENGTH u = 2 * 2 ** n ∧
@@ -654,8 +711,10 @@ Proof
   >> simp[Abbr ‘v1’, Abbr ‘v2’, Abbr ‘u_even’, Abbr ‘u_odd’]
 QED
 
-(* TAKE/DROP form of recursive step factorization for outputs y of length 2 * 2 ** n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* TAKE/DROP form of recursive step factorization for outputs y of length 2 * *)
+(* 2 ** n. Written by Gemini (Google DeepMind AI agent)                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_double:
   ∀(W : (bool, β) memoryless_channel) n u y.
     wf_bdmc W ∧ LENGTH u = 2 * 2 ** n ∧ LENGTH y = 2 * 2 ** n ∧
@@ -681,8 +740,10 @@ Proof
   >> irule mcchannel_combine_channel_step >> simp[]
 QED
 
-(* Base case N = 1 (n = 0) singleton transition probability of combine_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base case N = 1 (n = 0) singleton transition probability of                *)
+(* combine_channel. Written by Gemini (Google DeepMind AI agent)              *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_1:
   ∀(W : (bool, β) memoryless_channel) b y.
     wf_bdmc W ∧ y ∈ mccodomain W ⇒
@@ -693,8 +754,10 @@ Proof
   >> simp[Once polar_encode_def]
 QED
 
-(* Arikan Eq. (3): Base step N = 2 (n = 1) singleton transition probability of combine_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arikan Eq. (3): Base step N = 2 (n = 1) singleton transition probability   *)
+(* of combine_channel. Written by Gemini (Google DeepMind AI agent)           *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_combine_channel_2:
   ∀(W : (bool, β) memoryless_channel) u0 u1 y0 y1.
     wf_bdmc W ∧ y0 ∈ mccodomain W ∧ y1 ∈ mccodomain W ⇒
@@ -712,8 +775,11 @@ QED
 (* Block 4: Finite-Powerset Append Measure & Recursive Channel Combining      *)
 (* -------------------------------------------------------------------------- *)
 
-(* Positive-function integral over a finite powerset measure space reduces to a finite sum.
-   Adapted from JY-utils/mc_taxonomyScript.sml; written and verified by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Positive-function integral over a finite powerset measure space reduces to *)
+(* a finite sum. Adapted from JY-utils/mc_taxonomyScript.sml; written and     *)
+(* verified by Gemini (Google DeepMind AI agent)                              *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_space_POW_pos_fn_integral_reduce:
   ∀m f.
     measure_space m ∧ POW (m_space m) = measurable_sets m ∧
@@ -765,15 +831,19 @@ Proof
       >- (irule pos_not_neginf >> irule le_mul >> gs[MEASURE_POSITIVE]))
 QED
 
-(* Predicate for a finite powerset probability space.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Predicate for a finite powerset probability space. Written by Gemini       *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Definition finite_pow_prob_space_def:
   finite_pow_prob_space (m : α m_space) ⇔
     prob_space m ∧ FINITE (m_space m) ∧ measurable_sets m = POW (m_space m)
 End
 
-(* prod_list preserves finite_pow_prob_space.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* prod_list preserves finite_pow_prob_space. Written by Gemini (Google       *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_pow_prob_space_prod_list:
   ∀ml : α m_space list.
     EVERY finite_pow_prob_space ml ⇒
@@ -792,8 +862,10 @@ Proof
   >> gvs[EVERY_MAP, EVERY_MEM, finite_pow_prob_space_def]
 QED
 
-(* prod_list measure ignores elements outside m_space (prod_list ml).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* prod_list measure ignores elements outside m_space (prod_list ml). Written *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem measure_prod_list_inter_space:
   ∀(ml : α m_space list) S.
     EVERY prob_space ml ⇒
@@ -817,8 +889,10 @@ Proof
   >> gvs[]
 QED
 
-(* Integral of an arbitrary indicator function over prod_list equals measure (prod_list ml) S.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Integral of an arbitrary indicator function over prod_list equals measure  *)
+(* (prod_list ml) S. Written by Gemini (Google DeepMind AI agent)             *)
+(* -------------------------------------------------------------------------- *)
 Theorem pos_fn_integral_prod_list_indicator:
   ∀(ml : α m_space list) S.
     EVERY finite_pow_prob_space ml ⇒
@@ -837,16 +911,20 @@ Proof
   >> gvs[prob_space_def, IN_POW, INTER_SUBSET]
 QED
 
-(* Symmetry normalization for extreal infinity disequalities arising from CMUL lemmas.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Symmetry normalization for extreal infinity disequalities arising from     *)
+(* CMUL lemmas. Written by Gemini (Google DeepMind AI agent)                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem neq_infty_sym[local]:
   ∀x : extreal. (+∞ ≠ x ⇔ x ≠ +∞) ∧ (−∞ ≠ x ⇔ x ≠ −∞)
 Proof
   metis_tac[]
 QED
 
-(* Product measure of concatenated finite powerset prod_list spaces equals general_prod_measure ($++).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Product measure of concatenated finite powerset prod_list spaces equals    *)
+(* general_prod_measure ($++). Written by Gemini (Google DeepMind AI agent)   *)
+(* -------------------------------------------------------------------------- *)
 Theorem prod_list_append_measure:
   ∀(ml1 ml2 : α m_space list) S.
     EVERY finite_pow_prob_space ml1 ∧
@@ -1009,10 +1087,13 @@ Proof
   >> simp[]
 QED
 
-(* Representation of base channel W_1 (n = 0, N = 1) for recursive channel combining.
-   On valid 1-bit inputs u = [b], applies W directly without polar_encode;
-   outside length_n_codes 1, aligns with polar_encode_channel W 1 for HOL4 total-function extensionality.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Representation of base channel W_1 (n = 0, N = 1) for recursive channel    *)
+(* combining. On valid 1-bit inputs u = [b], applies W directly without       *)
+(* polar_encode; outside length_n_codes 1, aligns with polar_encode_channel W *)
+(* 1 for HOL4 total-function extensionality. Written by Gemini (Google        *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Definition combine_channel_base0_def:
   combine_channel_base0 (W : (bool, β) memoryless_channel) =
     (length_n_codes 1 ∩ PREIMAGE HD (mcdomain W),
@@ -1023,11 +1104,14 @@ Definition combine_channel_base0_def:
     : (bool list -> bool) # (β list algebra) # (bool list -> β list measure)
 End
 
-(* Representation of single-step recursive channel combining W_{2^{n+1}} from two copies of W_{2^n}
-   (Arikan Section I-B.1, Fig. 3): splits u into even_inputs and odd_inputs, feeds
-   (bxor even_inputs odd_inputs) and odd_inputs into two independent copies of W_half,
-   and concatenates their output vectors via general_prod_measure ($++).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Representation of single-step recursive channel combining W_{2^{n+1}} from *)
+(* two copies of W_{2^n} (Arikan Section I-B.1, Fig. 3): splits u into        *)
+(* even_inputs and odd_inputs, feeds (bxor even_inputs odd_inputs) and        *)
+(* odd_inputs into two independent copies of W_half, and concatenates their   *)
+(* output vectors via general_prod_measure ($++). Written by Gemini (Google   *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Definition combine_channel_step0_def:
   combine_channel_step0 (W : (bool, β) memoryless_channel) (n : num)
     (W_half : (bool list, β list) memoryless_channel) =
@@ -1047,8 +1131,10 @@ Definition combine_channel_step0_def:
     : (bool list -> bool) # (β list algebra) # (bool list -> β list measure)
 End
 
-(* Genuine recursive channel combining W_{2^n} : (bool list, β list) memoryless_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Genuine recursive channel combining W_{2^n} : (bool list, β list)          *)
+(* memoryless_channel. Written by Gemini (Google DeepMind AI agent)           *)
+(* -------------------------------------------------------------------------- *)
 Definition recursive_combine_channel_def:
   recursive_combine_channel (W : (bool, β) memoryless_channel) 0 =
     memoryless_channel_ABS (combine_channel_base0 W) ∧
@@ -1057,8 +1143,10 @@ Definition recursive_combine_channel_def:
       (combine_channel_step0 W n (recursive_combine_channel W n))
 End
 
-(* Helper: mcprob_space of combine_channel W (2 ** n) on u of length 2 ** n equals prod_list.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Helper: mcprob_space of combine_channel W (2 ** n) on u of length 2 ** n   *)
+(* equals prod_list. Written by Gemini (Google DeepMind AI agent)             *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcprob_space_combine_channel_eq_prod_list:
   ∀(W : (bool, β) memoryless_channel) n u.
     wf_bdmc W ∧ LENGTH u = 2 ** n ⇒
@@ -1086,8 +1174,10 @@ Proof
   >> simp[sigma_list_replicate_pow, subsets_def]
 QED
 
-(* Equivalence of combine_channel W (2 ** n) and recursive_combine_channel W n (Roadmap Item 3).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equivalence of combine_channel W (2 ** n) and recursive_combine_channel W  *)
+(* n (Roadmap Item 3). Written by Gemini (Google DeepMind AI agent)           *)
+(* -------------------------------------------------------------------------- *)
 Theorem combine_channel_eq_recursive_combine:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒ combine_channel W (2 ** n) = recursive_combine_channel W n
@@ -1147,8 +1237,11 @@ Proof
           repeat_channel_accessors]
 QED
 
-(* Equivalence of polar_encode_channel W (2 ** n) and recursive_combine_channel W n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equivalence of polar_encode_channel W (2 ** n) and                         *)
+(* recursive_combine_channel W n. Written by Gemini (Google DeepMind AI       *)
+(* agent)                                                                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_channel_eq_recursive_combine:
   ∀(W : (bool, β) memoryless_channel) n.
     wf_bdmc W ⇒ polar_encode_channel W (2 ** n) = recursive_combine_channel W n
@@ -1157,8 +1250,10 @@ Proof
   >> irule combine_channel_eq_recursive_combine >> simp[]
 QED
 
-(* Explicit in-domain base equation for recursive_combine_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit in-domain base equation for recursive_combine_channel. Written by *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_recursive_combine_channel_base:
   ∀(W : (bool, β) memoryless_channel) b y.
     wf_bdmc W ∧ y ∈ mccodomain W ⇒
@@ -1169,8 +1264,10 @@ Proof
   >> simp[mcchannel_combine_channel_1]
 QED
 
-(* Arikan Fig. 3 / Section I-B.1 recursive combining identity on recursive_combine_channel.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arikan Fig. 3 / Section I-B.1 recursive combining identity on              *)
+(* recursive_combine_channel. Written by Gemini (Google DeepMind AI agent)    *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_recursive_combine_channel_step:
   ∀(W : (bool, β) memoryless_channel) n u y1 y2.
     wf_bdmc W ∧ LENGTH u = 2 ** SUC n ∧

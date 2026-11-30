@@ -1,7 +1,10 @@
 Theory easy_prob
 
-(* A dependency on ecc_prob_space may be too much, but it's more convenient to have access
-   to too much than to too little. When this is more developed, reduce dependencies. *)
+(* -------------------------------------------------------------------------- *)
+(* A dependency on ecc_prob_space may be too much, but it's more convenient   *)
+(* to have access to too much than to too little. When this is more           *)
+(* developed, reduce dependencies.                                            *)
+(* -------------------------------------------------------------------------- *)
 
 Ancestors ecc_prob_space
 
@@ -75,24 +78,28 @@ Proof
 QED*)
 
 
-(*
-∀m p k ns_pre.
-   0 ≤ p ∧ p ≤ 1 ∧ LENGTH ns_pre = k ⇒
-   ∑ (sym_noise_mass_func p)
-   {ns | LENGTH ns = m ∧ TAKE k ns = ns_pre}
-   = sym_noise_mass_func p ns_pre: proof
+(* -------------------------------------------------------------------------- *)
+(* ∀m p k ns_pre.                                                             *)
+(*    0 ≤ p ∧ p ≤ 1 ∧ LENGTH ns_pre = k ⇒                                     *)
+(*    ∑ (sym_noise_mass_func p)                                               *)
+(*    {ns | LENGTH ns = m ∧ TAKE k ns = ns_pre}                               *)
+(*    = sym_noise_mass_func p ns_pre: proof                                   *)
+(*                                                                            *)
+(* There is a bijection between this set and                                  *)
+(*                                                                            *)
+(* The sum of all these elements is equal to the sum of applying the function *)
+(* to the prefix multiplied by applying the function                          *)
+(*                                                                            *)
+(* I want to be able to easily say that the sum of all these                  *)
+(* -------------------------------------------------------------------------- *)
 
-There is a bijection between this set and
-
-The sum of all these elements is equal to the sum of applying the function
-to the prefix multiplied by applying the function
-
-I want to be able to easily say that the sum of all these
-
-*)
-
-(* Proof ended up being based on the fact that sym_noise_mass_func (_ ++ _) = sym_noise_mass_func _ * sym_noise_mass_func _, and using the fact that the set we were summing over all had the same prefix prepended to it, thus we could use a theorem of extreals to move the IMAGE in the set to a concatenation in the function, and then it was straightforward from there.
- *)
+(* -------------------------------------------------------------------------- *)
+(* Proof ended up being based on the fact that sym_noise_mass_func (_ ++ _) = *)
+(* sym_noise_mass_func _ * sym_noise_mass_func _, and using the fact that the *)
+(* set we were summing over all had the same prefix prepended to it, thus we  *)
+(* could use a theorem of extreals to move the IMAGE in the set to a          *)
+(* concatenation in the function, and then it was straightforward from there. *)
+(* -------------------------------------------------------------------------- *)
 
 (* -------------------------------------------------------------------------- *)
 (* In particular, in a conditional probability, it would be nice to be able   *)

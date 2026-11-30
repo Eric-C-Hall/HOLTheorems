@@ -1,10 +1,10 @@
-(* ========================================================================= *)
-(*   Edited by Gemini (Google DeepMind AI agent):                            *)
-(*   Removed unused ancestor theory `pispace` from `Ancestors` so that       *)
-(*   `repeat_channelTheory` and downstream `PolarCodes` theories do not      *)
-(*   depend on `pispaceScript.sml` (which contains pre-existing `cheat`      *)
-(*   tactics). All definitions and theorems in this file are unchanged.      *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Edited by Gemini (Google DeepMind AI agent):                             *)
+(*   Removed unused ancestor theory `pispace` from `Ancestors` so that        *)
+(*   `repeat_channelTheory` and downstream `PolarCodes` theories do not       *)
+(*   depend on `pispaceScript.sml` (which contains pre-existing `cheat`       *)
+(*   tactics). All definitions and theorems in this file are unchanged.       *)
+(* ========================================================================== *)
 
 Theory repeat_channel
 
@@ -14,8 +14,10 @@ Libs ConseqConv dep_rewrite liftLib realLib transferLib;
 
 val _ = hide "W";
 
-(* TODO: move the definitions that help to define prod_list based on
-   pi_measure_space into their own file, perhaps *)
+(* -------------------------------------------------------------------------- *)
+(* TODO: move the definitions that help to define prod_list based on          *)
+(* pi_measure_space into their own file, perhaps                              *)
+(* -------------------------------------------------------------------------- *)
 
 (* -------------------------------------------------------------------------- *)
 (* Important theorems:                                                        *)

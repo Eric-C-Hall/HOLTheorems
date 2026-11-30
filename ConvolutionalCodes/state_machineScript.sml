@@ -86,10 +86,13 @@ Definition wfmachine_def:
     0 < m.output_length
 End
 
-(* Old property included in well-formedness: the two transitions leading from a state may not arrive at the same state.
-(∀s. s < m.num_states ⇒
-     ((m .transition_fn <| origin := s; input := T; |>).destination)
-≠ (m.transition_fn <| origin := s; input := F; |>).destination) ∧*)
+(* -------------------------------------------------------------------------- *)
+(* Old property included in well-formedness: the two transitions leading from *)
+(* a state may not arrive at the same state.                                  *)
+(* (∀s. s < m.num_states ⇒                                                    *)
+(*      ((m .transition_fn <| origin := s; input := T; |>).destination)       *)
+(* ≠ (m.transition_fn <| origin := s; input := F; |>).destination) ∧          *)
+(* -------------------------------------------------------------------------- *)
 
 
 Theorem wfmachine_zero_is_valid[simp] = cj 1 (iffLR wfmachine_def);
@@ -145,7 +148,7 @@ Definition all_transitions_helper_def:
 End
 
 (* -------------------------------------------------------------------------- *)
-(* Returns a list of all valid choices of a transition             *)
+(* Returns a list of all valid choices of a transition                        *)
 (* -------------------------------------------------------------------------- *)
 Definition all_transitions_def:
   all_transitions (m : state_machine) = all_transitions_helper m T ⧺ all_transitions_helper m F
@@ -208,12 +211,12 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* See comment for vd_encode_cons                             *)
+(* See comment for vd_encode_cons                                             *)
 (* -------------------------------------------------------------------------- *)
 Theorem vd_encode_cons = cj 2 vd_encode_def2;
 
 (* -------------------------------------------------------------------------- *)
-(* See comment for vd_encode_append                           *)
+(* See comment for vd_encode_append                                           *)
 (* -------------------------------------------------------------------------- *)
 Theorem vd_encode_append:
   ∀m bs cs s.

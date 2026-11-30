@@ -1,10 +1,10 @@
-(* ========================================================================= *)
-(*   Algorithmic Time Complexity of Polar Encoding and Divide-and-Conquer    *)
-(*   Butterfly Successive Cancellation Decoding in O(N log N) Operations     *)
-(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Sections VII-C, VIII-B, & IX).    *)
-(*                                                                           *)
-(*   Written by Gemini (Google DeepMind AI agent).                           *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Algorithmic Time Complexity of Polar Encoding and Divide-and-Conquer     *)
+(*   Butterfly Successive Cancellation Decoding in O(N log N) Operations      *)
+(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Sections VII-C, VIII-B, & IX).     *)
+(*                                                                            *)
+(*   Written by Gemini (Google DeepMind AI agent).                            *)
+(* ========================================================================== *)
 
 Theory polar_complexity
 
@@ -27,23 +27,24 @@ val _ = hide "W";
 val _ = hide "S";
 val _ = hide "K";
 
-(* ------------------------------------------------------------------------- *)
-(* Block 1: Polar Encoding Operation-Count Model & O(N log N) Complexity     *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 1: Polar Encoding Operation-Count Model & O(N log N) Complexity      *)
+(* -------------------------------------------------------------------------- *)
 
-(* Recursive primitive-operation count of functional polar_encode
-   (Erdal Arıkan, 2009, Section VII-C, pp. 14-15):
-   - Base case LENGTH inputs <= 1: 0 operations.
-   - Recursive step LENGTH inputs >= 2:
-       * LENGTH inputs data-routing steps for deinterleave 2 inputs,
-       * MAX (LENGTH even_inputs) (LENGTH odd_inputs) scalar XOR operations
-         for bxor even_inputs odd_inputs,
-       * LENGTH xored cons steps to append polar_encode xored ++
-         polar_encode odd_inputs (since LENGTH (polar_encode xored) =
-         LENGTH xored),
-       * plus recursive operation counts on xored and odd_inputs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Recursive primitive-operation count of functional polar_encode (Erdal      *)
+(* Arıkan, 2009, Section VII-C, pp. 14-15):                                   *)
+(* - Base case LENGTH inputs <= 1: 0 operations.                              *)
+(* - Recursive step LENGTH inputs >= 2:                                       *)
+(*     * LENGTH inputs data-routing steps for deinterleave 2 inputs,          *)
+(*     * MAX (LENGTH even_inputs) (LENGTH odd_inputs) scalar XOR operations   *)
+(*       for bxor even_inputs odd_inputs,                                     *)
+(*     * LENGTH xored cons steps to append polar_encode xored ++ polar_encode *)
+(*       odd_inputs (since LENGTH (polar_encode xored) = LENGTH xored),       *)
+(*     * plus recursive operation counts on xored and odd_inputs.             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_encode_cost_def:
   polar_encode_cost (inputs : bool list) : num =
     if LENGTH inputs ≤ 1 then 0
@@ -71,12 +72,14 @@ Termination
   rw[] >> decide_tac
 End
 
-(* Arıkan's Section VII-C in-place RAM encoder cost model (charging N steps
-   for reverse-shuffle R_N and N/2 scalar mod-2 additions, with in-place array
-   slice writes rather than functional list append, satisfying
-   2 * chi_E(2^n) = 3 * n * 2^n, i.e., chi_E(N) = (3/2) * N * log_2 N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arıkan's Section VII-C in-place RAM encoder cost model (charging N steps   *)
+(* for reverse-shuffle R_N and N/2 scalar mod-2 additions, with in-place      *)
+(* array slice writes rather than functional list append, satisfying 2 *      *)
+(* chi_E(2^n) = 3 * n * 2^n, i.e., chi_E(N) = (3/2) * N * log_2 N).           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition arikan_encode_ram_cost_def:
   arikan_encode_ram_cost (inputs : bool list) : num =
     if LENGTH inputs ≤ 1 then 0
@@ -102,9 +105,11 @@ Termination
   rw[] >> decide_tac
 End
 
-(* Bit-pattern invariance: polar_encode_cost depends only on input length.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bit-pattern invariance: polar_encode_cost depends only on input length.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_cost_length_cong:
   ∀u v. LENGTH u = LENGTH v ⇒ polar_encode_cost u = polar_encode_cost v
 Proof
@@ -143,9 +148,11 @@ Proof
   gvs[]
 QED
 
-(* Exact division and modulo by 2 on even multiples 2 * k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact division and modulo by 2 on even multiples 2 * k.                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem double_div_mod_2[local,simp]:
   ∀k : num. (2 * k) DIV 2 = k ∧ (2 * k) MOD 2 = 0
 Proof
@@ -153,9 +160,11 @@ Proof
   pop_assum SUBST1_TAC >> simp[MULT_DIV, MOD_EQ_0]
 QED
 
-(* Exact closed-form operation count 2 * n * 2^n on blocks of length 2^n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact closed-form operation count 2 * n * 2^n on blocks of length 2^n.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_cost_pow2:
   ∀n u. LENGTH u = 2 ** n ⇒ polar_encode_cost u = 2 * n * (2 ** n)
 Proof
@@ -179,9 +188,12 @@ Proof
   gvs[EXP, ADD1, LEFT_ADD_DISTRIB, RIGHT_ADD_DISTRIB] >> decide_tac
 QED
 
-(* Exact closed-form Arıkan Section VII-C RAM cost: 2 * chi_E(2^n) = 3 * n * 2^n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact closed-form Arıkan Section VII-C RAM cost: 2 * chi_E(2^n) = 3 * n *  *)
+(* 2^n.                                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem arikan_encode_ram_cost_pow2:
   ∀n u. LENGTH u = 2 ** n ⇒ 2 * arikan_encode_ram_cost u = 3 * n * (2 ** n)
 Proof
@@ -205,19 +217,24 @@ Proof
   pop_assum mp_tac >> pop_assum mp_tac >> decide_tac
 QED
 
-(* Strict positivity of polar_encode_cost for all non-trivial inputs (LENGTH >= 2).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strict positivity of polar_encode_cost for all non-trivial inputs (LENGTH  *)
+(* >= 2).                                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_cost_pos:
   ∀u. 2 ≤ LENGTH u ⇒ 0 < polar_encode_cost u
 Proof
   rpt strip_tac >> ONCE_REWRITE_TAC[polar_encode_cost_def] >> simp[LET_THM]
 QED
 
-(* Worst-case O(N log N) time complexity of polar encoding
-   (Erdal Arıkan, 2009, Section I-C.6 Theorem 5 & Section VII-C, pp. 14-15).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Worst-case O(N log N) time complexity of polar encoding (Erdal Arıkan,     *)
+(* 2009, Section I-C.6 Theorem 5 & Section VII-C, pp. 14-15).                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_complexity_nlogn:
   ∃(C : num). 0 < C ∧
     ∀n u. 1 ≤ n ∧ LENGTH u = 2 ** n ⇒
@@ -228,9 +245,12 @@ Proof
   simp[logrootTheory.LOG_POW]
 QED
 
-(* Asymptotic complexityTheory.big_O formulation of O(N log N) polar encoding.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Asymptotic complexityTheory.big_O formulation of O(N log N) polar          *)
+(* encoding.                                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_complexity_big_O:
   (λn. polar_encode_cost (REPLICATE (2 ** n) F)) ∈
     big_O (λn. (2 ** n) * LOG 2 (2 ** n))
@@ -241,14 +261,16 @@ Proof
   simp[logrootTheory.LOG_POW]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 2: Section VIII-B Divide-and-Conquer Butterfly SC Decoder           *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 2: Section VIII-B Divide-and-Conquer Butterfly SC Decoder            *)
+(* -------------------------------------------------------------------------- *)
 
-(* Channel-level likelihood pair initialization [(W(y_0|F), W(y_0|T)); ...]
-   (Erdal Arıkan, 2009, Section VIII-B Fig. 10, rightmost stage).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Channel-level likelihood pair initialization [(W(y_0|F), W(y_0|T)); ...]   *)
+(* (Erdal Arıkan, 2009, Section VIII-B Fig. 10, rightmost stage).             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition channel_prob_pairs_def[simp]:
   channel_prob_pairs (W : (bool, β) memoryless_channel) ([] : β list)
     : (real # real) list = [] ∧
@@ -257,9 +279,11 @@ Definition channel_prob_pairs_def[simp]:
     channel_prob_pairs W ys
 End
 
-(* Length of channel_prob_pairs equals output vector length.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length of channel_prob_pairs equals output vector length.                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_channel_prob_pairs[simp]:
   ∀(W : (bool, β) memoryless_channel) y.
     LENGTH (channel_prob_pairs W y) = LENGTH y
@@ -267,10 +291,12 @@ Proof
   gen_tac >> Induct >> simp[]
 QED
 
-(* Butterfly f_minus likelihood-pair combiner on adjacent pairs
-   (Erdal Arıkan, 2009, Section II Eq. (19) & Section VIII-B Fig. 10).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Butterfly f_minus likelihood-pair combiner on adjacent pairs (Erdal        *)
+(* Arıkan, 2009, Section II Eq. (19) & Section VIII-B Fig. 10).               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mk_minus_probs_def[simp]:
   mk_minus_probs ([] : (real # real) list) : (real # real) list = [] ∧
   mk_minus_probs [_] = [] ∧
@@ -279,10 +305,13 @@ Definition mk_minus_probs_def[simp]:
     mk_minus_probs rest
 End
 
-(* Butterfly f_plus likelihood-pair combiner on adjacent pairs given upper-half
-   re-encoded bits cs (Erdal Arıkan, 2009, Section II Eq. (20) & Section VIII-B).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Butterfly f_plus likelihood-pair combiner on adjacent pairs given          *)
+(* upper-half re-encoded bits cs (Erdal Arıkan, 2009, Section II Eq. (20) &   *)
+(* Section VIII-B).                                                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition mk_plus_probs_def[simp]:
   mk_plus_probs ([] : (real # real) list) (_ : bool list)
     : (real # real) list = [] ∧
@@ -294,9 +323,11 @@ Definition mk_plus_probs_def[simp]:
     mk_plus_probs rest cs
 End
 
-(* Division by 2 after adding 2 or applying SUC twice.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Division by 2 after adding 2 or applying SUC twice.                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem add2_div2[local,simp]:
   ∀m : num.
     (m + 2) DIV 2 = SUC (m DIV 2) ∧
@@ -309,27 +340,33 @@ Proof
   simp[ADD1]
 QED
 
-(* Length of mk_minus_probs halves the input list length.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length of mk_minus_probs halves the input list length.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_mk_minus_probs[simp]:
   ∀P. LENGTH (mk_minus_probs P) = LENGTH P DIV 2
 Proof
   recInduct mk_minus_probs_ind >> simp[]
 QED
 
-(* Unconditional upper bound on LENGTH (mk_plus_probs P cs) for termination.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unconditional upper bound on LENGTH (mk_plus_probs P cs) for termination.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_mk_plus_probs_le[local]:
   ∀P cs. LENGTH (mk_plus_probs P cs) ≤ LENGTH P DIV 2
 Proof
   recInduct mk_plus_probs_ind >> simp[]
 QED
 
-(* Exact length of mk_plus_probs when LENGTH cs = LENGTH P DIV 2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact length of mk_plus_probs when LENGTH cs = LENGTH P DIV 2.             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_mk_plus_probs[simp]:
   ∀P cs.
     LENGTH cs = LENGTH P DIV 2 ⇒
@@ -338,9 +375,12 @@ Proof
   recInduct mk_plus_probs_ind >> simp[]
 QED
 
-(* Strict length decrease of mk_minus_probs and mk_plus_probs on lists of length >= 2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Strict length decrease of mk_minus_probs and mk_plus_probs on lists of     *)
+(* length >= 2.                                                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem butterfly_half_lt[local]:
   ∀(pa : real # real) pb rest cs.
     LENGTH (mk_minus_probs (pa :: pb :: rest)) < LENGTH (pa :: pb :: rest) ∧
@@ -352,16 +392,19 @@ Proof
   simp[] >> decide_tac
 QED
 
-(* Divide-and-conquer O(N log N) butterfly Successive Cancellation engine
-   (Erdal Arıkan, 2009, Section VIII-B Fig. 10 & Section IX Eq. (79)),
-   returning (u_hat, x_hat, leaf_prob_pairs) where u_hat is the decoded source
-   vector, x_hat = polar_encode u_hat is the re-encoded codeword, and
-   leaf_prob_pairs is the length-N list of exact leaf split-channel probability
-   pairs (W_N^{(i)}(y, u_hat_0^{i-1} | F), W_N^{(i)}(y, u_hat_0^{i-1} | T)).
-   Uses pair_CASE and CONS-guarded clauses so srw_ss() evaluates ground
-   butterfly instances in O(N log N) steps without looping on symbolic lists.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Divide-and-conquer O(N log N) butterfly Successive Cancellation engine     *)
+(* (Erdal Arıkan, 2009, Section VIII-B Fig. 10 & Section IX Eq. (79)),        *)
+(* returning (u_hat, x_hat, leaf_prob_pairs) where u_hat is the decoded       *)
+(* source vector, x_hat = polar_encode u_hat is the re-encoded codeword, and  *)
+(* leaf_prob_pairs is the length-N list of exact leaf split-channel           *)
+(* probability pairs (W_N^{(i)}(y, u_hat_0^{i-1} | F), W_N^{(i)}(y,           *)
+(* u_hat_0^{i-1} | T)). Uses pair_CASE and CONS-guarded clauses so srw_ss()   *)
+(* evaluates ground butterfly instances in O(N log N) steps without looping   *)
+(* on symbolic lists.                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition fast_sc_butterfly_probs_def[simp]:
   fast_sc_butterfly_probs ([] : (real # real) list)
     (mask : bool list) (frozen : bool list)
@@ -388,10 +431,12 @@ Termination
   WF_REL_TAC ‘measure (LENGTH ∘ FST)’ >> simp[butterfly_half_lt]
 End
 
-(* Fast O(N log N) divide-and-conquer butterfly Successive Cancellation decoder
-   (Erdal Arıkan, 2009, Section VIII-B, pp. 15-17).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fast O(N log N) divide-and-conquer butterfly Successive Cancellation       *)
+(* decoder (Erdal Arıkan, 2009, Section VIII-B, pp. 15-17).                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition fast_sc_decode_def:
   fast_sc_decode (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) (u_frozen : bool list) (y : β list) : bool list =
@@ -401,11 +446,14 @@ Definition fast_sc_decode_def:
            u_frozen)
 End
 
-(* Coordinate split-channel probability pairs [(W_N^{(i)}(...|F), W_N^{(i)}(...|T))]
-   extracted in O(N log N) time by a single butterfly pass (reused with A = ∅
-   in polar_constructionTheory for Section IX Monte-Carlo Bhattacharyya estimation).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate split-channel probability pairs [(W_N^{(i)}(...|F),             *)
+(* W_N^{(i)}(...|T))] extracted in O(N log N) time by a single butterfly pass *)
+(* (reused with A = ∅ in polar_constructionTheory for Section IX Monte-Carlo  *)
+(* Bhattacharyya estimation).                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition fast_sc_leaf_probs_def:
   fast_sc_leaf_probs (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) (u_frozen : bool list) (y : β list)
@@ -416,13 +464,15 @@ Definition fast_sc_leaf_probs_def:
                 u_frozen))
 End
 
-(* ------------------------------------------------------------------------- *)
-(* Block 3: Pure-Real Coordinate Split-Channel Algebra & Equivalence Proof   *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 3: Pure-Real Coordinate Split-Channel Algebra & Equivalence Proof    *)
+(* -------------------------------------------------------------------------- *)
 
-(* CONS-guarded simplification rules for 2-way interleave.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* CONS-guarded simplification rules for 2-way interleave.                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_two_simps[simp]:
   interleave [[]; []] = ([] : α list) ∧
   (∀(a : α) as. interleave [[]; a :: as] = []) ∧
@@ -435,9 +485,11 @@ Proof
   simp[]
 QED
 
-(* Output vector lengths of fast_sc_butterfly_probs on inputs of length 2^n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output vector lengths of fast_sc_butterfly_probs on inputs of length 2^n.  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_butterfly_probs_lengths[local]:
   ∀n (P : (real # real) list) mask frozen u x lp.
     LENGTH P = 2 ** n ∧
@@ -469,42 +521,55 @@ Proof
   gvs[bxor_length, length_interleave_two]
 QED
 
-(* Coordinate likelihood selector from a (p_F, p_T) probability pair.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate likelihood selector from a (p_F, p_T) probability pair.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition pair_val_def[simp]:
   pair_val ((p0, p1) : real # real) (b : bool) : real =
     if b then p1 else p0
 End
 
-(* Product of coordinate likelihoods across a probability-pair list P and bitlist xs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Product of coordinate likelihoods across a probability-pair list P and     *)
+(* bitlist xs.                                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition pair_list_prod_def[simp]:
   pair_list_prod ([] : (real # real) list) ([] : bool list) : real = 1 ∧
   pair_list_prod (p :: ps) (x :: xs) = pair_val p x * pair_list_prod ps xs ∧
   pair_list_prod _ _ = 0
 End
 
-(* Product of a list of real numbers (for finite sum-product factorization).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Product of a list of real numbers (for finite sum-product factorization).  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition list_real_prod_def[simp]:
   list_real_prod ([] : real list) : real = 1 ∧
   list_real_prod (r :: rs) = r * list_real_prod rs
 End
 
-(* Generalized combined-channel transition probability on real probability pairs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Generalized combined-channel transition probability on real probability    *)
+(* pairs.                                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition vec_combine_prob_def:
   vec_combine_prob (P : (real # real) list) (u : bool list) : real =
     pair_list_prod P (polar_encode u)
 End
 
-(* Generalized Eq. (5) split-channel transition probability on real probability pairs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Generalized Eq. (5) split-channel transition probability on real           *)
+(* probability pairs.                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition vec_split_prob_def:
   vec_split_prob (P : (real # real) list) (i : num)
     (u_prev : bool list) (b : bool) : real =
@@ -514,9 +579,12 @@ Definition vec_split_prob_def:
       (length_n_codes (LENGTH P - i - 1))
 End
 
-(* Exact butterfly factorization of pair_list_prod across interleave [bxor x1 x2; x2].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact butterfly factorization of pair_list_prod across interleave [bxor x1 *)
+(* x2; x2].                                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem pair_list_prod_interleave_plus:
   ∀x1 x2 (P : (real # real) list).
     LENGTH P = 2 * LENGTH x1 ∧ LENGTH x2 = LENGTH x1 ⇒
@@ -538,9 +606,12 @@ Proof
   simp[GSYM REAL_MUL_ASSOC]
 QED
 
-(* Inductive decomposition of length_n_codes (SUC m) into F-headed and T-headed codes.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Inductive decomposition of length_n_codes (SUC m) into F-headed and        *)
+(* T-headed codes.                                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_n_codes_SUC[local]:
   ∀m. length_n_codes (SUC m) =
         IMAGE (CONS F) (length_n_codes m) ∪
@@ -552,9 +623,11 @@ Proof
   >- gvs[]
 QED
 
-(* Exact sum-product factorization of pair_list_prod over length_n_codes m.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact sum-product factorization of pair_list_prod over length_n_codes m.   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_pair_list_prod[local]:
   ∀m (Q : (real # real) list).
     LENGTH Q = m ⇒
@@ -587,9 +660,12 @@ Proof
                    simpLib.AC REAL_ADD_ASSOC REAL_ADD_COMM]
 QED
 
-(* Coordinate marginal sums of mk_plus_probs P x1 collapse to mk_minus_probs P.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate marginal sums of mk_plus_probs P x1 collapse to mk_minus_probs  *)
+(* P.                                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem plus_sum_eq_minus_prod[local]:
   ∀x1 (P : (real # real) list).
     LENGTH P = 2 * LENGTH x1 ⇒
@@ -610,10 +686,13 @@ Proof
   simp[]
 QED
 
-(* Summation of pair_list_prod P (interleave [bxor x1 x2; x2]) over all x2 in
-   length_n_codes (LENGTH x1) yields 2^{LENGTH x1} * pair_list_prod (mk_minus_probs P) x1.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Summation of pair_list_prod P (interleave [bxor x1 x2; x2]) over all x2 in *)
+(* length_n_codes (LENGTH x1) yields 2^{LENGTH x1} * pair_list_prod           *)
+(* (mk_minus_probs P) x1.                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_interleave_minus[local]:
   ∀x1 (P : (real # real) list).
     LENGTH P = 2 * LENGTH x1 ⇒
@@ -641,9 +720,12 @@ Proof
   simp[plus_sum_eq_minus_prod]
 QED
 
-(* Power-of-two normalization identity (1 / 2^(2M - 1)) * 2^M = 1 / 2^(M - 1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Power-of-two normalization identity (1 / 2^(2M - 1)) * 2^M = 1 / 2^(M -    *)
+(* 1).                                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem inv_two_pow_double[local]:
   ∀M : num.
     0 < M ⇒
@@ -659,10 +741,12 @@ Proof
   simp[GSYM REAL_MUL_ASSOC, REAL_MUL_RINV, REAL_MUL_LINV]
 QED
 
-(* Concatenation bijection between length_n_codes a x length_n_codes c and
-   length_n_codes (a + c).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Concatenation bijection between length_n_codes a x length_n_codes c and    *)
+(* length_n_codes (a + c).                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_append_length_n_codes[local]:
   ∀a c.
     BIJ (λ(w1, w2). w1 ++ w2)
@@ -678,9 +762,11 @@ Proof
   simp[TAKE_DROP]
 QED
 
-(* Second-half split-channel reduction across one butterfly f_plus step.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Second-half split-channel reduction across one butterfly f_plus step.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_split_prob_second_half:
   ∀n (P : (real # real) list) j u1 u_prev2 b.
     LENGTH P = 2 * (2 ** n) ∧ j < 2 ** n ∧
@@ -726,9 +812,11 @@ Proof
   disch_then SUBST1_TAC >> REFL_TAC
 QED
 
-(* First-half split-channel reduction across one butterfly f_minus step.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* First-half split-channel reduction across one butterfly f_minus step.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_split_prob_first_half:
   ∀n (P : (real # real) list) i u_prev b.
     LENGTH P = 2 * (2 ** n) ∧ i < 2 ** n ∧ LENGTH u_prev = i ⇒
@@ -810,18 +898,23 @@ Proof
   disch_then SUBST1_TAC >> REFL_TAC
 QED
 
-(* Decomposition of count (SUC m) into 0 and IMAGE SUC (count m).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Decomposition of count (SUC m) into 0 and IMAGE SUC (count m).             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem count_SUC_eq_insert_image[local]:
   ∀m. count (SUC m) = 0 INSERT IMAGE SUC (count m)
 Proof
   gen_tac >> rw[Once EXTENSION] >> Cases_on ‘x’ >> simp[]
 QED
 
-(* Finite product of singleton channel probabilities equals Normal of pair_list_prod.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finite product of singleton channel probabilities equals Normal of         *)
+(* pair_list_prod.                                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem extreal_prod_channel_eq_pair_list_prod[local]:
   ∀(W : (bool, β) memoryless_channel) y x.
     wf_bdmc W ∧ LENGTH x = LENGTH y ∧ EVERY (λyi. yi ∈ mccodomain W) y ⇒
@@ -846,10 +939,12 @@ Proof
   Cases_on ‘h’ >> simp[extreal_mul_eq]
 QED
 
-(* Exact bridge between split_channel singleton transition probability and
-   real-valued vec_split_prob on channel_prob_pairs W y.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact bridge between split_channel singleton transition probability and    *)
+(* real-valued vec_split_prob on channel_prob_pairs W y.                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem mcchannel_split_channel_eq_vec_split_prob:
   ∀(W : (bool, β) memoryless_channel) n i b y u_prev.
     wf_bdmc W ∧ i < 2 ** n ∧
@@ -886,18 +981,22 @@ Proof
   pop_assum (mp_tac o SIMP_RULE (srw_ss()) []) >> simp[]
 QED
 
-(* Real probability-pair bit decision mirroring sc_bit_decision.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real probability-pair bit decision mirroring sc_bit_decision.              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition vec_bit_decision_def:
   vec_bit_decision (P : (real # real) list) (i : num)
     (u_prev : bool list) : bool ⇔
     ¬(vec_split_prob P i u_prev T ≤ vec_split_prob P i u_prev F)
 End
 
-(* Sequential SC prefix decoder on real probability-pair lists.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Sequential SC prefix decoder on real probability-pair lists.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition vec_sc_decode_prefix_def:
   vec_sc_decode_prefix (P : (real # real) list) (mask : bool list)
     (frozen : bool list) (k : num) : bool list =
@@ -909,27 +1008,33 @@ Definition vec_sc_decode_prefix_def:
       [] (GENLIST I k)
 End
 
-(* Full sequential SC decoder on real probability-pair lists.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Full sequential SC decoder on real probability-pair lists.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition vec_sc_decode_def:
   vec_sc_decode (P : (real # real) list) (mask : bool list)
     (frozen : bool list) : bool list =
     vec_sc_decode_prefix P mask frozen (LENGTH P)
 End
 
-(* Base case k = 0 of vec_sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base case k = 0 of vec_sc_decode_prefix.                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_prefix_0[local,simp]:
   ∀P mask frozen. vec_sc_decode_prefix P mask frozen 0 = []
 Proof
   simp[vec_sc_decode_prefix_def]
 QED
 
-(* Step recurrence k -> SUC k of vec_sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Step recurrence k -> SUC k of vec_sc_decode_prefix.                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_prefix_SUC[local]:
   ∀P mask frozen k.
     vec_sc_decode_prefix P mask frozen (SUC k) =
@@ -941,27 +1046,34 @@ Proof
   simp[vec_sc_decode_prefix_def, GENLIST, SNOC_APPEND, FOLDL_APPEND]
 QED
 
-(* Output length of vec_sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output length of vec_sc_decode_prefix.                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_vec_sc_decode_prefix[local,simp]:
   ∀P mask frozen k. LENGTH (vec_sc_decode_prefix P mask frozen k) = k
 Proof
   rpt gen_tac >> Induct_on ‘k’ >> simp[vec_sc_decode_prefix_SUC]
 QED
 
-(* Output length of vec_sc_decode.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output length of vec_sc_decode.                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_vec_sc_decode[local,simp]:
   ∀P mask frozen. LENGTH (vec_sc_decode P mask frozen) = LENGTH P
 Proof
   simp[vec_sc_decode_def]
 QED
 
-(* First-half prefix invariance of vec_sc_decode_prefix across mk_minus_probs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* First-half prefix invariance of vec_sc_decode_prefix across                *)
+(* mk_minus_probs.                                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_prefix_first_half[local]:
   ∀n P mask frozen k.
     LENGTH P = 2 * (2 ** n) ∧ LENGTH mask = 2 * (2 ** n) ∧
@@ -982,9 +1094,12 @@ Proof
   simp[]
 QED
 
-(* Second-half prefix decomposition of vec_sc_decode_prefix across mk_plus_probs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Second-half prefix decomposition of vec_sc_decode_prefix across            *)
+(* mk_plus_probs.                                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_prefix_second_half[local]:
   ∀n P mask frozen j.
     LENGTH P = 2 * (2 ** n) ∧ LENGTH mask = 2 * (2 ** n) ∧
@@ -1016,9 +1131,12 @@ Proof
   simp[]
 QED
 
-(* Divide-and-conquer decomposition of vec_sc_decode into minus and plus halves.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Divide-and-conquer decomposition of vec_sc_decode into minus and plus      *)
+(* halves.                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_double[local]:
   ∀n P mask frozen.
     LENGTH P = 2 * (2 ** n) ∧ LENGTH mask = 2 * (2 ** n) ∧
@@ -1040,9 +1158,11 @@ Proof
   simp[vec_sc_decode_def]
 QED
 
-(* Singleton leaf evaluation of vec_split_prob [(p0, p1)] 0 [] b.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton leaf evaluation of vec_split_prob [(p0, p1)] 0 [] b.             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_split_prob_sing[local,simp]:
   ∀p0 p1 b.
     vec_split_prob [(p0, p1)] 0 [] b = (if b then p1 else p0)
@@ -1053,11 +1173,14 @@ Proof
        polar_encodeTheory.polar_encode_nil_sing]
 QED
 
-(* Master inductive invariant of fast_sc_butterfly_probs:
-   simultaneously establishes decoded source vector u = vec_sc_decode P mask frozen,
-   re-encoded codeword x = polar_encode u, and all 2^n leaf probability pairs lp.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Master inductive invariant of fast_sc_butterfly_probs: simultaneously      *)
+(* establishes decoded source vector u = vec_sc_decode P mask frozen,         *)
+(* re-encoded codeword x = polar_encode u, and all 2^n leaf probability pairs *)
+(* lp.                                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_butterfly_probs_invariant[local]:
   ∀n (P : (real # real) list) mask frozen u x lp.
     LENGTH P = 2 ** n ∧ LENGTH mask = 2 ** n ∧ LENGTH frozen = 2 ** n ∧
@@ -1142,9 +1265,11 @@ Proof
         simp[LENGTH_TAKE, polar_encode_length_any]))
 QED
 
-(* Prefix equivalence between vec_sc_decode_prefix and sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Prefix equivalence between vec_sc_decode_prefix and sc_decode_prefix.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_prefix_eq_sc_decode_prefix[local]:
   ∀(W : (bool, β) memoryless_channel) n A u_frozen y k.
     wf_bdmc W ∧
@@ -1168,9 +1293,12 @@ Proof
   simp[extreal_le_eq]
 QED
 
-(* Exact equivalence between vec_sc_decode on channel_prob_pairs W y and sc_decode.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact equivalence between vec_sc_decode on channel_prob_pairs W y and      *)
+(* sc_decode.                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem vec_sc_decode_eq_sc_decode[local]:
   ∀(W : (bool, β) memoryless_channel) n A u_frozen y.
     wf_bdmc W ∧
@@ -1185,10 +1313,12 @@ Proof
        vec_sc_decode_prefix_eq_sc_decode_prefix]
 QED
 
-(* Exact functional equivalence of O(N log N) butterfly fast_sc_decode and
-   sequential specification sc_decode (for arbitrary A : num -> bool).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact functional equivalence of O(N log N) butterfly fast_sc_decode and    *)
+(* sequential specification sc_decode (for arbitrary A : num -> bool).        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_decode_correct_any_A:
   ∀(W : (bool, β) memoryless_channel) n A u_frozen y.
     wf_bdmc W ∧
@@ -1208,10 +1338,12 @@ Proof
   simp[vec_sc_decode_eq_sc_decode]
 QED
 
-(* Canonical contract theorem: exact functional equivalence of fast_sc_decode
-   and sc_decode (Erdal Arıkan, 2009, Section VIII-B, pp. 15-17).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Canonical contract theorem: exact functional equivalence of fast_sc_decode *)
+(* and sc_decode (Erdal Arıkan, 2009, Section VIII-B, pp. 15-17).             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_decode_correct:
   ∀(W : (bool, β) memoryless_channel) n A u_frozen y.
     wf_bdmc W ∧ A ⊆ count (2 ** n) ∧
@@ -1223,9 +1355,11 @@ Proof
   rw[fast_sc_decode_correct_any_A]
 QED
 
-(* All-frozen behavior of sc_decode at A = ∅: returns u when LENGTH u = N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* All-frozen behavior of sc_decode at A = ∅: returns u when LENGTH u = N.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_empty_eq[local]:
   ∀(W : (bool, β) memoryless_channel) N u y.
     LENGTH u = N ⇒ sc_decode W N ∅ u y = u
@@ -1234,12 +1368,14 @@ Proof
   irule LIST_EQ >> simp[EL_sc_decode]
 QED
 
-(* When A = ∅ (all bits frozen to u), a single O(N log N) butterfly pass returns
-   u_hat = u and all 2^n exact coordinate split-channel likelihood pairs
-   (W_N^{(i)}(y, u_0^{i-1} | F), W_N^{(i)}(y, u_0^{i-1} | T))
-   (Erdal Arıkan, 2009, Section IX Eq. (79), p. 18).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* When A = ∅ (all bits frozen to u), a single O(N log N) butterfly pass      *)
+(* returns u_hat = u and all 2^n exact coordinate split-channel likelihood    *)
+(* pairs (W_N^{(i)}(y, u_0^{i-1} | F), W_N^{(i)}(y, u_0^{i-1} | T)) (Erdal    *)
+(* Arıkan, 2009, Section IX Eq. (79), p. 18).                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_leaf_probs_empty_set:
   ∀(W : (bool, β) memoryless_channel) n u y.
     wf_bdmc W ∧ LENGTH u = 2 ** n ∧ LENGTH y = 2 ** n ∧
@@ -1280,20 +1416,22 @@ Proof
       simp[LENGTH_TAKE])
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 4: Butterfly SC Decoding Cost Model & O(N log N) Complexity         *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 4: Butterfly SC Decoding Cost Model & O(N log N) Complexity          *)
+(* -------------------------------------------------------------------------- *)
 
-(* Recursive operation count of fast_sc_butterfly_probs on a length-k vector:
-   - Base k = 0: 0 operations.
-   - Base k = 1: 2 operations at an information leaf (comparison + negation),
-     1 operation at a frozen leaf (reading frozen bit).
-   - Step k >= 2 (half = k DIV 2):
-       8 * half (mk_minus_probs) + 5 * half (mk_plus_probs) +
-       5 * half (bxor + interleave + u_hat/leaves append) = 18 * half
-       plus both half-size recursive calls.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Recursive operation count of fast_sc_butterfly_probs on a length-k vector: *)
+(* - Base k = 0: 0 operations.                                                *)
+(* - Base k = 1: 2 operations at an information leaf (comparison + negation), *)
+(*   1 operation at a frozen leaf (reading frozen bit).                       *)
+(* - Step k >= 2 (half = k DIV 2):                                            *)
+(*     8 * half (mk_minus_probs) + 5 * half (mk_plus_probs) + 5 * half (bxor  *)
+(*     + interleave + u_hat/leaves append) = 18 * half plus both half-size    *)
+(*     recursive calls.                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition fast_sc_butterfly_cost_def:
   fast_sc_butterfly_cost (k : num) (mask : bool list) (frozen : bool list) : num =
     if k = 0 then 0
@@ -1308,11 +1446,13 @@ Termination
   WF_REL_TAC ‘measure FST’ >> simp[]
 End
 
-(* Total operation count of fast_sc_decode W N A u_frozen y:
-   2 * LENGTH y channel evaluations + N mask-generation steps +
-   fast_sc_butterfly_cost (LENGTH y) (GENLIST (λi. i ∈ A) N) u_frozen.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Total operation count of fast_sc_decode W N A u_frozen y: 2 * LENGTH y     *)
+(* channel evaluations + N mask-generation steps + fast_sc_butterfly_cost     *)
+(* (LENGTH y) (GENLIST (λi. i ∈ A) N) u_frozen.                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition fast_sc_decode_cost_def:
   fast_sc_decode_cost (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) (u_frozen : bool list) (y : β list) : num =
@@ -1320,9 +1460,11 @@ Definition fast_sc_decode_cost_def:
     fast_sc_butterfly_cost (LENGTH y) (GENLIST (λi. i ∈ A) N) u_frozen
 End
 
-(* Tight lower and upper bounds on fast_sc_butterfly_cost at k = 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Tight lower and upper bounds on fast_sc_butterfly_cost at k = 2 ** n.      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_butterfly_cost_pow2_bounds:
   ∀n mask frozen.
     9 * n * (2 ** n) + 2 ** n ≤ fast_sc_butterfly_cost (2 ** n) mask frozen ∧
@@ -1341,10 +1483,12 @@ Proof
   simp[ADD1, LEFT_ADD_DISTRIB, RIGHT_ADD_DISTRIB] >> decide_tac
 QED
 
-(* Worst-case O(N log N) time complexity of butterfly Successive Cancellation
-   decoding (Erdal Arıkan, 2009, Section I-C.6 Theorem 5 & Section VIII-B).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Worst-case O(N log N) time complexity of butterfly Successive Cancellation *)
+(* decoding (Erdal Arıkan, 2009, Section I-C.6 Theorem 5 & Section VIII-B).   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_decode_complexity_nlogn:
   ∃(C : num). 0 < C ∧
     ∀(W : (bool, β) memoryless_channel) n A u_frozen y.
@@ -1363,9 +1507,11 @@ Proof
   decide_tac
 QED
 
-(* Asymptotic complexityTheory.big_O formulation of O(N log N) SC decoding.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Asymptotic complexityTheory.big_O formulation of O(N log N) SC decoding.   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_decode_complexity_big_O:
   ∀(W : (bool, β) memoryless_channel) A_seq uf_seq y_seq.
     (∀n. LENGTH (y_seq n) = 2 ** n) ⇒
@@ -1383,14 +1529,16 @@ Proof
   decide_tac
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 5: Compute-Safe [simp] Rules for Concrete BEC/BSC & Numeral N = 2^n *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 5: Compute-Safe [simp] Rules for Concrete BEC/BSC & Numeral N = 2^n  *)
+(* -------------------------------------------------------------------------- *)
 
-(* Exhaustive case rewrite for erasure_bit so y ∈ {E_T; E_F; Erasure} reduces
-   to T even on universally quantified y : erasure_bit (T2-F18-01, T3-17).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exhaustive case rewrite for erasure_bit so y ∈ {E_T; E_F; Erasure} reduces *)
+(* to T even on universally quantified y : erasure_bit (T2-F18-01, T3-17).    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem erasure_bit_in_set_simp[simp]:
   (∀y : erasure_bit. (y = E_T ∨ y = E_F ∨ y = Erasure) ⇔ T) ∧
   (∀P (n : num) (x : α). EVERY P (REPLICATE n x) ⇔ (n = 0 ∨ P x))
@@ -1400,9 +1548,11 @@ Proof
   >- (gen_tac >> Induct >> simp[] >> metis_tac[])
 QED
 
-(* Concrete wf_bdmc and accessor [simp] rules for binary_erasure_channel.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Concrete wf_bdmc and accessor [simp] rules for binary_erasure_channel.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem binary_erasure_channel_simps[simp]:
   ∀p. 0 ≤ p ∧ p ≤ 1 ⇒
       wf_bdmc (binary_erasure_channel p) ∧
@@ -1418,9 +1568,11 @@ Proof
   rw[Once EXTENSION] >> Cases_on ‘x’ >> simp[]
 QED
 
-(* Concrete wf_bdmc and accessor [simp] rules for binary_symmetric_channel.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Concrete wf_bdmc and accessor [simp] rules for binary_symmetric_channel.   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem binary_symmetric_channel_simps[simp]:
   ∀p. 0 ≤ p ∧ p ≤ 1 ⇒
       wf_bdmc (binary_symmetric_channel p) ∧
@@ -1436,10 +1588,13 @@ Proof
   rw[Once EXTENSION] >> Cases_on ‘x’ >> simp[]
 QED
 
-(* Direct real-valued transition probability [simp] rules for BEC(Normal r),
-   BEC(0), and BEC(1), eliminating all extreal terms before butterfly recursion.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Direct real-valued transition probability [simp] rules for BEC(Normal r),  *)
+(* BEC(0), and BEC(1), eliminating all extreal terms before butterfly         *)
+(* recursion.                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_mcchannel_bec_simps[simp]:
   (∀r x y. 0 ≤ r ∧ r ≤ 1 ⇒
      real (mcchannel (binary_erasure_channel (Normal r)) x {y}) =
@@ -1473,10 +1628,12 @@ Proof
       rw[])
 QED
 
-(* Direct real-valued transition probability [simp] rules for BSC(Normal r),
-   BSC(0), and BSC(1).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Direct real-valued transition probability [simp] rules for BSC(Normal r),  *)
+(* BSC(0), and BSC(1).                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_mcchannel_bsc_simps[simp]:
   (∀r x y. 0 ≤ r ∧ r ≤ 1 ⇒
      real (mcchannel (binary_symmetric_channel (Normal r)) x {y}) =
@@ -1500,11 +1657,13 @@ Proof
       simp[extreal_of_num_def, extreal_le_eq, extreal_sub_eq] >> rw[])
 QED
 
-(* CONS-guarded [simp] rules for stride-2 get_every_nth_element and polar_encode
-   so ground lists like polar_encode [T;F;T;T;F;T;F;F] (T2-F18-04) reduce in
-   srw_ss() without ever looping on symbolic lists.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* CONS-guarded [simp] rules for stride-2 get_every_nth_element and           *)
+(* polar_encode so ground lists like polar_encode [T;F;T;T;F;T;F;F]           *)
+(* (T2-F18-04) reduce in srw_ss() without ever looping on symbolic lists.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_cons_simps[simp]:
   get_every_nth_element ([] : bool list) 2 0 = [] ∧
   get_every_nth_element ([] : bool list) 2 1 = [] ∧
@@ -1532,9 +1691,11 @@ Proof
   simp[LET_THM, deinterleave_2_eq, split_channelTheory.get_every_2nd_cons2]
 QED
 
-(* Primitive-recursive fuel-bounded power-of-two recognizer for numeral N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Primitive-recursive fuel-bounded power-of-two recognizer for numeral N.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition is_pow2_aux_def:
   is_pow2_aux 0 (n : num) = F ∧
   is_pow2_aux (SUC fuel) n =
@@ -1544,9 +1705,11 @@ Definition is_pow2_aux_def:
 End
 val _ = export_rewrites ["is_pow2_aux_compute"];
 
-(* Fuel-bounded characterization of is_pow2_aux when n <= fuel.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Fuel-bounded characterization of is_pow2_aux when n <= fuel.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_pow2_aux_fuel_iff[local]:
   ∀fuel n.
     n ≤ fuel ⇒
@@ -1570,28 +1733,35 @@ Proof
   >- (Cases_on ‘k’ >- gvs[] >> gvs[EXP] >> qexists_tac ‘n’ >> simp[])
 QED
 
-(* Equivalence between is_pow2_aux N N and ∃n. N = 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equivalence between is_pow2_aux N N and ∃n. N = 2 ** n.                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_pow2_aux_iff_pow2:
   ∀N. is_pow2_aux N N ⇔ ∃n. N = 2 ** n
 Proof
   gen_tac >> irule is_pow2_aux_fuel_iff >> simp[]
 QED
 
-(* Additive decomposition of REPLICATE (a + b) x into REPLICATE a x ++ REPLICATE b x.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Additive decomposition of REPLICATE (a + b) x into REPLICATE a x ++        *)
+(* REPLICATE b x.                                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem replicate_add[local]:
   ∀a b (x : α). REPLICATE (a + b) x = REPLICATE a x ++ REPLICATE b x
 Proof
   Induct_on ‘a’ >> simp[ADD_CLAUSES]
 QED
 
-(* All-false mask behavior of fast_sc_butterfly_probs: returns frozen vector
-   unconditionally without requiring wf_bdmc.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* All-false mask behavior of fast_sc_butterfly_probs: returns frozen vector  *)
+(* unconditionally without requiring wf_bdmc.                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_butterfly_probs_all_false[local]:
   ∀n (P : (real # real) list) (frozen : bool list).
     LENGTH P = 2 ** n ∧ LENGTH frozen = 2 ** n ⇒
@@ -1632,10 +1802,13 @@ Proof
     simp[TAKE_DROP])
 QED
 
-(* All-frozen A = ∅ reduction for fast_sc_decode on concrete power-of-two numerals
-   (solves T2-F18-03 immediately even when fast_sc_decode_def is omitted from refs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* All-frozen A = ∅ reduction for fast_sc_decode on concrete power-of-two     *)
+(* numerals (solves T2-F18-03 immediately even when fast_sc_decode_def is     *)
+(* omitted from refs).                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem fast_sc_decode_empty_numeral_simp[simp]:
   ∀(W : (bool, β) memoryless_channel) k u_frozen y.
     is_pow2_aux (NUMERAL k) (NUMERAL k) ∧
@@ -1654,12 +1827,14 @@ Proof
   simp[]
 QED
 
-(* Numeral specialization of sc_decode = fast_sc_decode for concrete power-of-two N
-   (kept non-[simp] to avoid conflicting with reverse orientation of
-   fast_sc_decode_correct in check_goal_with_thms when fast_sc_decode_def is
-   absent from refs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Numeral specialization of sc_decode = fast_sc_decode for concrete          *)
+(* power-of-two N (kept non-[simp] to avoid conflicting with reverse          *)
+(* orientation of fast_sc_decode_correct in check_goal_with_thms when         *)
+(* fast_sc_decode_def is absent from refs).                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_eq_fast_sc_decode_numeral:
   ∀(W : (bool, β) memoryless_channel) k A u_frozen y.
     is_pow2_aux (NUMERAL k) (NUMERAL k) ∧
@@ -1677,11 +1852,13 @@ Proof
   simp[]
 QED
 
-(* Rewrites sc_bit_decision for concrete power-of-two numerals NUMERAL k > 1
-   into the O(N log N) butterfly leaf probability pair, leaving N = 1 untouched
-   for T2-F14-01..03.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Rewrites sc_bit_decision for concrete power-of-two numerals NUMERAL k > 1  *)
+(* into the O(N log N) butterfly leaf probability pair, leaving N = 1         *)
+(* untouched for T2-F14-01..03.                                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_bit_decision_numeral_simp[simp]:
   ∀(W : (bool, β) memoryless_channel) k i y u_prev.
     1 < NUMERAL k ∧

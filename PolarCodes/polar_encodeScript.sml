@@ -1,14 +1,14 @@
-(* ========================================================================= *)
-(*   Edited and extended by Gemini (Google DeepMind AI agent):               *)
-(*                                                                           *)
-(*   Preserved polar_encode_def, polar_encode_channel_def, and               *)
-(*   polar_encode_unit_test_1 unmodified. Added verified theorems for        *)
-(*   2-way interleave/deinterleave roundtrips, bxor algebra and bijections,  *)
-(*   polar_encode length preservation, dual-block butterfly identity         *)
-(*   (polar_encode_append_interleave), involution (polar_encode_involutive), *)
-(*   bijection on length_n_codes (2 ** n) (polar_encode_bij), and            *)
-(*   GF(2)-linearity (polar_encode_bxor).                                    *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Edited and extended by Gemini (Google DeepMind AI agent):                *)
+(*                                                                            *)
+(*   Preserved polar_encode_def, polar_encode_channel_def, and                *)
+(*   polar_encode_unit_test_1 unmodified. Added verified theorems for         *)
+(*   2-way interleave/deinterleave roundtrips, bxor algebra and bijections,   *)
+(*   polar_encode length preservation, dual-block butterfly identity          *)
+(*   (polar_encode_append_interleave), involution (polar_encode_involutive),  *)
+(*   bijection on length_n_codes (2 ** n) (polar_encode_bij), and             *)
+(*   GF(2)-linearity (polar_encode_bxor).                                     *)
+(* ========================================================================== *)
 
 Theory polar_encode
 
@@ -144,8 +144,10 @@ QED
 (* Two-way interleave and deinterleave 2 structural and roundtrip lemmas      *)
 (* -------------------------------------------------------------------------- *)
 
-(* Base cases for interleaving two lists when either list is empty.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base cases for interleaving two lists when either list is empty. Written   *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_two_nil[simp]:
   (∀ys. interleave [[]; ys] = []) ∧
   (∀xs. interleave [xs; []] = [])
@@ -153,8 +155,10 @@ Proof
   conj_tac >> gen_tac >> simp[Once interleave_def]
 QED
 
-(* Step rule for interleaving two non-empty lists.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Step rule for interleaving two non-empty lists. Written by Gemini (Google  *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_two_cons[simp]:
   ∀x xs y ys.
     interleave [x::xs; y::ys] = x :: y :: interleave [xs; ys]
@@ -162,8 +166,10 @@ Proof
   rpt gen_tac >> simp[Once interleave_def]
 QED
 
-(* Length of interleaving two equal-length lists.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Length of interleaving two equal-length lists. Written by Gemini (Google   *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_interleave_two:
   ∀xs ys.
     LENGTH xs = LENGTH ys ⇒
@@ -172,8 +178,10 @@ Proof
   Induct_on ‘xs’ >> Cases_on ‘ys’ >> simp[]
 QED
 
-(* Distributivity of two-way interleave over list append for equal-length prefixes.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Distributivity of two-way interleave over list append for equal-length     *)
+(* prefixes. Written by Gemini (Google DeepMind AI agent)                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_two_append:
   ∀a1 a2 b1 b2.
     LENGTH a1 = LENGTH b1 ⇒
@@ -183,8 +191,10 @@ Proof
   Induct_on ‘a1’ >> Cases_on ‘b1’ >> simp[]
 QED
 
-(* Element-wise indexing of two-way interleave.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Element-wise indexing of two-way interleave. Written by Gemini (Google     *)
+(* DeepMind AI agent)                                                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_interleave_two:
   ∀xs ys i.
     LENGTH xs = LENGTH ys ∧ i < 2 * LENGTH xs ⇒
@@ -204,8 +214,10 @@ Proof
   >> first_x_assum irule >> simp[]
 QED
 
-(* Two-element step rules for get_every_nth_element with stride 2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Two-element step rules for get_every_nth_element with stride 2. Written by *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem get_every_2nd_cons[simp]:
   (∀x y xs.
      get_every_nth_element (x::y::xs) 2 0 =
@@ -222,8 +234,10 @@ Proof
       >> simp[get_every_nth_element_def])
 QED
 
-(* Explicit 2-element list expansion of deinterleave 2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit 2-element list expansion of deinterleave 2. Written by Gemini     *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem deinterleave_2_eq:
   ∀ls.
     deinterleave 2 ls =
@@ -234,8 +248,10 @@ Proof
   >> simp[deinterleave_def]
 QED
 
-(* Half-length lemma for the two branches of deinterleave 2 on an even-length list.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Half-length lemma for the two branches of deinterleave 2 on an even-length *)
+(* list. Written by Gemini (Google DeepMind AI agent)                         *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_deinterleave_2_half:
   ∀u k.
     LENGTH u = 2 * k ⇒
@@ -249,8 +265,10 @@ Proof
   >> simp[MULT_DIV, MOD_EQ_0]
 QED
 
-(* Element-wise indexing of get_every_nth_element with stride 2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Element-wise indexing of get_every_nth_element with stride 2. Written by   *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_get_every_2nd:
   ∀k xs i.
     LENGTH xs = 2 * k ∧ i < k ⇒
@@ -269,8 +287,10 @@ Proof
   >> simp[]
 QED
 
-(* Element-wise indexing of EL 0 and EL 1 of deinterleave 2.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Element-wise indexing of EL 0 and EL 1 of deinterleave 2. Written by       *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_deinterleave_2:
   ∀xs k i.
     LENGTH xs = 2 * k ∧ i < k ⇒
@@ -280,8 +300,10 @@ Proof
   rpt strip_tac >> simp[el_deinterleave] >> metis_tac[el_get_every_2nd]
 QED
 
-(* Roundtrip: interleaving the 2-way deinterleaving of an even-length list recovers it.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Roundtrip: interleaving the 2-way deinterleaving of an even-length list    *)
+(* recovers it. Written by Gemini (Google DeepMind AI agent)                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_deinterleave_2:
   ∀xs.
     EVEN (LENGTH xs) ⇒
@@ -295,8 +317,10 @@ Proof
   >> gvs[EVEN, deinterleave_2_eq]
 QED
 
-(* Unpacked 2-element roundtrip matching polar_encode_def's EL 0 / EL 1 pattern.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unpacked 2-element roundtrip matching polar_encode_def's EL 0 / EL 1       *)
+(* pattern. Written by Gemini (Google DeepMind AI agent)                      *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_el_deinterleave_2:
   ∀xs.
     EVEN (LENGTH xs) ⇒
@@ -308,8 +332,10 @@ Proof
   >> simp[interleave_deinterleave_2]
 QED
 
-(* Unpacked stride-2 roundtrip in terms of get_every_nth_element.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Unpacked stride-2 roundtrip in terms of get_every_nth_element. Written by  *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem interleave_get_every_2nd:
   ∀xs.
     EVEN (LENGTH xs) ⇒
@@ -320,8 +346,10 @@ Proof
   >> simp[deinterleave_2_eq]
 QED
 
-(* Stride-2 extraction on interleave [a; b] recovers a and b when LENGTH a = LENGTH b.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Stride-2 extraction on interleave [a; b] recovers a and b when LENGTH a =  *)
+(* LENGTH b. Written by Gemini (Google DeepMind AI agent)                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem get_every_2nd_interleave[simp]:
   ∀a b.
     LENGTH a = LENGTH b ⇒
@@ -331,8 +359,10 @@ Proof
   Induct_on ‘a’ >> Cases_on ‘b’ >> simp[]
 QED
 
-(* Roundtrip: 2-way deinterleaving of two interleaved equal-length lists recovers them.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Roundtrip: 2-way deinterleaving of two interleaved equal-length lists      *)
+(* recovers them. Written by Gemini (Google DeepMind AI agent)                *)
+(* -------------------------------------------------------------------------- *)
 Theorem deinterleave_2_interleave[simp]:
   ∀a b.
     LENGTH a = LENGTH b ⇒
@@ -341,8 +371,10 @@ Proof
   rpt strip_tac >> simp[deinterleave_2_eq]
 QED
 
-(* First component of deinterleave 2 on interleave [a; b].
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* First component of deinterleave 2 on interleave [a; b]. Written by Gemini  *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_0_deinterleave_2_interleave[simp]:
   ∀a b.
     LENGTH a = LENGTH b ⇒
@@ -351,8 +383,10 @@ Proof
   rpt strip_tac >> simp[deinterleave_2_interleave]
 QED
 
-(* Second component of deinterleave 2 on interleave [a; b].
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Second component of deinterleave 2 on interleave [a; b]. Written by Gemini *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_1_deinterleave_2_interleave[simp]:
   ∀a b.
     LENGTH a = LENGTH b ⇒
@@ -361,8 +395,10 @@ Proof
   rpt strip_tac >> simp[deinterleave_2_interleave]
 QED
 
-(* Two-way interleave is a bijection from pairs of length-k bitstrings to length-(2 * k) bitstrings.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Two-way interleave is a bijection from pairs of length-k bitstrings to     *)
+(* length-(2 * k) bitstrings. Written by Gemini (Google DeepMind AI agent)    *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_interleave_two:
   ∀k. BIJ (λ(l0, l1). interleave [l0; l1])
           (length_n_codes k × length_n_codes k)
@@ -381,8 +417,10 @@ Proof
       >> simp[interleave_get_every_2nd])
 QED
 
-(* Distributivity of stride-2 extraction over append when the left list has even length.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Distributivity of stride-2 extraction over append when the left list has   *)
+(* even length. Written by Gemini (Google DeepMind AI agent)                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem get_every_2nd_append_even:
   ∀xs ys.
     EVEN (LENGTH xs) ⇒
@@ -399,8 +437,10 @@ Proof
   >> gvs[EVEN]
 QED
 
-(* Distributivity of deinterleave 2 components over append when the left list has even length.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Distributivity of deinterleave 2 components over append when the left list *)
+(* has even length. Written by Gemini (Google DeepMind AI agent)              *)
+(* -------------------------------------------------------------------------- *)
 Theorem deinterleave_2_append_even:
   ∀xs ys.
     EVEN (LENGTH xs) ⇒
@@ -416,8 +456,10 @@ QED
 (* Bitwise XOR algebraic and bijection lemmas on length_n_codes n             *)
 (* -------------------------------------------------------------------------- *)
 
-(* Right-cancellation of bxor on equal-length bitstrings.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Right-cancellation of bxor on equal-length bitstrings. Written by Gemini   *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_inv_right:
   ∀bs cs.
     LENGTH bs = LENGTH cs ⇒
@@ -426,16 +468,20 @@ Proof
   rpt strip_tac >> metis_tac[bxor_comm, bxor_inv]
 QED
 
-(* Self-XOR produces all-F bitstring of the same length.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Self-XOR produces all-F bitstring of the same length. Written by Gemini    *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_self:
   ∀bs. bxor bs bs = REPLICATE (LENGTH bs) F
 Proof
   Induct_on ‘bs’ >> simp[]
 QED
 
-(* Associativity of bxor on equal-length bitstrings.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Associativity of bxor on equal-length bitstrings. Written by Gemini        *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_assoc:
   ∀as bs cs.
     LENGTH as = LENGTH bs ∧ LENGTH bs = LENGTH cs ⇒
@@ -446,8 +492,10 @@ Proof
   >> Cases_on ‘h’ >> Cases_on ‘h'’ >> Cases_on ‘h''’ >> simp[]
 QED
 
-(* Bitwise XOR on the left with a fixed length-n vector is a bijection on length_n_codes n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bitwise XOR on the left with a fixed length-n vector is a bijection on     *)
+(* length_n_codes n. Written by Gemini (Google DeepMind AI agent)             *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_bij:
   ∀n bs.
     LENGTH bs = n ⇒
@@ -459,8 +507,10 @@ Proof
   >> simp[bxor_length, bxor_inv]
 QED
 
-(* Bitwise XOR on the right with a fixed length-n vector is a bijection on length_n_codes n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bitwise XOR on the right with a fixed length-n vector is a bijection on    *)
+(* length_n_codes n. Written by Gemini (Google DeepMind AI agent)             *)
+(* -------------------------------------------------------------------------- *)
 Theorem bxor_right_bij:
   ∀n cs.
     LENGTH cs = n ⇒
@@ -472,8 +522,10 @@ Proof
   >> simp[bxor_length, bxor_inv_right]
 QED
 
-(* Stride-2 extraction commutes with bxor on equal-length bitstrings.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Stride-2 extraction commutes with bxor on equal-length bitstrings. Written *)
+(* by Gemini (Google DeepMind AI agent)                                       *)
+(* -------------------------------------------------------------------------- *)
 Theorem get_every_2nd_bxor:
   ∀xs ys.
     LENGTH xs = LENGTH ys ⇒
@@ -492,8 +544,10 @@ Proof
   >> simp[length_get_every_nth_element]
 QED
 
-(* Two-way deinterleaving commutes componentwise with bxor on equal-length bitstrings.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Two-way deinterleaving commutes componentwise with bxor on equal-length    *)
+(* bitstrings. Written by Gemini (Google DeepMind AI agent)                   *)
+(* -------------------------------------------------------------------------- *)
 Theorem deinterleave_2_bxor:
   ∀xs ys.
     LENGTH xs = LENGTH ys ⇒
@@ -509,8 +563,10 @@ QED
 (* Polar encoding length, dual-block, involution, bijection, and linearity    *)
 (* -------------------------------------------------------------------------- *)
 
-(* Polar encoding preserves list length for any input bitstring.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polar encoding preserves list length for any input bitstring. Written by   *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_length_any:
   ∀u. LENGTH (polar_encode u) = LENGTH u
 Proof
@@ -540,17 +596,21 @@ Proof
   >> simp[]
 QED
 
-(* Polar encoding preserves power-of-two block length 2 ** n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polar encoding preserves power-of-two block length 2 ** n. Written by      *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_length:
   ∀n u. LENGTH u = 2 ** n ⇒ LENGTH (polar_encode u) = 2 ** n
 Proof
   rpt strip_tac >> simp[polar_encode_length_any]
 QED
 
-(* Dual-block identity for polar_encode on concatenated equal power-of-two blocks:
-   (u1, u2) G_{2N} = interleave [u1 G_N + u2 G_N; u2 G_N].
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Dual-block identity for polar_encode on concatenated equal power-of-two    *)
+(* blocks: (u1, u2) G_{2N} = interleave [u1 G_N + u2 G_N; u2 G_N]. Written by *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_append_interleave:
   ∀n u1 u2.
     LENGTH u1 = 2 ** n ∧ LENGTH u2 = 2 ** n ⇒
@@ -610,8 +670,10 @@ Proof
   >> simp[]
 QED
 
-(* Polar encoding is an involution (G_N * G_N = I_N over GF(2)) on blocks of length 2 ** n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polar encoding is an involution (G_N * G_N = I_N over GF(2)) on blocks of  *)
+(* length 2 ** n. Written by Gemini (Google DeepMind AI agent)                *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_involutive:
   ∀n u. LENGTH u = 2 ** n ⇒ polar_encode (polar_encode u) = u
 Proof
@@ -644,8 +706,10 @@ Proof
   >> simp[bxor_inv_right, Abbr ‘e’, Abbr ‘o_in’, interleave_get_every_2nd]
 QED
 
-(* Polar encoding is a bijection on length_n_codes (2 ** n).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polar encoding is a bijection on length_n_codes (2 ** n). Written by       *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_bij:
   ∀n. BIJ polar_encode (length_n_codes (2 ** n)) (length_n_codes (2 ** n))
 Proof
@@ -655,8 +719,11 @@ Proof
   >> simp[polar_encode_length, polar_encode_involutive]
 QED
 
-(* GF(2)-linearity of polar_encode: polar_encode (bxor u1 u2) = bxor (polar_encode u1) (polar_encode u2).
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* GF(2)-linearity of polar_encode: polar_encode (bxor u1 u2) = bxor          *)
+(* (polar_encode u1) (polar_encode u2). Written by Gemini (Google DeepMind AI *)
+(* agent)                                                                     *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_bxor:
   ∀n u1 u2.
     LENGTH u1 = 2 ** n ∧ LENGTH u2 = 2 ** n ⇒
@@ -699,8 +766,10 @@ Proof
   >> simp[]
 QED
 
-(* Polar encoding maps the all-zero (all-F) vector to itself.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polar encoding maps the all-zero (all-F) vector to itself. Written by      *)
+(* Gemini (Google DeepMind AI agent)                                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_replicate_F:
   ∀n. polar_encode (REPLICATE (2 ** n) F) = REPLICATE (2 ** n) F
 Proof
@@ -710,8 +779,10 @@ Proof
   >> simp[bxor_self, polar_encode_length_any]
 QED
 
-(* Empty and singleton boundary behavior of polar_encode.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Empty and singleton boundary behavior of polar_encode. Written by Gemini   *)
+(* (Google DeepMind AI agent)                                                 *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_nil_sing:
   polar_encode [] = [] ∧
   ∀b. polar_encode [b] = [b]
@@ -719,16 +790,20 @@ Proof
   conj_tac >> rpt gen_tac >> simp[Once polar_encode_def]
 QED
 
-(* Arikan 2x2 basic polarization kernel F = [1 0; 1 1] action of polar_encode on 2-bit blocks.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Arikan 2x2 basic polarization kernel F = [1 0; 1 1] action of polar_encode *)
+(* on 2-bit blocks. Written by Gemini (Google DeepMind AI agent)              *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_2:
   ∀b0 b1. polar_encode [b0; b1] = [b0 ⇎ b1; b1]
 Proof
   Cases >> Cases >> EVAL_TAC
 QED
 
-(* Injectivity of polar_encode on power-of-two blocks of length 2 ** n.
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Injectivity of polar_encode on power-of-two blocks of length 2 ** n.       *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_encode_inj:
   ∀n u1 u2.
     LENGTH u1 = 2 ** n ∧ LENGTH u2 = 2 ** n ⇒

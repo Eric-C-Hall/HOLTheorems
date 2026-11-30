@@ -225,9 +225,11 @@ Proof
   simp[SF CONJ_ss, FUN_EQ_THM, memoryless_channel_AR_def, #termP_term_REP tydefrec, CONJ_COMM]
   >> simp[EQ_IMP_THM, #termP_term_REP tydefrec, #absrep_id tydefrec,
           #repabs_pseudo_id tydefrec]
-(* The following code needed to be used when the representation type was a
-   function, but now that it is no longer a function, it is no longer
-   neceesary.*)
+(* -------------------------------------------------------------------------- *)
+(* The following code needed to be used when the representation type was a    *)
+(* function, but now that it is no longer a function, it is no longer         *)
+(* neceesary.                                                                 *)
+(* -------------------------------------------------------------------------- *)
 (*
   (* Because our representation type is a function, FUN_EQ_THM was accidentally
      applied to the function, breaking the old working from genericGraphScript.

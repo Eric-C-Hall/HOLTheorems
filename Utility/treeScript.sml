@@ -2824,8 +2824,10 @@ Proof
   >> simp[]
 QED
 
-(* Based on MEM_LAST_FRONT. Note that MEM_LAST_FRONT unnecessarily requries
-   the stronger assumption MEM e l rather than MEM e (h::l) *)
+(* -------------------------------------------------------------------------- *)
+(* Based on MEM_LAST_FRONT. Note that MEM_LAST_FRONT unnecessarily requries   *)
+(* the stronger assumption MEM e l rather than MEM e (h::l)                   *)
+(* -------------------------------------------------------------------------- *)
 Theorem MEM_LAST_FRONT_ALT:
   ∀x ls.
     MEM x ls ∧
@@ -3304,7 +3306,7 @@ QED
 (* nonadjacent when previously they were adjacent.                            *)
 (*                                                                            *)
 (* TODO: Maybe this can be generalised to work with an arbitrary graph that   *)
-(* satisfies ¬is_hypergraph g, rather than only with fsgraphs                  *)
+(* satisfies ¬is_hypergraph g, rather than only with fsgraphs                 *)
 (*                                                                            *)
 (* Tag: Possibly move to different file                                       *)
 (* -------------------------------------------------------------------------- *)
@@ -3853,7 +3855,7 @@ QED
 
 (* -------------------------------------------------------------------------- *)
 (* TODO: Maybe this can be generalised to work with an arbitrary graph that   *)
-(* satisfies ¬is_hypergraph g, rather than only with fsgraphs                  *)
+(* satisfies ¬is_hypergraph g, rather than only with fsgraphs                 *)
 (* -------------------------------------------------------------------------- *)
 Theorem is_tree_remove_leaf_is_tree:
   ∀g : fsgraph n.

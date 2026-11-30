@@ -1,16 +1,16 @@
-(* ========================================================================= *)
-(*   Information Theory (KL divergence, mutual information and entropy)      *)
-(*                                                                           *)
-(*   Ported from examples/diningcryptos/informationScript.sml (by Aaron R.   *)
-(*   Coble, 2010), which was based on the legacy, real-valued probability    *)
-(*   theory (examples/probability/legacy), to the extreal-based measure and  *)
-(*   probability theories in src/probability.                                *)
-(*                                                                           *)
-(*   This file was written by Claude, with close supervision by Eric Hall.   *)
-(*                                                                           *)
-(*   Only some parts of this file have been validated by a human, indicated  *)
-(*   explicitly where this is the case.                                      *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Information Theory (KL divergence, mutual information and entropy)       *)
+(*                                                                            *)
+(*   Ported from examples/diningcryptos/informationScript.sml (by Aaron R.    *)
+(*   Coble, 2010), which was based on the legacy, real-valued probability     *)
+(*   theory (examples/probability/legacy), to the extreal-based measure and   *)
+(*   probability theories in src/probability.                                 *)
+(*                                                                            *)
+(*   This file was written by Claude, with close supervision by Eric Hall.    *)
+(*                                                                            *)
+(*   Only some parts of this file have been validated by a human, indicated   *)
+(*   explicitly where this is the case.                                       *)
+(* ========================================================================== *)
 
 Theory extreal_information
 Ancestors
@@ -20,12 +20,14 @@ Ancestors
 Libs
   hurdUtils realLib
 
-(* ************************************************************************* *)
-(* Basic Definitions                                                         *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Basic Definitions                                                          *)
+(* ************************************************************************** *)
 
-(* TODO: Perhaps I should change this to use definitions like prob and
-   cond_prob rather than working directly with the distributions P and Q? *)
+(* -------------------------------------------------------------------------- *)
+(* TODO: Perhaps I should change this to use definitions like prob and        *)
+(* cond_prob rather than working directly with the distributions P and Q?     *)
+(* -------------------------------------------------------------------------- *)
 
 (* -------------------------------------------------------------------------- *)
 (* The KL divergence D_{KL}(P||Q) of a pair of discrete distributions         *)
@@ -204,9 +206,9 @@ Definition conditional_mutual_information_def:
         mutual_information b p s1 s3 X Z
 End
 
-(* ************************************************************************* *)
-(* Auxiliary lemmas                                                          *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Auxiliary lemmas                                                           *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Written by Claude                                                          *)
@@ -293,9 +295,9 @@ Proof
  >> METIS_TAC [let_trans, lt_infty]
 QED
 
-(* ************************************************************************* *)
-(* KL divergence on finite spaces                                            *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* KL divergence on finite spaces                                             *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Written by Claude                                                          *)
@@ -538,9 +540,9 @@ Proof
  >> simp [Abbr ‘u’, Abbr ‘v’]
 QED
 
-(* ************************************************************************* *)
-(* Mutual information on finite spaces                                       *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Mutual information on finite spaces                                        *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Written by Claude                                                          *)
@@ -755,9 +757,9 @@ Proof
  >> (simp [FORALL_PROD, IMAGE_FINITE, FINITE_CROSS] >> rw [])
 QED
 
-(* ************************************************************************* *)
-(* Entropy on finite spaces                                                  *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Entropy on finite spaces                                                   *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Written by Claude                                                          *)
@@ -883,9 +885,9 @@ Proof
  >> rw [real_div, logr_inv]
 QED
 
-(* ************************************************************************* *)
-(* Conditional mutual information on finite spaces                           *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Conditional mutual information on finite spaces                            *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Written by Claude                                                          *)
@@ -1170,9 +1172,9 @@ Proof
  >> REAL_ARITH_TAC
 QED
 
-(* ************************************************************************* *)
-(* Bounds on entropy                                                         *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Bounds on entropy                                                          *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Written by Claude                                                          *)
@@ -1345,9 +1347,9 @@ Proof
  >> rw [REAL_MUL_ASSOC, REAL_MUL_RINV, REAL_LT_IMP_NE, logr_inv]
 QED
 
-(* ************************************************************************* *)
-(* Chain rule for discrete entropy                                           *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Chain rule for discrete entropy                                            *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* The bridge between extreal terms ‘x * logr b (1 / x)’ and real ones.       *)
@@ -1472,9 +1474,9 @@ Proof
  >> simp [extreal_11]
 QED
 
-(* ************************************************************************* *)
-(* Mutual information as a difference of entropies                           *)
-(* ************************************************************************* *)
+(* ************************************************************************** *)
+(* Mutual information as a difference of entropies                            *)
+(* ************************************************************************** *)
 
 (* -------------------------------------------------------------------------- *)
 (* Summing a term that depends only on the first component over a product     *)

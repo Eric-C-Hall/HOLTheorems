@@ -377,11 +377,11 @@ Proof
        >> gvs[FINITE_COUNT, FINITE_POW]
 QED
 
-(* ------------------------------------------------------- *)
-(* Potentially useful here:                                *)
-(* prob_on_finite_set                                      *)
-(* uniform_distribution_prob_space                         *)
-(* ------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Potentially useful here:                                                   *)
+(* prob_on_finite_set                                                         *)
+(* uniform_distribution_prob_space                                            *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_n_codes_uniform_prob_space_is_prob_space[simp]:
   ∀n : num.
     prob_space (length_n_codes_uniform_prob_space n)
@@ -1501,8 +1501,10 @@ Proof
   >> simp[SF EXTREAL_NORMFRAG_SS]
 QED
 
-(* If p = 0 or p = 1, then nontrivial S2 could have zero probability, making
-   the conditional probability undefined, which is a pain. *)
+(* -------------------------------------------------------------------------- *)
+(* If p = 0 or p = 1, then nontrivial S2 could have zero probability, making  *)
+(* the conditional probability undefined, which is a pain.                    *)
+(* -------------------------------------------------------------------------- *)
 Theorem cond_prob_ecc_bsc_prob_space:
   ∀n m p S1 S2.
     0 < p ∧ p < 1 ∧
@@ -1638,7 +1640,7 @@ QED
 (* -------------------------------------------------------------------------- *)
 (* Notes on relevant theorems, etc                                            *)
 (*                                                                            *)
-(* UNIV_SIGMA_ALGEBRA, sigma_algebra, 𝕌                                      *)
+(* UNIV_SIGMA_ALGEBRA, sigma_algebra, 𝕌                                       *)
 (*                                                                            *)
 (* uniform_distribution, distribution, conditional_distribution               *)
 (*                                                                            *)
@@ -1955,8 +1957,10 @@ Proof
   gvs[SET_PARTITION]
 QED
 
-(* SUM_IMAGE_ZERO had forgotten to include a forall statement.
-   This version includes the forall statement *)
+(* -------------------------------------------------------------------------- *)
+(* SUM_IMAGE_ZERO had forgotten to include a forall statement. This version   *)
+(* includes the forall statement                                              *)
+(* -------------------------------------------------------------------------- *)
 Theorem SUM_IMAGE_ZERO_FORALL:
   ∀s : α -> bool.
     ∀f : α -> num.
@@ -2001,27 +2005,27 @@ Proof
   >> Cases_on ‘y’ >> gvs[]
 QED
 
-(* It doesn't seem to me that countably_additive should be dependent on the
-   measure being nonnegative everywhere, but it is, because it depends on
-   suminf, which has the condition of nonnegativity everywhere. I'm not
-   convinced that suminf needs the condition of nonnegativity everywhere,
-   but under the current definition of suminf, which uses a supremum instead
-   of a limit, it is necessary to ensure that the infinite sum has the right
-   value. Ideally it would use the limit definition of an infinite sum instead,
-   so that it can handle negative values.
-   -------------
-
-   We discussed this issue. It seems to not be such a big problem since
-   a measure is always supposed to be nonnegative everywhere. Using the
-   alternative definition, we would have to constantly check that the sum
-   converges, which may be more of a nuisance. Using the current version of
-   suminf, we can be sure that the sum converges to some value (possibly
-   infinity), by the monotone convergence theorem, and the fact that the
-   sum applied to positive values is monotone.
-
-   Still, under certain circumstances, maybe it'll be useful to discuss
-   countably additive functions which are not strictly positive?
- *)
+(* -------------------------------------------------------------------------- *)
+(* It doesn't seem to me that countably_additive should be dependent on the   *)
+(* measure being nonnegative everywhere, but it is, because it depends on     *)
+(* suminf, which has the condition of nonnegativity everywhere. I'm not       *)
+(* convinced that suminf needs the condition of nonnegativity everywhere, but *)
+(* under the current definition of suminf, which uses a supremum instead of a *)
+(* limit, it is necessary to ensure that the infinite sum has the right       *)
+(* value. Ideally it would use the limit definition of an infinite sum        *)
+(* instead, so that it can handle negative values. -------------              *)
+(*                                                                            *)
+(* We discussed this issue. It seems to not be such a big problem since a     *)
+(* measure is always supposed to be nonnegative everywhere. Using the         *)
+(* alternative definition, we would have to constantly check that the sum     *)
+(* converges, which may be more of a nuisance. Using the current version of   *)
+(* suminf, we can be sure that the sum converges to some value (possibly      *)
+(* infinity), by the monotone convergence theorem, and the fact that the sum  *)
+(* applied to positive values is monotone.                                    *)
+(*                                                                            *)
+(* Still, under certain circumstances, maybe it'll be useful to discuss       *)
+(* countably additive functions which are not strictly positive?              *)
+(* -------------------------------------------------------------------------- *)
 
 Theorem INSERT_UNION_EQ2:
   ∀x : α.
@@ -2310,12 +2314,10 @@ Proof
   >> gvs[apply_noise_preimage_length_n_codes]
 QED*)
 
-(* measure_preserving *)
-(* distribution_def
-   distr_def
-   measure_space_distr
-   distribution_prob_space
- *)
+(* measure_preserving                                                         *)
+(* -------------------------------------------------------------------------- *)
+(* distribution_def distr_def measure_space_distr distribution_prob_space     *)
+(* -------------------------------------------------------------------------- *)
 
 Theorem algebra_space_in_subsets:
   ∀a. algebra a ⇒ space a ∈ subsets a
@@ -2452,8 +2454,10 @@ Definition q2_sym_prob_space_def:
   q2_sym_prob_space p = ((length_n_codes_uniform_prob_space 1) × (sym_noise_prob_space 3 p))
 End
 
-(* Check that after encoding a bitstring, applying a specific choice of
-   noise, and then decoding the bitstring, we get the correct result *)
+(* -------------------------------------------------------------------------- *)
+(* Check that after encoding a bitstring, applying a specific choice of       *)
+(* noise, and then decoding the bitstring, we get the correct result          *)
+(* -------------------------------------------------------------------------- *)
 Definition code_decodes_correctly_def:
   code_decodes_correctly (n : num) (bs : bool list) (ns : bool list) (code_fn : bool list -> bool list) : bool
   = ((decode_nearest_neighbour n code_fn (apply_noise ns (code_fn bs))) = bs)
@@ -2584,9 +2588,11 @@ Proof
   >> Cases_on ‘h = h'’ >> gvs[]
 QED
 
-(* MODEQ_REFL has two issues: firstly, it isn't in the simpset, when it would
-   make sense for it to be. Secondly, the variable n isn't bound by a
-   quantifier. *)
+(* -------------------------------------------------------------------------- *)
+(* MODEQ_REFL has two issues: firstly, it isn't in the simpset, when it would *)
+(* make sense for it to be. Secondly, the variable n isn't bound by a         *)
+(* quantifier.                                                                *)
+(* -------------------------------------------------------------------------- *)
 Theorem MODEQ_REFL'[simp]:
   ∀n x. MODEQ n x x
 Proof
@@ -3293,7 +3299,7 @@ QED*)
 (* TODO                                                                       *)
 (* Broken, not important enough to fix                                        *)
 (* -------------------------------------------------------------------------- *)
-(*((1 - p) pow 2) * (2 * p + 1)*)
+(* ((1 - p) pow 2) * (2 * p + 1)                                              *)
 (*Theorem q2_sym_prob_correctly_decoded_prob:
   ∀p.
     0 ≤ p ∧ p ≤ 1 ⇒ q2_sym_prob_correctly_decoded (p : extreal) = 2 * p pow 3 - 3 * p pow 2 + 1
@@ -3412,11 +3418,11 @@ QED*)
 
 
 
-(* 50% chance of 1, 50% chance of 0 *)
-(* code_fn encodes this into 111 or 000 *)
-(* symmetric noise corrupts this *)
-(* decoded using nearest neighbour method. *)
-(* probability of the result being correct*)
+(* 50% chance of 1, 50% chance of 0                                           *)
+(* code_fn encodes this into 111 or 000                                       *)
+(* symmetric noise corrupts this                                              *)
+(* decoded using nearest neighbour method.                                    *)
+(* probability of the result being correct                                    *)
 (*Theorem
 
 Proof

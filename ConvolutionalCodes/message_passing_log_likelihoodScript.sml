@@ -167,7 +167,7 @@ End
 (* current messages (this may not include some of the provided messages if    *)
 (* they cannot be calculated based on other provided messages)                *)
 (*                                                                            *)
-(* We expect FDOM msgs ⊆ message_domain fg                                   *)
+(* We expect FDOM msgs ⊆ message_domain fg                                    *)
 (* -------------------------------------------------------------------------- *)
 Definition calculate_messages_step_def:
   calculate_messages_step fg msgs =

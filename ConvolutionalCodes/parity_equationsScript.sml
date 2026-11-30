@@ -4,17 +4,19 @@ Ancestors arithmetic list rich_list logroot numposrep bitstring bit state_machin
 
 Libs dep_rewrite ConseqConv useful_tacticsLib;
 
-(* logroot: LOG2_LE_MONO *)
-(* numposrep: LENGTH_n2l *)
+(* logroot: LOG2_LE_MONO                                                      *)
+(* numposrep: LENGTH_n2l                                                      *)
 
-(* Possible improvement: In many instances, it may be possible to remove or
-   weaken the precondition 0 < MAX_LIST (MAP LENGTH ps) - 1. This is because
-   this precondition has been weakened to 0 < LENGTH ps in the proof of the
-   well-formedness of the state machine derived from parity equations. This was
-   possible due to a weakening of the definition of well-formedness, where we
-   no longer require that the transitions from a state arrive at different
-   states. I should check to make sure that this precondition has been
-   replaced by a weaker precondition where possible *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: In many instances, it may be possible to remove or   *)
+(* weaken the precondition 0 < MAX_LIST (MAP LENGTH ps) - 1. This is because  *)
+(* this precondition has been weakened to 0 < LENGTH ps in the proof of the   *)
+(* well-formedness of the state machine derived from parity equations. This   *)
+(* was possible due to a weakening of the definition of well-formedness,      *)
+(* where we no longer require that the transitions from a state arrive at     *)
+(* different states. I should check to make sure that this precondition has   *)
+(* been replaced by a weaker precondition where possible                      *)
+(* -------------------------------------------------------------------------- *)
 
 
 (* -------------------------------------------------------------------------- *)
@@ -168,10 +170,13 @@ Proof
   gvs[parity_equations_to_state_machine_def]
 QED
 
-(* Note: this can have issues where when used as a rewrite rule, it will enter
-   an infinite loop of rewrites, which is why it isn't used as the original
-   definition. However, it's still useful if the input isn't of the form
-   (SUC n) or of the form 0, and we still want to expand the function anyway. *)
+(* -------------------------------------------------------------------------- *)
+(* Note: this can have issues where when used as a rewrite rule, it will      *)
+(* enter an infinite loop of rewrites, which is why it isn't used as the      *)
+(* original definition. However, it's still useful if the input isn't of the  *)
+(* form (SUC n) or of the form 0, and we still want to expand the function    *)
+(* anyway.                                                                    *)
+(* -------------------------------------------------------------------------- *)
 Theorem n2v_expand:
   ∀n.
     n2v n = if n = 0 then [] else SNOC (n MOD 2 = 1) (n2v (n DIV 2))
@@ -520,71 +525,77 @@ Proof
   >> gvs[ADD1]
 QED
 
-(*
-    Proving the equivalence of the parity equations and state machine versions:
+(* -------------------------------------------------------------------------- *)
+(* Proving the equivalence of the parity equations and state machine          *)
+(* versions:                                                                  *)
+(*                                                                            *)
+(* If we let % denote junk values and - correspond to meaningful values, we   *)
+(* essentially want to prove:                                                 *)
+(*                                                                            *)
+(* - - - - - - - % % % %   corresponds to   % % % % - - - - - - -             *)
+(*                                                                            *)
+(* i.e. on the left hand side, we are taking the first few meaningful values, *)
+(* and on the right hand side we are dropping the first few junk values.      *)
+(*                                                                            *)
+(* I originally tried inducting on bs, i.e. the input string, however, this   *)
+(* did not work because we would essentially have to choose to induct on bs   *)
+(* from either the left or the right, which would mean that the inductive     *)
+(* step would take either the left or right part of bs, but this would add a  *)
+(* junk value on one half and add a meaningful value on the other half, so    *)
+(* the inductive steps would not be equal in reality.                         *)
+(*                                                                            *)
+(* I then considered inducting on the maximum parity equation degree, because *)
+(* at a degree of 1, this has no junk values, and at each increment of the    *)
+(* degree, we add one junk value to each side. However, it wasn't clear how   *)
+(* this would allow us to use the inductive hypothesis to prove the indcutive *)
+(* step, as there is no clear, simple, relation between the property holding  *)
+(* for a set of parity equations of a certain degree and the property holing  *)
+(* for a set of parity equations of lesser degree.                            *)
+(*                                                                            *)
+(* I then considered proving the equivalence of the first meaningful value of *)
+(* the LHS with the first meaningful value of the RHS, and use this prove the *)
+(* the equivalence of the first two meaningful values of the LHS with the     *)
+(* first two meaningful values of the RHS, etc. That is, I should prove:      *)
+(*                                                                            *)
+(* TAKE i (convolve_parity_equations ps bs) =                                 *)
+(*   TAKE i (DROP num_to_drop) (vd_encode m bs 0)                             *)
+(*                                                                            *)
+(* by induction on i, for i between 0 and the appropriate length.             *)
+(*                                                                            *)
+(* I then decided that it might make more sense to aim to prove the           *)
+(* equivalence of individual elements, and then use the repeated equivalence  *)
+(* of individual elements to prove the equivalence of the lists. This would   *)
+(* simplify the proof by splitting up into these two steps, the equivalence   *)
+(* of individual elements and the equivalence of the lists, rather than       *)
+(* trying to prove both at the same time                                      *)
+(*                                                                            *)
+(* I then decided maybe it would be a better idea to prove the equivalence of *)
+(* blocks which combine all the outputs from the parity equations for a given *)
+(* window, as this will essentially split our proof along a sensible          *)
+(* boundary: firstly, induct over windows, and then, induct over parity       *)
+(* equations within the window. Indeed, each of our functions is creating the *)
+(* output of the entire window at once, so it makes more sense to induct over *)
+(* windows.                                                                   *)
+(* -------------------------------------------------------------------------- *)
 
-.
-    If we let % denote junk values and - correspond to meaningful values, we
-    essentially want to prove:
-.
-    - - - - - - - % % % %   corresponds to   % % % % - - - - - - -
-.
-    i.e. on the left hand side, we are taking the first few meaningful values,
-       and on the right hand side we are dropping the first few junk values.
-.
-    I originally tried inducting on bs, i.e. the input string, however, this
-    did not work because we would essentially have to choose to induct on bs
-    from either the left or the right, which would mean that the inductive step
-    would take either the left or right part of bs, but this would add a junk
-    value on one half and add a meaningful value on the other half, so the
-    inductive steps would not be equal in reality.
-.
-    I then considered inducting on the maximum parity equation degree, because
-    at a degree of 1, this has no junk values, and at each increment of the
-    degree, we add one junk value to each side. However, it wasn't clear how
-    this would allow us to use the inductive hypothesis to prove the indcutive
-    step, as there is no clear, simple, relation between the property holding
-    for a set of parity equations of a certain degree and the property holing
-    for a set of parity equations of lesser degree.
-.
-    I then considered proving the equivalence of the first
-    meaningful value of the LHS with the first meaningful value of the RHS, and
-    use this prove the the equivalence of the first two meaningful values of the
-    LHS with the first two meaningful values of the RHS, etc. That is, I should
-    prove:
-.
-    TAKE i (convolve_parity_equations ps bs) =
-      TAKE i (DROP num_to_drop) (vd_encode m bs 0)
-.
-    by induction on i, for i between 0 and the appropriate length.
-.
-    I then decided that it might make more sense to aim to prove the
-    equivalence of individual elements, and then use the repeated equivalence
-    of individual elements to prove the equivalence of the lists. This would
-    simplify the proof by splitting up into these two steps, the equivalence of
-    individual elements and the equivalence of the lists, rather than trying to
-    prove both at the same time
-.
-    I then decided maybe it would be a better idea to prove the equivalence of
-    blocks which combine all the outputs from the parity equations for a given
-    window, as this will essentially split our proof along a sensible boundary:
-    firstly, induct over windows, and then, induct over parity equations within
-    the window. Indeed, each of our functions is creating the output of the
-    entire window at once, so it makes more sense to induct over windows.
-*)
-
-(* It's often conceptually simpler to have this definition which calculates
-   the ith window of outputs in the output. *)
-(* Possible improvement: Generalise this to state machines in general.
-   Alternatively, remove this entirely and just use TAKE and DROP. Probably
-   ought to have used chunks instead. *)
+(* -------------------------------------------------------------------------- *)
+(* It's often conceptually simpler to have this definition which calculates   *)
+(* the ith window of outputs in the output.                                   *)
+(* -------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: Generalise this to state machines in general.        *)
+(* Alternatively, remove this entirely and just use TAKE and DROP. Probably   *)
+(* ought to have used chunks instead.                                         *)
+(* -------------------------------------------------------------------------- *)
 Definition ith_output_window_def:
   ith_output_window i ps bs = TAKE (LENGTH ps) (DROP (i * LENGTH ps) bs)
 End
 
-(* Note: this isn't automaticaly applied as a simp rule if we know
-   0 < LENGTH bs instead of bs ≠ []. Perhaps we could add this as an
-   alternative assumption leading to the conclusion, using an or statement? *)
+(* -------------------------------------------------------------------------- *)
+(* Note: this isn't automaticaly applied as a simp rule if we know 0 < LENGTH *)
+(* bs instead of bs ≠ []. Perhaps we could add this as an alternative         *)
+(* assumption leading to the conclusion, using an or statement?               *)
+(* -------------------------------------------------------------------------- *)
 Theorem convolve_parity_equations_take[simp]:
   ∀ps bs.
     bs ≠ [] ⇒
@@ -690,10 +701,12 @@ Proof
   Induct_on ‘bs’ >> gvs[vd_encode_def, REPLICATE_APPEND, ADD1, LEFT_ADD_DISTRIB]
 QED
 
-(* We use i = LENGTH bs instead of subsituting LENGTH bs for i because by my
-   understanding, this allows gvs to attempt to calculate the LENGTH of bs
-   in order to attempt to apply this to equations not immediately in the
-   form of LENGTH bs *)
+(* -------------------------------------------------------------------------- *)
+(* We use i = LENGTH bs instead of subsituting LENGTH bs for i because by my  *)
+(* understanding, this allows gvs to attempt to calculate the LENGTH of bs in *)
+(* order to attempt to apply this to equations not immediately in the form of *)
+(* LENGTH bs                                                                  *)
+(* -------------------------------------------------------------------------- *)
 Theorem drop_vd_encode[simp]:
   ∀i bs ps s.
     0 < MAX_LIST (MAP LENGTH ps) - 1 ∧
@@ -829,10 +842,12 @@ Proof
   >> Cases_on ‘n ≤ LENGTH bs’ >> gvs[]
 QED
 
-(* Maybe this should be automatically provable somehow using
-   wfmachine_transition_fn_destination_is_valid as well as
-   the definition of parity_equations_to_state_machine and
-   parity_equations_to_state_machine_wfmachine *)
+(* -------------------------------------------------------------------------- *)
+(* Maybe this should be automatically provable somehow using                  *)
+(* wfmachine_transition_fn_destination_is_valid as well as the definition of  *)
+(* parity_equations_to_state_machine and                                      *)
+(* parity_equations_to_state_machine_wfmachine                                *)
+(* -------------------------------------------------------------------------- *)
 Theorem parity_equations_to_state_machine_destination_is_valid[simp]:
   ∀ps i b.
     0 < MAX_LIST (MAP LENGTH ps) - 1 ∧
@@ -1142,12 +1157,14 @@ Proof
   >> gvs[SNOC_APPEND]
 QED
 
-(* Possibly a better theorem than LENGTH_TAKE, because it isn't dependent on
-   any preconditions, and hence can always be used, even when the precondition
-   required by LENGTH_TAKE is false.
-
-   Didn't notice LENGTH_TAKE_EQ when I wrote this. Still, I don't like how
-   the variables aren't quantified in LENGTH_TAKE_EQ *)
+(* -------------------------------------------------------------------------- *)
+(* Possibly a better theorem than LENGTH_TAKE, because it isn't dependent on  *)
+(* any preconditions, and hence can always be used, even when the             *)
+(* precondition required by LENGTH_TAKE is false.                             *)
+(*                                                                            *)
+(* Didn't notice LENGTH_TAKE_EQ when I wrote this. Still, I don't like how    *)
+(* the variables aren't quantified in LENGTH_TAKE_EQ                          *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_TAKE_2:
   ∀n l.
     LENGTH (TAKE n l) = MIN n (LENGTH l)
@@ -1407,9 +1424,11 @@ Proof
   >> Cases_on ‘b’ >> gvs[]
 QED
 
-(* Perhaps this should be done in a more general way. In particular, maybe
-   the length of parity_equations_to_state_machine should be added as a simp
-     rule, and TAKE of the exact length should be added as a simp rule. *)
+(* -------------------------------------------------------------------------- *)
+(* Perhaps this should be done in a more general way. In particular, maybe    *)
+(* the length of parity_equations_to_state_machine should be added as a simp  *)
+(* rule, and TAKE of the exact length should be added as a simp rule.         *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_exact_length_encode[simp]:
   ∀ps bs.
     0 < MAX_LIST (MAP LENGTH ps) - 1 ⇒
@@ -1494,13 +1513,15 @@ Proof
   >> gvs[GSYM DROP_TAKE]
 QED
 
-(* This definition is simply used in order to avoid infinite loops when
-   applying gvs. It is equivalent to APPEND, but cannot be treated by HOL
-   as APPEND, which means, amongst other things, it cannot be used in
-   rewrite rules that require an APPEND. Thus, if a rewrite rule takes an
-   APPEND as input and produces an APPEND as output, using this version will
-   prevent infinite loops where the outputted value is used as input to the
-   next iteration. *)
+(* -------------------------------------------------------------------------- *)
+(* This definition is simply used in order to avoid infinite loops when       *)
+(* applying gvs. It is equivalent to APPEND, but cannot be treated by HOL as  *)
+(* APPEND, which means, amongst other things, it cannot be used in rewrite    *)
+(* rules that require an APPEND. Thus, if a rewrite rule takes an APPEND as   *)
+(* input and produces an APPEND as output, using this version will prevent    *)
+(* infinite loops where the outputted value is used as input to the next      *)
+(* iteration.                                                                 *)
+(* -------------------------------------------------------------------------- *)
 Definition APPEND_DONOTEXPAND_DEF:
   APPEND_DONOTEXPAND = APPEND
 End
@@ -1512,8 +1533,10 @@ Proof
   gvs[APPEND_DONOTEXPAND_DEF]
 QED
 
-(* Possible improvement: Is there a better way of avoiding infintie loops
-   rather than using APPEND_DONOTEXPAND? *)
+(* -------------------------------------------------------------------------- *)
+(* Possible improvement: Is there a better way of avoiding infintie loops     *)
+(* rather than using APPEND_DONOTEXPAND?                                      *)
+(* -------------------------------------------------------------------------- *)
 Theorem convolve_parity_equations_append:
   ∀ps bs cs.
     0 < MAX_LIST (MAP LENGTH ps) - 1 ⇒
@@ -1624,9 +1647,10 @@ Proof
   >> PURE_REWRITE_TAC[apply_parity_equations_replicate_f]
 QED
 
-(* I found using this theorem more convienient than mucking around with
-   other theorems and stuff, although it's not a particularly insightful
-   theorem *)
+(* -------------------------------------------------------------------------- *)
+(* I found using this theorem more convienient than mucking around with other *)
+(* theorems and stuff, although it's not a particularly insightful theorem    *)
+(* -------------------------------------------------------------------------- *)
 Theorem EQ_IMP_LEQ:
   ∀a b : num.
     a = b ⇒ a ≤ b
@@ -1804,7 +1828,7 @@ Proof
 QED
 
 (* -------------------------------------------------------------------------- *)
-(* We want to be sure that n2v is evaluable                                 *)
+(* We want to be sure that n2v is evaluable                                   *)
 (* -------------------------------------------------------------------------- *)
 Theorem n2v_test:
   n2v 22 = [T; F; T; T; F]
@@ -1819,9 +1843,11 @@ Proof
   EVAL_TAC
 QED
 
-(* Test that convolve_parity_equations_padded corresponds with the behaviour we
-   would expect it to have and that it corresponds to the behaviour of
-   vd_encode_padded (parity_equations_to_state_machine ps) *)
+(* -------------------------------------------------------------------------- *)
+(* Test that convolve_parity_equations_padded corresponds with the behaviour  *)
+(* we would expect it to have and that it corresponds to the behaviour of     *)
+(* vd_encode_padded (parity_equations_to_state_machine ps)                    *)
+(* -------------------------------------------------------------------------- *)
 Theorem convolve_parity_equations_padded_test:
   convolve_parity_equations_padded test_parity_equations test_parity_equations_input = [T; T; T; T; T; F; F; F; T; T; F; F; T; F; T; F; F; T; F; T; T; T; F; T; T; T; T; F] ∧
   convolve_parity_equations_padded test_parity_equations test_parity_equations_input = vd_encode_padded (parity_equations_to_state_machine test_parity_equations) test_parity_equations_input 0

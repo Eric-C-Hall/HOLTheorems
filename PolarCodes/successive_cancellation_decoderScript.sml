@@ -1,19 +1,19 @@
-(* ========================================================================= *)
-(*   Successive Cancellation (SC) Decoder, G_N-Coset Codeword Assembly,      *)
-(*   Block Error Probabilities, Proposition 2, and Polar Code                *)
-(*   Information-Set Optimality                                              *)
-(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Sections I-C & V).                *)
-(*                                                                           *)
-(*   Based on initial stub by Eric Hall (under the guidance of Michael       *)
-(*   Norrish). Edited and completed by Gemini (Google DeepMind AI agent):    *)
-(*   formalized division-free deterministic sc_bit_decision and sc_decode    *)
-(*   (with successive_cancellation_decoder alias), G_N-coset codeword        *)
-(*   assembly, fixed-frozen and ensemble-averaged block error probabilities, *)
-(*   structural decoder & frozen-averaging equivalence theorems, polar       *)
-(*   coding rule existence and sum-minimization optimality, and              *)
-(*   Proposition 2 (proposition_2_avg, proposition_2_exists_frozen,          *)
-(*   proposition_2).                                                         *)
-(* ========================================================================= *)
+(* ========================================================================== *)
+(*   Successive Cancellation (SC) Decoder, G_N-Coset Codeword Assembly,       *)
+(*   Block Error Probabilities, Proposition 2, and Polar Code                 *)
+(*   Information-Set Optimality                                               *)
+(*   (Erdal Arıkan, 2009, arXiv:0807.3917, Sections I-C & V).                 *)
+(*                                                                            *)
+(*   Based on initial stub by Eric Hall (under the guidance of Michael        *)
+(*   Norrish). Edited and completed by Gemini (Google DeepMind AI agent):     *)
+(*   formalized division-free deterministic sc_bit_decision and sc_decode     *)
+(*   (with successive_cancellation_decoder alias), G_N-coset codeword         *)
+(*   assembly, fixed-frozen and ensemble-averaged block error probabilities,  *)
+(*   structural decoder & frozen-averaging equivalence theorems, polar        *)
+(*   coding rule existence and sum-minimization optimality, and               *)
+(*   Proposition 2 (proposition_2_avg, proposition_2_exists_frozen,           *)
+(*   proposition_2).                                                          *)
+(* ========================================================================== *)
 
 Theory successive_cancellation_decoder
 
@@ -32,17 +32,19 @@ val _ = hide "W";
 val _ = hide "S";
 val _ = hide "K";
 
-(* ------------------------------------------------------------------------- *)
-(* Block 1: Division-Free Deterministic Successive Cancellation Decoder      *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 1: Division-Free Deterministic Successive Cancellation Decoder       *)
+(* -------------------------------------------------------------------------- *)
 
-(* Division-free deterministic Successive Cancellation bit decision function
-   h_i(y_1^N, u_hat_1^{i-1}) from Erdal Arıkan (2009), Section I-C Eq. (12),
-   p. 4: returns F (0) whenever W_N^{(i)}(y, u_hat_prev | T) <=
-   W_N^{(i)}(y, u_hat_prev | F) (breaking ties in favor of F, including 0 <= 0
-   and zero-denominator cases), and returns T (1) otherwise.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Division-free deterministic Successive Cancellation bit decision function  *)
+(* h_i(y_1^N, u_hat_1^{i-1}) from Erdal Arıkan (2009), Section I-C Eq. (12),  *)
+(* p. 4: returns F (0) whenever W_N^{(i)}(y, u_hat_prev | T) <= W_N^{(i)}(y,  *)
+(* u_hat_prev | F) (breaking ties in favor of F, including 0 <= 0 and         *)
+(* zero-denominator cases), and returns T (1) otherwise.                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition sc_bit_decision_def[nocompute]:
   sc_bit_decision (W : (bool, β) memoryless_channel) (N : num) (i : num)
     (y : β list) (u_hat_prev : bool list) : bool ⇔
@@ -50,12 +52,14 @@ Definition sc_bit_decision_def[nocompute]:
       mcchannel (split_channel W N i) F {(y, u_hat_prev)})
 End
 
-(* Sequential Successive Cancellation (SC) decoder from Erdal Arıkan (2009),
-   Section I-C Eq. (11), p. 4: sequentially generates [u_hat_0; ...; u_hat_{N-1}]
-   where u_hat_i = sc_bit_decision W N i y [u_hat_0; ...; u_hat_{i-1}] for i in A
-   and u_hat_i = EL i u_frozen for i not in A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Sequential Successive Cancellation (SC) decoder from Erdal Arıkan (2009),  *)
+(* Section I-C Eq. (11), p. 4: sequentially generates [u_hat_0; ...;          *)
+(* u_hat_{N-1}] where u_hat_i = sc_bit_decision W N i y [u_hat_0; ...;        *)
+(* u_hat_{i-1}] for i in A and u_hat_i = EL i u_frozen for i not in A.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition sc_decode_def:
   sc_decode (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) (u_frozen : bool list) (y : β list) : bool list =
@@ -67,16 +71,20 @@ Definition sc_decode_def:
       [] (GENLIST I N)
 End
 
-(* Canonical full-name constant alias for sc_decode matching theory name.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Canonical full-name constant alias for sc_decode matching theory name.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition successive_cancellation_decoder_def:
   successive_cancellation_decoder = sc_decode
 End
 
-(* Prefix of the first k sequentially decoded SC bits (for inductive proofs).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Prefix of the first k sequentially decoded SC bits (for inductive proofs). *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition sc_decode_prefix_def:
   sc_decode_prefix (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) (u_frozen : bool list) (y : β list) (k : num) : bool list =
@@ -88,9 +96,11 @@ Definition sc_decode_prefix_def:
       [] (GENLIST I k)
 End
 
-(* Element lookup on a list appended with a singleton element.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Element lookup on a list appended with a singleton element.                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_append_sing[local]:
   ∀(l : α list) x i.
     i ≤ LENGTH l ⇒
@@ -99,9 +109,12 @@ Proof
   Induct_on ‘l’ >> Cases_on ‘i’ >> simp[]
 QED
 
-(* Full SC decoding of block-length N equals the length-N prefix sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Full SC decoding of block-length N equals the length-N prefix              *)
+(* sc_decode_prefix.                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_eq_prefix:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y.
     sc_decode W N A u_frozen y = sc_decode_prefix W N A u_frozen y N
@@ -109,9 +122,11 @@ Proof
   REWRITE_TAC[sc_decode_def, sc_decode_prefix_def]
 QED
 
-(* Base step k = 0 of sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base step k = 0 of sc_decode_prefix.                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_prefix_0[simp]:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y.
     sc_decode_prefix W N A u_frozen y 0 = []
@@ -119,9 +134,11 @@ Proof
   simp[sc_decode_prefix_def]
 QED
 
-(* Step recurrence k -> SUC k of sc_decode_prefix.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Step recurrence k -> SUC k of sc_decode_prefix.                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_prefix_SUC:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y k.
     sc_decode_prefix W N A u_frozen y (SUC k) =
@@ -133,9 +150,11 @@ Proof
   simp[sc_decode_prefix_def, GENLIST, SNOC_APPEND, FOLDL_APPEND]
 QED
 
-(* Exact length k of sc_decode_prefix W N A u_frozen y k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact length k of sc_decode_prefix W N A u_frozen y k.                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_sc_decode_prefix[simp]:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y k.
     LENGTH (sc_decode_prefix W N A u_frozen y k) = k
@@ -143,9 +162,11 @@ Proof
   Induct_on ‘k’ >> simp[sc_decode_prefix_SUC]
 QED
 
-(* Exact output length N of sc_decode W N A u_frozen y.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact output length N of sc_decode W N A u_frozen y.                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem LENGTH_sc_decode[simp]:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y.
     LENGTH (sc_decode W N A u_frozen y) = N
@@ -153,9 +174,11 @@ Proof
   simp[sc_decode_eq_prefix]
 QED
 
-(* Alias of LENGTH_sc_decode for Proposition 2 first-error decomposition.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Alias of LENGTH_sc_decode for Proposition 2 first-error decomposition.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_length:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y.
     LENGTH (sc_decode W N A u_frozen y) = N
@@ -163,9 +186,12 @@ Proof
   simp[]
 QED
 
-(* Taking the first j <= k bits of sc_decode_prefix yields sc_decode_prefix at j.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Taking the first j <= k bits of sc_decode_prefix yields sc_decode_prefix   *)
+(* at j.                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem TAKE_sc_decode_prefix:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y j k.
     j ≤ k ⇒
@@ -180,9 +206,11 @@ Proof
   simp[sc_decode_prefix_SUC, TAKE_APPEND1]
 QED
 
-(* Taking the first i <= N bits of sc_decode yields sc_decode_prefix at i.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Taking the first i <= N bits of sc_decode yields sc_decode_prefix at i.    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem TAKE_sc_decode:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y i.
     i ≤ N ⇒
@@ -192,9 +220,11 @@ Proof
   simp[sc_decode_eq_prefix, TAKE_sc_decode_prefix]
 QED
 
-(* Coordinate-i bit characterization of sc_decode_prefix for i < k.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate-i bit characterization of sc_decode_prefix for i < k.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EL_sc_decode_prefix:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y i k.
     i < k ⇒
@@ -212,9 +242,11 @@ Proof
   gvs[]
 QED
 
-(* Coordinate-i bit equation for sc_decode (Erdal Arıkan, 2009, Eq. 11).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate-i bit equation for sc_decode (Erdal Arıkan, 2009, Eq. 11).      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EL_sc_decode:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y i.
     i < N ⇒
@@ -228,9 +260,11 @@ Proof
   simp[TAKE_sc_decode, sc_decode_eq_prefix, EL_sc_decode_prefix]
 QED
 
-(* Alias of EL_sc_decode for Proposition 2 first-error decomposition.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Alias of EL_sc_decode for Proposition 2 first-error decomposition.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_el:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y i.
     i < N ⇒
@@ -242,9 +276,12 @@ Proof
   simp[EL_sc_decode]
 QED
 
-(* Frozen-coordinate fidelity: sc_decode preserves u_frozen on all i < N with i not in A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Frozen-coordinate fidelity: sc_decode preserves u_frozen on all i < N with *)
+(* i not in A.                                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EL_sc_decode_frozen:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen y i.
     i < N ∧ i ∉ A ⇒
@@ -253,9 +290,12 @@ Proof
   simp[EL_sc_decode]
 QED
 
-(* Prefix congruence of sc_decode_prefix when two frozen vectors agree outside A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Prefix congruence of sc_decode_prefix when two frozen vectors agree        *)
+(* outside A.                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_prefix_frozen_cong[local]:
   ∀(W : (bool, β) memoryless_channel) N A u_f1 u_f2 y k.
     k ≤ N ∧ (∀i. i < N ∧ i ∉ A ⇒ EL i u_f1 = EL i u_f2) ⇒
@@ -270,10 +310,12 @@ Proof
   Cases_on ‘k ∈ A’ >> simp[]
 QED
 
-(* Congruence of sc_decode: sc_decode depends on u_frozen only at coordinates
-   i < N outside A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Congruence of sc_decode: sc_decode depends on u_frozen only at coordinates *)
+(* i < N outside A.                                                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_frozen_cong:
   ∀(W : (bool, β) memoryless_channel) N A u_f1 u_f2 y.
     (∀i. i < N ∧ i ∉ A ⇒ EL i u_f1 = EL i u_f2) ⇒
@@ -285,10 +327,13 @@ Proof
   simp[]
 QED
 
-(* Deterministic tie-breaking likelihood inequality: if sc_bit_decision differs
-   from b, then W_N^{(i)}(y, u_prev | b) <= W_N^{(i)}(y, u_prev | ~b).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Deterministic tie-breaking likelihood inequality: if sc_bit_decision       *)
+(* differs from b, then W_N^{(i)}(y, u_prev | b) <= W_N^{(i)}(y, u_prev |     *)
+(* ~b).                                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_bit_decision_neq_imp_le:
   ∀(W : (bool, β) memoryless_channel) N i y u_prev b.
     sc_bit_decision W N i y u_prev ≠ b ⇒
@@ -299,9 +344,12 @@ Proof
   metis_tac[le_total]
 QED
 
-(* First-error decomposition of SC block error (Erdal Arıkan, 2009, Eqs. 51-52).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* First-error decomposition of SC block error (Erdal Arıkan, 2009, Eqs.      *)
+(* 51-52).                                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_neq_first_error:
   ∀(W : (bool, β) memoryless_channel) N A u y.
     LENGTH u = N ∧ sc_decode W N A u y ≠ u ⇒
@@ -340,44 +388,52 @@ Proof
   irule sc_bit_decision_neq_imp_le >> simp[]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 2: G_N-Coset Codeword Assembly, Coset Bijections & Cardinalities    *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 2: G_N-Coset Codeword Assembly, Coset Bijections & Cardinalities     *)
+(* -------------------------------------------------------------------------- *)
 
-(* Set of length-N source vectors u agreeing with u_frozen on all frozen
-   coordinates i in count N DIFF A (Erdal Arıkan, 2009, Section I-C.1, p. 4).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Set of length-N source vectors u agreeing with u_frozen on all frozen      *)
+(* coordinates i in count N DIFF A (Erdal Arıkan, 2009, Section I-C.1, p. 4). *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition coset_source_vectors_def:
   coset_source_vectors (N : num) (A : num -> bool) (u_frozen : bool list)
     : (bool list) -> bool =
     {u | LENGTH u = N ∧ ∀i. i < N ∧ i ∉ A ⇒ EL i u = EL i u_frozen}
 End
 
-(* Set of canonical length-N frozen-bit configurations (fixing coordinates in
-   A to F so there are exactly 2^{|count N DIFF A|} distinct configurations,
-   bijective with X^{N-K}).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Set of canonical length-N frozen-bit configurations (fixing coordinates in *)
+(* A to F so there are exactly 2^{|count N DIFF A|} distinct configurations,  *)
+(* bijective with X^{N-K}).                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition frozen_configs_def:
   frozen_configs (N : num) (A : num -> bool) : (bool list) -> bool =
     {u_f | LENGTH u_f = N ∧ ∀i. i < N ∧ i ∈ A ⇒ EL i u_f = F}
 End
 
-(* Projection of any length-N bit-vector u onto its canonical frozen
-   configuration in frozen_configs N A (zeroing coordinates in A to F).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Projection of any length-N bit-vector u onto its canonical frozen          *)
+(* configuration in frozen_configs N A (zeroing coordinates in A to F).       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition project_frozen_def:
   project_frozen (N : num) (A : num -> bool) (u : bool list) : bool list =
     GENLIST (λi. if i ∈ A then F else EL i u) N
 End
 
-(* Explicit coordinate-wise assembly of length-N source vector u from a K-bit
-   information vector u_info (placed at sorted indices of A INTER count N) and
-   frozen vector u_frozen (placed at count N DIFF A).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit coordinate-wise assembly of length-N source vector u from a K-bit *)
+(* information vector u_info (placed at sorted indices of A INTER count N)    *)
+(* and frozen vector u_frozen (placed at count N DIFF A).                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition assemble_source_vector_def:
   assemble_source_vector (N : num) (A : num -> bool)
     (u_info : bool list) (u_frozen : bool list) : bool list =
@@ -385,30 +441,36 @@ Definition assemble_source_vector_def:
                  else EL i u_frozen) N
 End
 
-(* Extraction of the K information bits of u at indices in A INTER count N in
-   ascending coordinate order.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extraction of the K information bits of u at indices in A INTER count N in *)
+(* ascending coordinate order.                                                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition extract_info_bits_def:
   extract_info_bits (N : num) (A : num -> bool) (u : bool list) : bool list =
     MAP (λi. EL i u) (FILTER (λi. i ∈ A) (GENLIST I N))
 End
 
-(* G_N-coset polar encoder x_1^N = u_1^N G_N from Erdal Arıkan (2009),
-   Section I-C Eq. (9), p. 4.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* G_N-coset polar encoder x_1^N = u_1^N G_N from Erdal Arıkan (2009),        *)
+(* Section I-C Eq. (9), p. 4.                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_coset_encode_def:
   polar_coset_encode (N : num) (A : num -> bool)
     (u_info : bool list) (u_frozen : bool list) : bool list =
     polar_encode (assemble_source_vector N A u_info u_frozen)
 End
 
-(* Block error probability P_e(N, K, A, u_{A^c}) for a fixed frozen-bit vector
-   u_frozen under SC decoding with uniform information bits on A INTER count N
-   (Erdal Arıkan, 2009, Section I-C.3, p. 4).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Block error probability P_e(N, K, A, u_{A^c}) for a fixed frozen-bit       *)
+(* vector u_frozen under SC decoding with uniform information bits on A INTER *)
+(* count N (Erdal Arıkan, 2009, Section I-C.3, p. 4).                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition block_error_prob_fixed_def:
   block_error_prob_fixed (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) (u_frozen : bool list) : extreal =
@@ -420,12 +482,14 @@ Definition block_error_prob_fixed_def:
       (coset_source_vectors N A u_frozen)
 End
 
-(* Ensemble-averaged block error probability P_e(N, K, A), defined as the
-   uniform average of block_error_prob_fixed W N A u_frozen over all 2^{N-K}
-   frozen configurations u_frozen in frozen_configs N A (Erdal Arıkan, 2009,
-   Section I-C.3 Eq. (13), p. 4 & Section V-A Eqs. (47)-(50), p. 10).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ensemble-averaged block error probability P_e(N, K, A), defined as the     *)
+(* uniform average of block_error_prob_fixed W N A u_frozen over all 2^{N-K}  *)
+(* frozen configurations u_frozen in frozen_configs N A (Erdal Arıkan, 2009,  *)
+(* Section I-C.3 Eq. (13), p. 4 & Section V-A Eqs. (47)-(50), p. 10).         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition block_error_prob_avg_def:
   block_error_prob_avg (W : (bool, β) memoryless_channel) (N : num)
     (A : num -> bool) : extreal =
@@ -434,18 +498,22 @@ Definition block_error_prob_avg_def:
       (frozen_configs N A)
 End
 
-(* Local coordinatewise splice combining u_f outside A with u_a on A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Local coordinatewise splice combining u_f outside A with u_a on A.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition splice_vectors_def[local]:
   splice_vectors N A (u_f : bool list) (u_a : bool list) : bool list =
     GENLIST (λi. if i ∈ A then EL i u_a else EL i u_f) N
 End
 
-(* Partition of count N into active indices A INTER count N and frozen indices
-   count N DIFF A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Partition of count N into active indices A INTER count N and frozen        *)
+(* indices count N DIFF A.                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_inter_plus_diff_count:
   ∀N A. CARD (A ∩ count N) + CARD (count N DIFF A) = N
 Proof
@@ -458,18 +526,22 @@ Proof
   gvs[]
 QED
 
-(* Inclusion of coset_source_vectors N A u_frozen in length_n_codes N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Inclusion of coset_source_vectors N A u_frozen in length_n_codes N.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem coset_source_vectors_SUBSET:
   ∀N A u_frozen. coset_source_vectors N A u_frozen ⊆ length_n_codes N
 Proof
   simp[SUBSET_DEF, coset_source_vectors_def]
 QED
 
-(* Finiteness of coset_source_vectors N A u_frozen.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finiteness of coset_source_vectors N A u_frozen.                           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem FINITE_coset_source_vectors[simp]:
   ∀N A u_frozen. FINITE (coset_source_vectors N A u_frozen)
 Proof
@@ -479,10 +551,12 @@ Proof
   simp[coset_source_vectors_SUBSET]
 QED
 
-(* Expressing frozen_configs N A as coset_source_vectors relative to count N DIFF A
-   and REPLICATE N F.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Expressing frozen_configs N A as coset_source_vectors relative to count N  *)
+(* DIFF A and REPLICATE N F.                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem frozen_configs_alt_coset:
   ∀N A. frozen_configs N A =
           coset_source_vectors N (count N DIFF A) (REPLICATE N F)
@@ -493,27 +567,33 @@ Proof
   rpt strip_tac >> gvs[EL_REPLICATE]
 QED
 
-(* Finiteness of frozen_configs N A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finiteness of frozen_configs N A.                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem FINITE_frozen_configs[simp]:
   ∀N A. FINITE (frozen_configs N A)
 Proof
   simp[frozen_configs_alt_coset]
 QED
 
-(* The all-zero vector REPLICATE N F belongs to frozen_configs N A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* The all-zero vector REPLICATE N F belongs to frozen_configs N A.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REPLICATE_F_IN_frozen_configs:
   ∀N A. REPLICATE N F ∈ frozen_configs N A
 Proof
   simp[frozen_configs_def, EL_REPLICATE]
 QED
 
-(* Non-emptiness of frozen_configs N A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-emptiness of frozen_configs N A.                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem frozen_configs_nonempty[simp]:
   ∀N A. frozen_configs N A ≠ ∅
 Proof
@@ -522,10 +602,12 @@ Proof
   simp[REPLICATE_F_IN_frozen_configs]
 QED
 
-(* Bijection from canonical information configurations frozen_configs N (count N DIFF A)
-   onto coset_source_vectors N A u_f.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bijection from canonical information configurations frozen_configs N       *)
+(* (count N DIFF A) onto coset_source_vectors N A u_f.                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_frozen_to_coset:
   ∀N A u_f.
     BIJ (splice_vectors N A u_f)
@@ -546,10 +628,12 @@ Proof
       Cases_on ‘i ∈ A’ >> simp[])
 QED
 
-(* Bijection between (u_f, u_a) in frozen_configs N A x frozen_configs N (count N DIFF A)
-   and all length-N bit vectors length_n_codes N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bijection between (u_f, u_a) in frozen_configs N A x frozen_configs N      *)
+(* (count N DIFF A) and all length-N bit vectors length_n_codes N.            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_frozen_cross_to_length_n_codes:
   ∀N A.
     BIJ (λ(u_f, u_a). splice_vectors N A u_f u_a)
@@ -573,9 +657,11 @@ Proof
       Cases_on ‘i ∈ A’ >> simp[])
 QED
 
-(* Exact cardinality 2 ** CARD (count N DIFF A) of frozen_configs N A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact cardinality 2 ** CARD (count N DIFF A) of frozen_configs N A.        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_frozen_configs:
   ∀N A. CARD (frozen_configs N A) = 2 ** CARD (count N DIFF A)
 Proof
@@ -654,9 +740,12 @@ Proof
       simp[FINITE_CROSS, CARD_CROSS, EXP])
 QED
 
-(* Exact cardinality 2 ** CARD (A INTER count N) of coset_source_vectors N A u_f.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact cardinality 2 ** CARD (A INTER count N) of coset_source_vectors N A  *)
+(* u_f.                                                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem CARD_coset_source_vectors:
   ∀N A u_f.
     CARD (coset_source_vectors N A u_f) = 2 ** CARD (A ∩ count N)
@@ -674,9 +763,12 @@ Proof
   simp[]
 QED
 
-(* Surjectivity of coordinate rank r = CARD (A INTER count i) onto count (CARD (A INTER count N)).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Surjectivity of coordinate rank r = CARD (A INTER count i) onto count      *)
+(* (CARD (A INTER count N)).                                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem rank_in_inter_count_surj[local]:
   ∀N A r.
     r < CARD (A ∩ count N) ⇒
@@ -708,10 +800,12 @@ Proof
       qexists_tac ‘i’ >> simp[])
 QED
 
-(* Bijection of K-bit message assembly assemble_source_vector N A onto
-   coset_source_vectors N A u_frozen.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bijection of K-bit message assembly assemble_source_vector N A onto        *)
+(* coset_source_vectors N A u_frozen.                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_assemble_source_vector:
   ∀N A u_frozen.
     BIJ (λu_info. assemble_source_vector N A u_info u_frozen)
@@ -749,9 +843,11 @@ Proof
   fs[IN_IMAGE] >> metis_tac[]
 QED
 
-(* Output length N of polar_coset_encode N A u_info u_frozen.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Output length N of polar_coset_encode N A u_info u_frozen.                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_coset_encode_length[simp]:
   ∀N A u_info u_frozen.
     LENGTH (polar_coset_encode N A u_info u_frozen) = N
@@ -760,13 +856,15 @@ Proof
        polar_encode_length_any]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 3: Block Error Probabilities — Normal Bounds & Averaging Identities *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 3: Block Error Probabilities — Normal Bounds & Averaging Identities  *)
+(* -------------------------------------------------------------------------- *)
 
-(* Normalization of 2 ** k and 1 / 2 pow k across num, real, and extreal.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Normalization of 2 ** k and 1 / 2 pow k across num, real, and extreal.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem part1_two_pow_props[local]:
   ∀k. (&(2 ** k) : real) = (2 : real) pow k ∧
       (0 : real) < (2 : real) pow k ∧
@@ -789,9 +887,12 @@ Proof
        REAL_MUL_RINV, REAL_MUL_LINV]
 QED
 
-(* Congruence of block_error_prob_fixed across frozen vectors agreeing outside A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Congruence of block_error_prob_fixed across frozen vectors agreeing        *)
+(* outside A.                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_frozen_cong:
   ∀(W : (bool, β) memoryless_channel) N A u_f1 u_f2.
     (∀i. i < N ∧ i ∉ A ⇒ EL i u_f1 = EL i u_f2) ⇒
@@ -806,10 +907,12 @@ Proof
   simp[block_error_prob_fixed_def]
 QED
 
-(* Explicit Normal real representation of block_error_prob_fixed W N A u_frozen
-   for any well-formed B-DMC W and general block-length N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit Normal real representation of block_error_prob_fixed W N A        *)
+(* u_frozen for any well-formed B-DMC W and general block-length N.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_real_sum:
   ∀(W : (bool, β) memoryless_channel) N A u_frozen.
     wf_bdmc W ⇒
@@ -865,10 +968,12 @@ Proof
   simp[EXTREAL_SUM_IMAGE_NORMAL, part1_two_pow_props, extreal_mul_eq]
 QED
 
-(* Non-negativity and Normal representation of block_error_prob_fixed W N A uf
-   (seam theorem for Proposition 2).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-negativity and Normal representation of block_error_prob_fixed W N A   *)
+(* uf (seam theorem for Proposition 2).                                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_normal:
   ∀(W : (bool, β) memoryless_channel) N A uf.
     wf_bdmc W ⇒
@@ -898,10 +1003,12 @@ Proof
   simp[] >> strip_tac >> simp[real_normal]
 QED
 
-(* General-N Normal real-sum representation of ensemble-averaged block error
-   probability over all joint (u, y) pairs.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General-N Normal real-sum representation of ensemble-averaged block error  *)
+(* probability over all joint (u, y) pairs.                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_real_sum_gen:
   ∀(W : (bool, β) memoryless_channel) N A.
     wf_bdmc W ⇒
@@ -976,10 +1083,12 @@ Proof
   simp[part1_two_pow_props, real_div, REAL_INV_MUL, REAL_MUL_ASSOC]
 QED
 
-(* Ensemble-average real-sum representation under A SUBSET count N
-   (exact seam theorem expected by Proposition 2).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Ensemble-average real-sum representation under A SUBSET count N (exact     *)
+(* seam theorem expected by Proposition 2).                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_real_sum:
   ∀(W : (bool, β) memoryless_channel) N A.
     wf_bdmc W ∧ A ⊆ count N ⇒
@@ -997,11 +1106,13 @@ Proof
   rw[block_error_prob_avg_real_sum_gen]
 QED
 
-(* Equivalence of block_error_prob_avg W N A with the uniform mean of
-   block_error_prob_fixed W N A uf over all 2^N vectors uf in length_n_codes N
-   (exact seam theorem expected by Proposition 2).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Equivalence of block_error_prob_avg W N A with the uniform mean of         *)
+(* block_error_prob_fixed W N A uf over all 2^N vectors uf in length_n_codes  *)
+(* N (exact seam theorem expected by Proposition 2).                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_eq_mean_fixed:
   ∀(W : (bool, β) memoryless_channel) N A.
     wf_bdmc W ∧ A ⊆ count N ⇒
@@ -1082,10 +1193,12 @@ Proof
   simp[REAL_MUL_LINV]
 QED
 
-(* Extreal joint-sum representation of block_error_prob_avg W (2 ** n) A
-   (Erdal Arıkan, 2009, Section V-A Eqs. 47-50).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extreal joint-sum representation of block_error_prob_avg W (2 ** n) A      *)
+(* (Erdal Arıkan, 2009, Section V-A Eqs. 47-50).                              *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_eq_joint_sum:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ⇒
@@ -1138,9 +1251,12 @@ Proof
   simp[EXTREAL_SUM_IMAGE_NORMAL, part1_two_pow_props, extreal_mul_eq]
 QED
 
-(* Cartesian-product extreal sum representation of block_error_prob_avg W (2 ** n) A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Cartesian-product extreal sum representation of block_error_prob_avg W (2  *)
+(* ** n) A.                                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_eq_cross_sum:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ⇒
@@ -1187,9 +1303,12 @@ Proof
        REAL_SUM_IMAGE_REAL_SUM_IMAGE, part1_two_pow_props]
 QED
 
-(* Filtered Cartesian-product sum representation of block_error_prob_avg W (2 ** n) A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Filtered Cartesian-product sum representation of block_error_prob_avg W (2 *)
+(* ** n) A.                                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_eq_filtered_cross_sum:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ⇒
@@ -1234,9 +1353,11 @@ Proof
   simp[FORALL_PROD]
 QED
 
-(* Finite real minimizer lemma for exists_frozen_le_block_error_prob_avg.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finite real minimizer lemma for exists_frozen_le_block_error_prob_avg.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem part1_finite_exists_min[local]:
   ∀(s : α -> bool).
     FINITE s ⇒ s ≠ ∅ ⇒ ∀(f : α -> real). ∃x0. x0 ∈ s ∧ ∀x. x ∈ s ⇒ f x0 ≤ f x
@@ -1254,10 +1375,12 @@ Proof
           first_x_assum (drule_then assume_tac) >> REAL_ASM_ARITH_TAC))
 QED
 
-(* Existential fixed-frozen witness achieving fixed-frozen error probability at
-   most ensemble-averaged error probability.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Existential fixed-frozen witness achieving fixed-frozen error probability  *)
+(* at most ensemble-averaged error probability.                               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem exists_frozen_le_block_error_prob_avg:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ⇒
@@ -1306,9 +1429,11 @@ Proof
   gvs[REAL_MUL_ASSOC, part1_two_pow_props]
 QED
 
-(* Local helper: REAL_SUM_IMAGE vanishes when every summand on finite s is 0.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Local helper: REAL_SUM_IMAGE vanishes when every summand on finite s is 0. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem part1_real_sum_image_eq_0[local]:
   ∀(s : α -> bool) (f : α -> real).
     FINITE s ∧ (∀x. x ∈ s ⇒ f x = 0) ⇒ REAL_SUM_IMAGE f s = 0
@@ -1318,9 +1443,11 @@ Proof
   simp[] >> disch_then (qspecl_then [‘f’, ‘0’] mp_tac) >> simp[]
 QED
 
-(* Boundary K = 0: when A = EMPTY, fixed-frozen block error probability is 0.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Boundary K = 0: when A = EMPTY, fixed-frozen block error probability is 0. *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_empty:
   ∀(W : (bool, β) memoryless_channel) N u_frozen.
     wf_bdmc W ⇒
@@ -1352,9 +1479,12 @@ Proof
   simp[extreal_of_num_def]
 QED
 
-(* Boundary K = 0: when A = EMPTY, ensemble-averaged block error probability is 0.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Boundary K = 0: when A = EMPTY, ensemble-averaged block error probability  *)
+(* is 0.                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_empty[simp]:
   ∀(W : (bool, β) memoryless_channel) N.
     wf_bdmc W ⇒
@@ -1386,10 +1516,12 @@ Proof
   simp[extreal_of_num_def]
 QED
 
-(* Boundary K = N: when A = count N, block_error_prob_fixed is independent of
-   u_frozen and equals block_error_prob_avg.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Boundary K = N: when A = count N, block_error_prob_fixed is independent of *)
+(* u_frozen and equals block_error_prob_avg.                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_full:
   ∀(W : (bool, β) memoryless_channel) N u_frozen.
     wf_bdmc W ⇒
@@ -1407,17 +1539,19 @@ Proof
   simp[]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 4: Polar Coding Information-Set Rule, Existence, and Optimality     *)
-(* (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.4 & Section V-C)        *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 4: Polar Coding Information-Set Rule, Existence, and Optimality      *)
+(* (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.4 & Section V-C)         *)
+(* -------------------------------------------------------------------------- *)
 
-(* Polar coding information-set rule (Erdal Arıkan, 2009, arXiv:0807.3917,
-   Section I-C.4, p. 5): A is a K-element subset of {0, ..., N - 1} such
-   that every active index i in A has Bhattacharyya parameter at most that
-   of every frozen index j in count N DIFF A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Polar coding information-set rule (Erdal Arıkan, 2009, arXiv:0807.3917,    *)
+(* Section I-C.4, p. 5): A is a K-element subset of {0, ..., N - 1} such that *)
+(* every active index i in A has Bhattacharyya parameter at most that of      *)
+(* every frozen index j in count N DIFF A.                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition is_polar_info_set_def:
   is_polar_info_set (W : (bool, β) memoryless_channel) (N : num) (K : num)
     (A : num -> bool) ⇔
@@ -1427,12 +1561,14 @@ Definition is_polar_info_set_def:
           bhattacharyya (split_channel W N j)
 End
 
-(* General finite-list sorting selector via sortingTheory.QSORT: for any
-   transitive, total relation R on natural numbers and K <= N, taking the
-   first K elements of QSORT R (COUNT_LIST N) yields a K-element subset A
-   of count N dominating count N DIFF A under R.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General finite-list sorting selector via sortingTheory.QSORT: for any      *)
+(* transitive, total relation R on natural numbers and K <= N, taking the     *)
+(* first K elements of QSORT R (COUNT_LIST N) yields a K-element subset A of  *)
+(* count N dominating count N DIFF A under R.                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem qsort_count_list_subset_exists:
   ∀(R : num -> num -> bool) N K.
     transitive R ∧ relation$total R ∧ K ≤ N ⇒
@@ -1478,10 +1614,12 @@ Proof
       first_x_assum (qspecl_then [‘i’, ‘j’] mp_tac) >> simp[])
 QED
 
-(* Constructive canonical polar information-set selector sorting COUNT_LIST N
-   by split-channel Bhattacharyya parameter via QSORT.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Constructive canonical polar information-set selector sorting COUNT_LIST N *)
+(* by split-channel Bhattacharyya parameter via QSORT.                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition polar_info_set_def:
   polar_info_set (W : (bool, β) memoryless_channel) (N : num) (K : num)
     : num -> bool =
@@ -1490,9 +1628,11 @@ Definition polar_info_set_def:
                        (COUNT_LIST N)))
 End
 
-(* Constructive correctness of polar_info_set W N K for all K <= N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Constructive correctness of polar_info_set W N K for all K <= N.           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_polar_info_set:
   ∀(W : (bool, β) memoryless_channel) N K.
     K ≤ N ⇒ is_polar_info_set W N K (polar_info_set W N K)
@@ -1545,11 +1685,13 @@ Proof
       simp[Abbr ‘R’])
 QED
 
-(* Exact existence characterization of polar information sets for arbitrary
-   block-length N and dimension K (marked [simp] so ground numeral queries
-   such as N = 1 reduce directly to K <= N).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Exact existence characterization of polar information sets for arbitrary   *)
+(* block-length N and dimension K (marked [simp] so ground numeral queries    *)
+(* such as N = 1 reduce directly to K <= N).                                  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_exists_iff[simp]:
   ∀(W : (bool, β) memoryless_channel) N K.
     (∃A. is_polar_info_set W N K A) ⇔ K ≤ N
@@ -1563,9 +1705,11 @@ Proof
       irule is_polar_info_set_polar_info_set >> simp[])
 QED
 
-(* General-N existence of a polar information set whenever K <= N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General-N existence of a polar information set whenever K <= N.            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_info_set_exists_gen:
   ∀(W : (bool, β) memoryless_channel) N K.
     K ≤ N ⇒ ∃A. is_polar_info_set W N K A
@@ -1573,10 +1717,12 @@ Proof
   simp[]
 QED
 
-(* Existence of a polar information set of size K <= 2 ** n for any
-   well-formed B-DMC W (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.4).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Existence of a polar information set of size K <= 2 ** n for any           *)
+(* well-formed B-DMC W (Erdal Arıkan, 2009, arXiv:0807.3917, Section I-C.4).  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_info_set_exists:
   ∀(W : (bool, β) memoryless_channel) n K.
     wf_bdmc W ∧ K ≤ 2 ** n ⇒ ∃A. is_polar_info_set W (2 ** n) K A
@@ -1584,11 +1730,13 @@ Proof
   simp[]
 QED
 
-(* Boundary characterization of is_polar_info_set at dimension K = 0
-   (kept non-[simp] to preserve syntactic matching in downstream quantified
-   theorems).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Boundary characterization of is_polar_info_set at dimension K = 0 (kept    *)
+(* non-[simp] to preserve syntactic matching in downstream quantified         *)
+(* theorems).                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_0:
   ∀(W : (bool, β) memoryless_channel) N A.
     is_polar_info_set W N 0 A ⇔ A = ∅
@@ -1599,11 +1747,13 @@ Proof
   fs[CARD_EQ_0]
 QED
 
-(* Boundary characterization of is_polar_info_set at full dimension K = N
-   (kept non-[simp] to preserve syntactic matching in downstream quantified
-   theorems).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Boundary characterization of is_polar_info_set at full dimension K = N     *)
+(* (kept non-[simp] to preserve syntactic matching in downstream quantified   *)
+(* theorems).                                                                 *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem is_polar_info_set_full:
   ∀(W : (bool, β) memoryless_channel) N A.
     is_polar_info_set W N N A ⇔ A = count N
@@ -1615,12 +1765,14 @@ Proof
   simp[]
 QED
 
-(* General finite-set sum-minimization lemma over extended reals: if A and B
-   are K-element subsets of a finite set U on which f never takes -infty,
-   and every element of A has f-value at most every element of U DIFF A,
-   then the sum of f over A is at most the sum of f over B.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General finite-set sum-minimization lemma over extended reals: if A and B  *)
+(* are K-element subsets of a finite set U on which f never takes -infty, and *)
+(* every element of A has f-value at most every element of U DIFF A, then the *)
+(* sum of f over A is at most the sum of f over B.                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_polar_sum_minimal_extreal:
   ∀(U : α -> bool) (f : α -> extreal) K A B.
     FINITE U ∧ (∀x. x ∈ U ⇒ f x ≠ −∞) ∧
@@ -1724,10 +1876,12 @@ Proof
       irule le_ladd_imp >> first_assum ACCEPT_TAC)
 QED
 
-(* Real-valued finite-set sum-minimization corollary (directly reusable in
-   polar_constructionScript.sml for real-valued Bhattacharyya vectors).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued finite-set sum-minimization corollary (directly reusable in    *)
+(* polar_constructionScript.sml for real-valued Bhattacharyya vectors).       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem finite_polar_sum_minimal_real:
   ∀(U : α -> bool) (g : α -> real) K A B.
     FINITE U ∧ A ⊆ U ∧ CARD A = K ∧
@@ -1743,11 +1897,13 @@ Proof
   simp[EXTREAL_SUM_IMAGE_NORMAL, extreal_le_eq]
 QED
 
-(* Sum-minimization optimality of any polar information set A over all
-   K-element subsets B of count (2 ** n) (Erdal Arıkan, 2009, arXiv:0807.3917,
-   Section I-C.4 & Section V-C Eq. 54).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Sum-minimization optimality of any polar information set A over all        *)
+(* K-element subsets B of count (2 ** n) (Erdal Arıkan, 2009,                 *)
+(* arXiv:0807.3917, Section I-C.4 & Section V-C Eq. 54).                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem polar_info_set_minimal:
   ∀(W : (bool, β) memoryless_channel) n K A B.
     wf_bdmc W ∧ is_polar_info_set W (2 ** n) K A ∧
@@ -1767,15 +1923,17 @@ Proof
   drule bhattacharyya_bounds >> strip_tac >> simp[pos_not_neginf]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Block 5: Proposition 2 — SC Block Error Probability Bound & Corollaries   *)
-(*          (Erdal Arıkan, 2009, arXiv:0807.3917, Sections I-C & V-B)        *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Block 5: Proposition 2 — SC Block Error Probability Bound & Corollaries    *)
+(*          (Erdal Arıkan, 2009, arXiv:0807.3917, Sections I-C & V-B)         *)
+(* -------------------------------------------------------------------------- *)
 
-(* Singleton transition probabilities of combine_channel W N on Y_N are Normal
-   reals in [0, 1].
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Singleton transition probabilities of combine_channel W N on Y_N are       *)
+(* Normal reals in [0, 1].                                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem combine_channel_singleton_normal[local]:
   ∀(W : (bool, β) memoryless_channel) N u y.
     wf_bdmc W ∧ LENGTH u = N ∧
@@ -1793,9 +1951,11 @@ Proof
   simp[] >> strip_tac >> simp[real_normal]
 QED
 
-(* Non-negativity of fixed-frozen block error probability in extreal.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-negativity of fixed-frozen block error probability in extreal.         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_pos:
   ∀(W : (bool, β) memoryless_channel) N A uf.
     wf_bdmc W ⇒ 0 ≤ block_error_prob_fixed W N A uf
@@ -1807,10 +1967,12 @@ Proof
   simp[extreal_of_num_def, extreal_le_eq]
 QED
 
-(* Non-negativity and Normal representation of ensemble-averaged block error
-   probability block_error_prob_avg W N A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-negativity and Normal representation of ensemble-averaged block error  *)
+(* probability block_error_prob_avg W N A.                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_normal:
   ∀(W : (bool, β) memoryless_channel) N A.
     wf_bdmc W ⇒
@@ -1845,10 +2007,12 @@ Proof
   simp[]
 QED
 
-(* Decomposing any list l at index i < LENGTH l into
-   TAKE i l ++ [EL i l] ++ DROP (i + 1) l.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Decomposing any list l at index i < LENGTH l into TAKE i l ++ [EL i l] ++  *)
+(* DROP (i + 1) l.                                                            *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_el_drop[local]:
   ∀i (l : α list).
     i < LENGTH l ⇒ TAKE i l ++ [EL i l] ++ DROP (i + 1) l = l
@@ -1857,29 +2021,35 @@ Proof
   Cases_on ‘i’ >> simp[ADD1]
 QED
 
-(* Extracting the middle element at index LENGTH l1 from l1 ++ [x] ++ l2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extracting the middle element at index LENGTH l1 from l1 ++ [x] ++ l2.     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem el_length_append[local]:
   ∀(l1 : α list) x l2. EL (LENGTH l1) (l1 ++ [x] ++ l2) = x
 Proof
   Induct_on ‘l1’ >> simp[]
 QED
 
-(* Extracting the prefix TAKE (LENGTH l1) from l1 ++ l2.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Extracting the prefix TAKE (LENGTH l1) from l1 ++ l2.                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem take_length_append[local]:
   ∀(l1 : α list) l2. TAKE (LENGTH l1) (l1 ++ l2) = l1
 Proof
   rw[TAKE_APPEND1]
 QED
 
-(* Bijection between (u_prev, (u_i, u_later)) in
-   length_n_codes i x (UNIV(:bool) x length_n_codes (N - i - 1))
-   and u = u_prev ++ [u_i] ++ u_later in length_n_codes N for i < N.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Bijection between (u_prev, (u_i, u_later)) in length_n_codes i x           *)
+(* (UNIV(:bool) x length_n_codes (N - i - 1)) and u = u_prev ++ [u_i] ++      *)
+(* u_later in length_n_codes N for i < N.                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem BIJ_split_length_n_codes:
   ∀N i.
     i < N ⇒
@@ -1902,11 +2072,13 @@ Proof
       simp[])
 QED
 
-(* Coordinate-i ML tie-or-error event E_i (Erdal Arıkan, 2009, Section V-B
-   Eq. 52, with split-channel superscript W_N^{(i)}): the true bit EL i u has
-   split-channel likelihood <= the flipped bit ~(EL i u) given (y, TAKE i u).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate-i ML tie-or-error event E_i (Erdal Arıkan, 2009, Section V-B    *)
+(* Eq. 52, with split-channel superscript W_N^{(i)}): the true bit EL i u has *)
+(* split-channel likelihood <= the flipped bit ~(EL i u) given (y, TAKE i u). *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Definition sc_error_event_i_def:
   sc_error_event_i (W : (bool, β) memoryless_channel) (N : num) (i : num)
                    (u : bool list) (y : β list) ⇔
@@ -1914,11 +2086,13 @@ Definition sc_error_event_i_def:
     mcchannel (split_channel W N i) (¬EL i u) {(y, TAKE i u)}
 End
 
-(* Deterministic tie-breaking inclusion: whenever b differs from
-   sc_bit_decision W N i y u_prev, W_N^{(i)}(y, u_prev | b) <=
-   W_N^{(i)}(y, u_prev | ~b) holds unconditionally for both b = F and b = T.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Deterministic tie-breaking inclusion: whenever b differs from              *)
+(* sc_bit_decision W N i y u_prev, W_N^{(i)}(y, u_prev | b) <= W_N^{(i)}(y,   *)
+(* u_prev | ~b) holds unconditionally for both b = F and b = T.               *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_bit_decision_error_imp_le:
   ∀(W : (bool, β) memoryless_channel) N i y u_prev b.
     b ≠ sc_bit_decision W N i y u_prev ⇒
@@ -1928,13 +2102,15 @@ Proof
   Cases_on ‘b’ >> simp[sc_bit_decision_def] >> metis_tac[le_total]
 QED
 
-(* First-error decomposition (Erdal Arıkan, 2009, Section V-B Eq. 51): if
-   sc_decode W N A u y <> u for LENGTH u = N, then the earliest differing
-   coordinate i < N lies in A, has exact prefix agreement
-   TAKE i (sc_decode W N A u y) = TAKE i u, and satisfies
-   EL i u <> sc_bit_decision W N i y (TAKE i u).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* First-error decomposition (Erdal Arıkan, 2009, Section V-B Eq. 51): if     *)
+(* sc_decode W N A u y <> u for LENGTH u = N, then the earliest differing     *)
+(* coordinate i < N lies in A, has exact prefix agreement TAKE i (sc_decode W *)
+(* N A u y) = TAKE i u, and satisfies EL i u <> sc_bit_decision W N i y (TAKE *)
+(* i u).                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_first_error:
   ∀(W : (bool, β) memoryless_channel) N A u y.
     LENGTH u = N ∧ sc_decode W N A u y ≠ u ⇒
@@ -1947,11 +2123,13 @@ Proof
   qexists_tac ‘i’ >> gvs[]
 QED
 
-(* Combining first-error decomposition with pointwise tie-breaking inclusion:
-   any block decoding error sc_decode W N A u y <> u implies
-   sc_error_event_i W N i u y for some active information coordinate i in A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Combining first-error decomposition with pointwise tie-breaking inclusion: *)
+(* any block decoding error sc_decode W N A u y <> u implies sc_error_event_i *)
+(* W N i u y for some active information coordinate i in A.                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_decode_error_imp_exists_event_i:
   ∀(W : (bool, β) memoryless_channel) N A u y.
     LENGTH u = N ∧ sc_decode W N A u y ≠ u ⇒
@@ -1962,10 +2140,12 @@ Proof
   qexists_tac ‘i’ >> simp[sc_error_event_i_def]
 QED
 
-(* Pointwise non-negative weighted union-bound inequality over finite
-   information set A.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Pointwise non-negative weighted union-bound inequality over finite         *)
+(* information set A.                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_indicator_first_error_le_sum[local]:
   ∀(W : (bool, β) memoryless_channel) N A u y (w : real).
     FINITE A ∧ LENGTH u = N ∧ 0 ≤ w ⇒
@@ -1983,10 +2163,12 @@ Proof
   >- (irule REAL_SUM_IMAGE_POS >> simp[] >> rw[])
 QED
 
-(* Division-by-zero-free Bhattacharyya inequality: for non-negative reals
-   a and b, a <= b implies a = sqrt(a^2) <= sqrt(a * b).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Division-by-zero-free Bhattacharyya inequality: for non-negative reals a   *)
+(* and b, a <= b implies a = sqrt(a^2) <= sqrt(a * b).                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_le_sqrt_mul:
   ∀(a : real) (b : real).
     0 ≤ a ∧ a ≤ b ⇒ a ≤ sqrt (a * b)
@@ -2001,10 +2183,12 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* Guarded indicator version: for any non-negative reals a, b >= 0,
-   (if a <= b then a else 0) <= sqrt (a * b).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Guarded indicator version: for any non-negative reals a, b >= 0, (if a <=  *)
+(* b then a else 0) <= sqrt (a * b).                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_indicator_le_sqrt_mul[local]:
   ∀(a : real) (b : real).
     0 ≤ a ∧ 0 ≤ b ⇒
@@ -2014,9 +2198,11 @@ Proof
   irule SQRT_POS_LE >> irule REAL_LE_MUL >> simp[]
 QED
 
-(* Explicit two-point expansion of REAL_SUM_IMAGE over UNIV(:bool).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Explicit two-point expansion of REAL_SUM_IMAGE over UNIV(:bool).           *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_UNIV_BOOL[local]:
   ∀f : bool -> real. REAL_SUM_IMAGE f 𝕌(:bool) = f T + f F
 Proof
@@ -2024,10 +2210,13 @@ Proof
   simp[UNIV_BOOL, REAL_SUM_IMAGE_THM, DELETE_NON_ELEMENT_RWT]
 QED
 
-(* Two-input average Bhattacharyya dominance for a single split-channel output:
-   (1/2) * aF * 1_{aF <= aT} + (1/2) * aT * 1_{aT <= aF} <= sqrt (aF * aT).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Two-input average Bhattacharyya dominance for a single split-channel       *)
+(* output: (1/2) * aF * 1_{aF <= aT} + (1/2) * aT * 1_{aT <= aF} <= sqrt (aF  *)
+(* * aT).                                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem real_bool_sum_indicator_le_sqrt[local]:
   ∀(aF : real) (aT : real).
     0 ≤ aF ∧ 0 ≤ aT ⇒
@@ -2045,12 +2234,14 @@ Proof
   simp[] >> REAL_ARITH_TAC
 QED
 
-(* Real-valued split-channel marginalization identity for i < N:
-   (1 / 2^N) * sum_{u_later in length_n_codes (N - i - 1)}
-                 W_N(y | u_prev ++ [u_i] ++ u_later)
-   = (1 / 2) * W_N^{(i)}(y, u_prev | u_i).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Real-valued split-channel marginalization identity for i < N: (1 / 2^N) *  *)
+(* sum_{u_later in length_n_codes (N - i - 1)}                                *)
+(*               W_N(y | u_prev ++ [u_i] ++ u_later)                          *)
+(* = (1 / 2) * W_N^{(i)}(y, u_prev | u_i).                                    *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem split_channel_marginalize_later_real[local]:
   ∀(W : (bool, β) memoryless_channel) N i u_i y u_prev.
     wf_bdmc W ∧ i < N ∧
@@ -2077,11 +2268,13 @@ Proof
   simp[pow]
 QED
 
-(* Coordinate-i error event probability bound (Erdal Arıkan, 2009, Section V-B
-   Eq. 53): for any wf_bdmc W and i < N, P(E_i) <= Z(W_N^{(i)}) with zero
-   division by zero.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Coordinate-i error event probability bound (Erdal Arıkan, 2009, Section    *)
+(* V-B Eq. 53): for any wf_bdmc W and i < N, P(E_i) <= Z(W_N^{(i)}) with zero *)
+(* division by zero.                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem sc_error_event_i_prob_le_bhattacharyya_gen:
   ∀(W : (bool, β) memoryless_channel) N i.
     wf_bdmc W ∧ i < N ⇒
@@ -2248,10 +2441,12 @@ Proof
   REAL_ASM_ARITH_TAC
 QED
 
-(* General-N Proposition 2 ensemble-average bound (holds for all N : num,
-   including N = 0).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General-N Proposition 2 ensemble-average bound (holds for all N : num,     *)
+(* including N = 0).                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_2_avg_gen:
   ∀(W : (bool, β) memoryless_channel) N A.
     wf_bdmc W ∧ A ⊆ count N ⇒
@@ -2375,11 +2570,14 @@ Proof
   simp[]
 QED
 
-(* Proposition 2, Eq. (13) (Erdal Arıkan, 2009, Section I-C & Section V-B):
-   ensemble-averaged block error probability under successive cancellation
-   decoding satisfies P_e(N, K, A) <= sum_{i in A} Z(W_N^{(i)}) for N = 2 ** n.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 2, Eq. (13) (Erdal Arıkan, 2009, Section I-C & Section V-B):   *)
+(* ensemble-averaged block error probability under successive cancellation    *)
+(* decoding satisfies P_e(N, K, A) <= sum_{i in A} Z(W_N^{(i)}) for N = 2 **  *)
+(* n.                                                                         *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_2_avg:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ∧ A ⊆ count (2 ** n) ⇒
@@ -2389,11 +2587,13 @@ Proof
   rw[proposition_2_avg_gen]
 QED
 
-(* Finite minimum-is-at-most-mean inequality for REAL_SUM_IMAGE:
-   on any non-empty finite set s, there exists x0 in s with
-   &(CARD s) * f x0 <= REAL_SUM_IMAGE f s.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Finite minimum-is-at-most-mean inequality for REAL_SUM_IMAGE: on any       *)
+(* non-empty finite set s, there exists x0 in s with &(CARD s) * f x0 <=      *)
+(* REAL_SUM_IMAGE f s.                                                        *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem REAL_SUM_IMAGE_EXISTS_LE_MEAN[local]:
   ∀(s : α -> bool) (f : α -> real).
     FINITE s ∧ s ≠ ∅ ⇒
@@ -2409,9 +2609,11 @@ Proof
   qspec_then ‘s’ mp_tac REAL_SUM_IMAGE_MONO >> simp[]
 QED
 
-(* Non-emptiness of length_n_codes N for every N : num.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Non-emptiness of length_n_codes N for every N : num.                       *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem length_n_codes_nonempty[local]:
   ∀N. length_n_codes N ≠ ∅
 Proof
@@ -2419,11 +2621,13 @@ Proof
   qexists_tac ‘REPLICATE N F’ >> simp[]
 QED
 
-(* General-N existential frozen-vector bound: there exists u_frozen of length N
-   whose fixed-frozen block error probability is at most
-   block_error_prob_avg W N A (and hence at most sum_{i in A} Z(W_N^{(i)})).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* General-N existential frozen-vector bound: there exists u_frozen of length *)
+(* N whose fixed-frozen block error probability is at most                    *)
+(* block_error_prob_avg W N A (and hence at most sum_{i in A} Z(W_N^{(i)})).  *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_2_exists_frozen_gen:
   ∀(W : (bool, β) memoryless_channel) N A.
     wf_bdmc W ∧ A ⊆ count N ⇒
@@ -2456,11 +2660,13 @@ Proof
   >- (irule proposition_2_avg_gen >> simp[])
 QED
 
-(* Proposition 2, Eq. (14) (Erdal Arıkan, 2009, Section I-C & Section V-B):
-   existence of a frozen vector u_frozen of length 2 ** n achieving
-   P_e(2^n, K, A, u_frozen) <= sum_{i in A} Z(W_{2^n}^{(i)}).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Proposition 2, Eq. (14) (Erdal Arıkan, 2009, Section I-C & Section V-B):   *)
+(* existence of a frozen vector u_frozen of length 2 ** n achieving P_e(2^n,  *)
+(* K, A, u_frozen) <= sum_{i in A} Z(W_{2^n}^{(i)}).                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_2_exists_frozen:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ∧ A ⊆ count (2 ** n) ⇒
@@ -2472,11 +2678,14 @@ Proof
   rw[proposition_2_exists_frozen_gen]
 QED
 
-(* Combined Proposition 2 (Erdal Arıkan, 2009, Section I-C Eqs. 13-14 &
-   Section V-B Eqs. 47-53): both ensemble-averaged and existential fixed-frozen
-   SC block error probability bounds for any B-DMC W and A SUBSET count (2 ** n).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Combined Proposition 2 (Erdal Arıkan, 2009, Section I-C Eqs. 13-14 &       *)
+(* Section V-B Eqs. 47-53): both ensemble-averaged and existential            *)
+(* fixed-frozen SC block error probability bounds for any B-DMC W and A       *)
+(* SUBSET count (2 ** n).                                                     *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem proposition_2:
   ∀(W : (bool, β) memoryless_channel) n A.
     wf_bdmc W ∧ A ⊆ count (2 ** n) ⇒
@@ -2490,25 +2699,29 @@ Proof
   metis_tac[proposition_2_avg, proposition_2_exists_frozen]
 QED
 
-(* ------------------------------------------------------------------------- *)
-(* Safe Non-Looping [simp] Corollaries for Concrete Numeral E2E Evaluations  *)
-(* ------------------------------------------------------------------------- *)
+(* -------------------------------------------------------------------------- *)
+(* Safe Non-Looping [simp] Corollaries for Concrete Numeral E2E Evaluations   *)
+(* -------------------------------------------------------------------------- *)
 
-(* Concrete finite-set subset check against count N without requiring
-   INSERT_SUBSET.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Concrete finite-set subset check against count N without requiring         *)
+(* INSERT_SUBSET.                                                             *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem INSERT_SUBSET_COUNT[simp]:
   ∀e s N. (e INSERT s) ⊆ count N ⇔ e < N ∧ s ⊆ count N
 Proof
   simp[INSERT_SUBSET]
 QED
 
-(* Safe INSERT expansion for finite sums of split-channel Bhattacharyya
-   parameters (avoids s DELETE e / DELETE_NON_ELEMENT_RWT and infinity
-   side-conditions).
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Safe INSERT expansion for finite sums of split-channel Bhattacharyya       *)
+(* parameters (avoids s DELETE e / DELETE_NON_ELEMENT_RWT and infinity        *)
+(* side-conditions).                                                          *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem EXTREAL_SUM_IMAGE_INSERT_split_bhattacharyya[simp]:
   ∀(W : (bool, β) memoryless_channel) N e s.
     wf_bdmc W ∧ FINITE s ∧ e < N ∧ s ⊆ count N ⇒
@@ -2534,9 +2747,11 @@ Proof
   irule pos_not_neginf >> simp[]
 QED
 
-(* Base N = 1 split-channel Bhattacharyya simplification rule.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Base N = 1 split-channel Bhattacharyya simplification rule.                *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem bhattacharyya_split_channel_1_0_simp[simp]:
   ∀(W : (bool, β) memoryless_channel).
     wf_bdmc W ⇒ bhattacharyya (split_channel W 1 0) = bhattacharyya W
@@ -2544,9 +2759,12 @@ Proof
   rw[bhattacharyya_split_channel_1_0]
 QED
 
-(* Transitive upper-bound simplification rule for block_error_prob_avg W N A <= B.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Transitive upper-bound simplification rule for block_error_prob_avg W N A  *)
+(* <= B.                                                                      *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_avg_le_ub[simp]:
   ∀(W : (bool, β) memoryless_channel) N A B.
     wf_bdmc W ∧ A ⊆ count N ∧
@@ -2559,10 +2777,12 @@ Proof
   simp[proposition_2_avg_gen]
 QED
 
-(* Transitive existential upper-bound simplification rule for fixed-frozen
-   block error probability.
-
-   Written by Gemini (Google DeepMind AI agent) *)
+(* -------------------------------------------------------------------------- *)
+(* Transitive existential upper-bound simplification rule for fixed-frozen    *)
+(* block error probability.                                                   *)
+(*                                                                            *)
+(* Written by Gemini (Google DeepMind AI agent)                               *)
+(* -------------------------------------------------------------------------- *)
 Theorem block_error_prob_fixed_exists_le_ub[simp]:
   ∀(W : (bool, β) memoryless_channel) N A B.
     wf_bdmc W ∧ A ⊆ count N ∧

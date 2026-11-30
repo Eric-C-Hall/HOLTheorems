@@ -4,8 +4,10 @@ Ancestors arithmetic bitstring pair pred_set probability extreal finite_map fsgr
 
 Libs donotexpandLib useful_tacticsLib realLib dep_rewrite ConseqConv;
 
-(* When looking for theorems to move into the HOL standard library, check
-   treeScript for some relatively fundamental theorems *)
+(* -------------------------------------------------------------------------- *)
+(* When looking for theorems to move into the HOL standard library, check     *)
+(* treeScript for some relatively fundamental theorems                        *)
+(* -------------------------------------------------------------------------- *)
 
 (* -------------------------------------------------------------------------- *)
 (* TAKE-ing can only decrease lengths                                         *)
@@ -714,8 +716,10 @@ Proof
   >> simp[bnot_def]
 QED
 
-(* ¬b ⇔ b doesn't seem to automatically simplify for some reason, so I add this
-   to ensure that it does *)
+(* -------------------------------------------------------------------------- *)
+(* ¬b ⇔ b doesn't seem to automatically simplify for some reason, so I add    *)
+(* this to ensure that it does                                                *)
+(* -------------------------------------------------------------------------- *)
 Theorem not_b_iff_b[simp]:
   ∀b.
     (¬b ⇔ b) ⇔ F

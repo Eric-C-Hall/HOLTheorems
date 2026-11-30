@@ -4,8 +4,10 @@ Ancestors arithmetic bitstring bxor_lemmas degenerate_distribution lifting memor
 
 Libs dep_rewrite realLib liftLib transferLib;
 
-(* It may be convenient to use GSYM degenerate_prob_space_def when working with
-   the appropriate prob space *)
+(* -------------------------------------------------------------------------- *)
+(* It may be convenient to use GSYM degenerate_prob_space_def when working    *)
+(* with the appropriate prob space                                            *)
+(* -------------------------------------------------------------------------- *)
 Definition deterministic_channel0_def:
   deterministic_channel0 (f : α -> β) (S : α -> bool) =
   (S, (𝕌(:β), POW (𝕌(:β))), λx. degenerate_distribution (f x))

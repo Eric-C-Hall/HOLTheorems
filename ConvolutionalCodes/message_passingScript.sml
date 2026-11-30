@@ -172,8 +172,10 @@ Proof
   >> gvs[FINITE_PRODUCT]*)
 QED
 
-(* Theorem for showing equivalence of finite maps: fmap_EQ_THM.
-   We also have fmap_EXT, which I think is better. *)
+(* -------------------------------------------------------------------------- *)
+(* Theorem for showing equivalence of finite maps: fmap_EQ_THM. We also have  *)
+(* fmap_EXT, which I think is better.                                         *)
+(* -------------------------------------------------------------------------- *)
 
 (* -------------------------------------------------------------------------- *)
 (* Restricting a domain gives you a domain which is a subset of the initial   *)
@@ -902,7 +904,7 @@ QED
 (* However, most of the time, ns2 already is a subset of the variable nodes,  *)
 (* and in this case, it's more convenient to use the more specific theorem,   *)
 (* since we then don't have to do the additional step of proving              *)
-(* ns2 ∩ var_nodes fg ⊆ ns1 from ns2 ⊆ ns1.                                  *)
+(* ns2 ∩ var_nodes fg ⊆ ns1 from ns2 ⊆ ns1.                                   *)
 (* -------------------------------------------------------------------------- *)
 Theorem drestrict_in_val_map_assignments_general:
   ∀val_map ns1 ns2 fg excl_val_map1 excl_val_map2.
@@ -1283,7 +1285,7 @@ QED
 (* applications is equivalent to applying it in the outermost part of the     *)
 (* sequence of function applications. Perhaps we could prove this by doing    *)
 (* a second induction. This appears to be how the initial implementation of   *)
-(* ITSET_REDUCTION The second issue is that if the iteration of ITSET     *)
+(* ITSET_REDUCTION The second issue is that if the iteration of ITSET         *)
 (* chooses something other than e, then we can use the inductive hypothesis,  *)
 (* but while we want to get the result ITSET f S b, we actually get           *)
 (* ITSET f (S DELETE x) (f x b). It is unclear that these are equivalent      *)
@@ -3518,7 +3520,7 @@ QED
 (* the choice of f is currently unknown.                                      *)
 (*                                                                            *)
 (* Possible improvement: is there a better way to do this which doesn't       *)
-(* involve the choice function? When applying this in practice, f ∈ S may    *)
+(* involve the choice function? When applying this in practice, f ∈ S may     *)
 (* simplify, in which case it may be irritating trying to use                 *)
 (* IN_FDOM_FBIGUNION to prove the appropriate existance when showing the      *)
 (* existance of the value returned by the select statement.                   *)

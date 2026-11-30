@@ -7,7 +7,7 @@ Ancestors recursive_parity_equations interleave bcjr
 (* decoding can be defined simultaneously, or the factor graph can be derived *)
 (* automatically based on the working that is being done.                     *)
 (*                                                                            *)
-(* The encoding algorithm takes an input and maps it to a codespace.    XF      *)
+(* The encoding algorithm takes an input and maps it to a codespace.    XF    *)
 (*                                                                            *)
 (*                                                                            *)
 (*                                                                            *)
