@@ -2727,15 +2727,20 @@ Proof
   >- (* Partition the outputs into the pairs {y; perm y} *)
      (qexists_tac ‘IMAGE (λy. {y; perm y}) (mccodomain W)’ >>
       rpt conj_tac
-      >- (rw[EXTENSION, IN_BIGUNION, PULL_EXISTS] >> metis_tac[])
+      >- (simp[Once EXTENSION, PULL_EXISTS] >> metis_tac[])
       >- simp[EXTENSION]
-      >- (rw[DISJOINT_DEF, EXTENSION] >> metis_tac[]) >>
-      simp[PULL_EXISTS] >> gen_tac >> strip_tac >>
-      ‘mcchannel W F {perm y} = mcchannel W T {y} ∧
-       mcchannel W T {perm y} = mcchannel W F {y}’ by metis_tac[] >>
-      conj_tac >- (rw[] >> fs[]) >>
-      qexists_tac ‘perm’ >>
-      rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+      >- (simp[PULL_EXISTS] >> rpt strip_tac >>
+          fs[DISJOINT_DEF, Once EXTENSION] >> metis_tac[]) >>
+      simp[PULL_EXISTS] >> qx_gen_tac ‘a’ >> strip_tac >>
+      ‘perm a ∈ mccodomain W ∧ perm (perm a) = a’ by fs[] >>
+      ‘mcchannel W T {perm a} = mcchannel W F {a}’
+        by (qpat_assum ‘∀y. _ ⇒ mcchannel W T _ = _’
+              (qspec_then ‘perm a’ mp_tac) >> simp[]) >>
+      ‘mcchannel W T {a} = mcchannel W F {perm a}’ by fs[] >>
+      qexists_tac ‘perm’ >> rpt conj_tac
+      >- (rpt strip_tac >> gvs[])
+      >- (rw[BIJ_DEF, INJ_DEF, SURJ_DEF] >> metis_tac[]) >>
+      rpt strip_tac >> gvs[]) >>
   (* Glue the column bijections of the subsets together *)
   ‘∀S. ∃sigma. S ∈ P ⇒ BIJ sigma S S ∧
                        ∀y. y ∈ S ⇒
@@ -2761,12 +2766,24 @@ Proof
   >- (rpt conj_tac
       >- (rw[BIJ_DEF, INJ_DEF, SURJ_DEF]
           >- metis_tac[]
-          >- metis_tac[BIJ_DEF, INJ_DEF]
+          >- (‘blk (sig (blk y) y) = blk y ∧
+               blk (sig (blk y') y') = blk y'’ by metis_tac[] >>
+              ‘blk y = blk y'’ by metis_tac[] >>
+              ‘blk y ∈ P ∧ y ∈ blk y ∧ y' ∈ blk y’ by metis_tac[] >>
+              metis_tac[BIJ_DEF, INJ_DEF])
           >- metis_tac[] >>
-          ‘∃y'. y' ∈ blk x ∧ sig (blk x) y' = x’
+          ‘∃z. z ∈ blk x ∧ sig (blk x) z = x’
             by metis_tac[BIJ_DEF, SURJ_DEF] >>
-          metis_tac[])
-      >- metis_tac[] >>
-      metis_tac[]) >>
+          qexists_tac ‘z’ >> metis_tac[])
+      >- (rpt strip_tac >> ‘blk y ∈ P ∧ y ∈ blk y’ by fs[] >>
+          qpat_assum ‘∀S. S ∈ P ⇒ BIJ (sig S) S S ∧ _’
+            (qspec_then ‘blk y’ mp_tac) >> simp[]) >>
+      rpt strip_tac >> ‘blk y ∈ P ∧ y ∈ blk y’ by fs[] >>
+      ‘sig (blk y) y ∈ blk y’ by fs[] >>
+      qpat_x_assum ‘∀S. S ∈ P ⇒ (∀y1 y2. _) ∧ _’
+        (qspec_then ‘blk y’ mp_tac) >>
+      simp[] >>
+      disch_then (qspecl_then [‘y’, ‘sig (blk y) y’] mp_tac o CONJUNCT1) >>
+      simp[]) >>
   metis_tac[]
 QED
