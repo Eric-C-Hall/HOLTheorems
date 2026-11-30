@@ -2311,6 +2311,7 @@ QED
 (*                                                                            *)
 (* IN PROGRESS: Validate this against alternative definition of symmetric     *)
 (* channel discussed in MacKay's information theory textbook                  *)
+(* PROGRESS NOTE: Claude wrote is_symmetric_bdmc_mackay                       *)
 (*                                                                            *)
 (* Written by Claude                                                          *)
 (* -------------------------------------------------------------------------- *)
