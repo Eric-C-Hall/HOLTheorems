@@ -2922,10 +2922,13 @@ Proof
                blk (sig (blk y') y') = blk y'’ by metis_tac[] >>
               ‘blk y = blk y'’ by metis_tac[] >>
               ‘blk y ∈ P ∧ y ∈ blk y ∧ y' ∈ blk y’ by metis_tac[] >>
-              metis_tac[BIJ_DEF, INJ_DEF])
+              ‘INJ (sig (blk y)) (blk y) (blk y)’
+                by metis_tac[BIJ_DEF] >>
+              metis_tac[INJ_DEF])
           >- metis_tac[] >>
+          ‘SURJ (sig (blk x)) (blk x) (blk x)’ by metis_tac[BIJ_DEF] >>
           ‘∃z. z ∈ blk x ∧ sig (blk x) z = x’
-            by metis_tac[BIJ_DEF, SURJ_DEF] >>
+            by metis_tac[SURJ_DEF] >>
           qexists_tac ‘z’ >> metis_tac[])
       >- (rpt strip_tac >> ‘blk y ∈ P ∧ y ∈ blk y’ by fs[] >>
           qpat_assum ‘∀S. S ∈ P ⇒ BIJ (sig S) S S ∧ _’
