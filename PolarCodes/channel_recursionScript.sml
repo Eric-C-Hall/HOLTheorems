@@ -456,7 +456,7 @@ QED
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
 (*                                                                            *)
-(* Edited by Claude: sped up by giving REAL_ARITH_TAC only the two ≤ facts    *)
+(* Edited by Claude: sped up by abbreviating the log terms for REAL_ARITH     *)
 (* -------------------------------------------------------------------------- *)
 Theorem cap_term_subadd[local]:
   ∀(u1 : real) (v1 : real) (u2 : real) (v2 : real).
@@ -482,21 +482,25 @@ Proof
   pop_assum (fn th3 =>
     pop_assum (fn th2 =>
       pop_assum (fn th1 =>
-        conj_tac
-        >- (PURE_REWRITE_TAC[cap_term_def, th1, th2, th3] >> REAL_ASM_ARITH_TAC)
-        >- (‘cap_term (u1 + u2) (v1 + v2) = cap_term u1 v1 + cap_term u2 v2 ⇔
-             (u1 + u2) * logr 2 ((u1 + u2) / (s1 + s2)) =
-               u1 * logr 2 (u1 / s1) + u2 * logr 2 (u2 / s2) ∧
-             (v1 + v2) * logr 2 ((v1 + v2) / (s1 + s2)) =
-               v1 * logr 2 (v1 / s1) + v2 * logr 2 (v2 / s2)’
-              by (PURE_REWRITE_TAC[cap_term_def, th1, th2, th3] >>
-                  qpat_x_assum ‘(u1 + u2) * _ ≤ _’ mp_tac >>
-                  qpat_x_assum ‘(v1 + v2) * _ ≤ _’ mp_tac >>
-                  rpt (pop_assum kall_tac) >> REAL_ARITH_TAC) >>
-            pop_assum SUBST1_TAC >>
-            simp[] >>
-            simp[Abbr ‘s1’, Abbr ‘s2’] >>
-            realLib.REAL_ARITH_TAC))))
+        PURE_REWRITE_TAC[cap_term_def, th1, th2, th3, GSYM REAL_MUL_ASSOC]))) >>
+  qabbrev_tac ‘tA = (u1 + u2) * logr 2 ((u1 + u2) / (s1 + s2))’ >>
+  qabbrev_tac ‘tB = (v1 + v2) * logr 2 ((v1 + v2) / (s1 + s2))’ >>
+  qabbrev_tac ‘tC = u1 * logr 2 (u1 / s1)’ >>
+  qabbrev_tac ‘tD = v1 * logr 2 (v1 / s1)’ >>
+  qabbrev_tac ‘tE = u2 * logr 2 (u2 / s2)’ >>
+  qabbrev_tac ‘tF = v2 * logr 2 (v2 / s2)’ >>
+  conj_tac
+  >- (qpat_x_assum ‘tA ≤ _’ mp_tac >> qpat_x_assum ‘tB ≤ _’ mp_tac >>
+      rpt (pop_assum kall_tac) >> REAL_ARITH_TAC)
+  >- (‘1 / 2 * tA + 1 / 2 * tB =
+       1 / 2 * tC + 1 / 2 * tD + (1 / 2 * tE + 1 / 2 * tF) ⇔
+       tA = tC + tE ∧ tB = tD + tF’
+        by (qpat_x_assum ‘tA ≤ _’ mp_tac >> qpat_x_assum ‘tB ≤ _’ mp_tac >>
+            rpt (pop_assum kall_tac) >> REAL_ARITH_TAC) >>
+      pop_assum SUBST1_TAC >>
+      simp[] >>
+      simp[Abbr ‘s1’, Abbr ‘s2’] >>
+      realLib.REAL_ARITH_TAC)
 QED
 
 (* -------------------------------------------------------------------------- *)

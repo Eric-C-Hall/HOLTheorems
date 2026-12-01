@@ -105,6 +105,8 @@ QED
 (* and single-step Proposition 7 relations for polar_Z and polar_I.           *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by using only the needed conjuncts               *)
 (* -------------------------------------------------------------------------- *)
 Theorem polar_Z_I_props:
   ∀(W : (bool, β) memoryless_channel) n i.
@@ -157,7 +159,7 @@ Proof
       rpt strip_tac >>
       gvs[polar_Z_def, polar_I_def, real_normal, extreal_of_num_def,
           extreal_pow_def, extreal_sub_eq, extreal_sqrt_def, extreal_le_eq])
-  >- (drule_all proposition_7 >>
+  >- (drule_all (cj 1 proposition_7) >>
       ‘2 * i < 2 ** SUC n ∧ 2 * i + 1 < 2 ** SUC n ∧ 2 ** SUC n = 2 * 2 ** n’
         by simp[arithmeticTheory.EXP] >>
       qspecl_then [‘W’, ‘n’, ‘i’] mp_tac wf_bdmc_split_channel >>
@@ -170,7 +172,7 @@ Proof
       simp[] >> rpt strip_tac >>
       gvs[polar_I_def, arithmeticTheory.EXP, real_normal, extreal_of_num_def,
           extreal_add_eq, extreal_mul_eq])
-  >- (drule_all proposition_7 >>
+  >- (drule_all (cj 10 proposition_7) >>
       ‘2 * i < 2 ** SUC n ∧ 2 ** SUC n = 2 * 2 ** n’
         by simp[arithmeticTheory.EXP] >>
       qspecl_then [‘W’, ‘n’, ‘i’] mp_tac wf_bdmc_split_channel >>
@@ -181,7 +183,7 @@ Proof
       simp[] >> rpt strip_tac >>
       gvs[polar_Z_def, arithmeticTheory.EXP, real_normal, extreal_of_num_def,
           extreal_mul_eq, extreal_pow_def, extreal_sub_eq, extreal_le_eq])
-  >- (drule_all proposition_7 >>
+  >- (drule_all (cj 12 proposition_7) >>
       ‘2 * i + 1 < 2 ** SUC n ∧ 2 ** SUC n = 2 * 2 ** n’
         by simp[arithmeticTheory.EXP] >>
       qspecl_then [‘W’, ‘n’, ‘i’] mp_tac wf_bdmc_split_channel >>
@@ -401,6 +403,8 @@ End
 (* - (1/8) * D_n.                                                             *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by deriving only the needed facts                *)
 (* -------------------------------------------------------------------------- *)
 Theorem polar_S_D_M_step[local]:
   ∀(W : (bool, β) memoryless_channel) n.
@@ -446,10 +450,13 @@ Proof
          (count (2 ** n))’
         by (irule REAL_SUM_IMAGE_MONO >> simp[] >>
             qx_gen_tac ‘i’ >> strip_tac >>
-            drule_all polar_Z_I_props >>
             ‘2 * i < 2 ** SUC n’ by simp[arithmeticTheory.EXP] >>
-            qspecl_then [‘W’, ‘SUC n’, ‘2 * i’] mp_tac polar_Z_I_props >>
-            simp[] >> rpt strip_tac >>
+            ‘0 ≤ polar_Z W n i ∧ polar_Z W n i ≤ 1 ∧
+             polar_Z W (SUC n) (2 * i) ≤
+               2 * polar_Z W n i - polar_Z W n i pow 2 ∧
+             0 ≤ polar_Z W (SUC n) (2 * i) ∧
+             polar_Z W (SUC n) (2 * i + 1) = polar_Z W n i pow 2’
+              by simp[polar_Z_I_props] >>
             qabbrev_tac ‘z = polar_Z W n i’ >>
             ‘real$sqrt (polar_Z W (SUC n) (2 * i)) ≤ real$sqrt (2 * z - z pow 2)’
               by (irule realTheory.SQRT_MONO_LE >> simp[]) >>

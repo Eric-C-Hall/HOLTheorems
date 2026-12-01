@@ -686,6 +686,8 @@ QED
 (* (\x. p < x) xs have length at most LENGTH xs - 3 * (LENGTH xs DIV 10).     *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by replacing gvs with substitution               *)
 (* -------------------------------------------------------------------------- *)
 Theorem mom_pivot_lt_gt_bound[local]:
   ∀(xs : real list) p.
@@ -739,7 +741,8 @@ Proof
       ‘FILTER (λx. ¬(x < p)) xs = FILTER (λx. p ≤ x) xs’
         by (AP_THM_TAC >> AP_TERM_TAC >> simp[FUN_EQ_THM] >>
             gen_tac >> REAL_ASM_ARITH_TAC) >>
-      gvs[] >> decide_tac)
+      pop_assum SUBST_ALL_TAC >>
+      qpat_x_assum ‘FLAT cs = xs’ SUBST_ALL_TAC >> decide_tac)
   >- (‘LENGTH (FILTER (λx. LENGTH x = 5) cs) +
        LENGTH (FILTER (λx. chunk_median x ≤ p) cs) ≤
        (L + 4) DIV 5 +
@@ -761,7 +764,8 @@ Proof
       ‘FILTER (λx. ¬(p < x)) xs = FILTER (λx. x ≤ p) xs’
         by (AP_THM_TAC >> AP_TERM_TAC >> simp[FUN_EQ_THM] >>
             gen_tac >> REAL_ASM_ARITH_TAC) >>
-      gvs[] >> decide_tac)
+      pop_assum SUBST_ALL_TAC >>
+      qpat_x_assum ‘FLAT cs = xs’ SUBST_ALL_TAC >> decide_tac)
 QED
 
 (* -------------------------------------------------------------------------- *)
@@ -770,6 +774,8 @@ QED
 (* (where the selected value q satisfies p < q).                              *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up the case split                                   *)
 (* -------------------------------------------------------------------------- *)
 Theorem subpartition_filter_identities[local]:
   (∀(p : real) q xs.
@@ -792,9 +798,7 @@ Proof
       simp[] >> REAL_ASM_ARITH_TAC)
   >- (gen_tac >> gen_tac >> Induct_on ‘xs’ >> simp[] >> gen_tac >>
       strip_tac >> fs[] >>
-      Cases_on ‘h < p’ >> Cases_on ‘h = p’ >> Cases_on ‘p < h’ >>
-      Cases_on ‘h < q’ >> Cases_on ‘h ≤ q’ >>
-      simp[] >> REAL_ASM_ARITH_TAC)
+      rpt COND_CASES_TAC >> fs[] >> REAL_ASM_ARITH_TAC)
 QED
 
 (* -------------------------------------------------------------------------- *)
@@ -805,7 +809,7 @@ QED
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
 (*                                                                            *)
-(* Edited by Claude: sped up the witness subproofs                            *)
+(* Edited by Claude: sped up the witness and recursion subproofs              *)
 (* -------------------------------------------------------------------------- *)
 Theorem mom_select_order_stat:
   ∀(xs : real list) k.
@@ -851,15 +855,17 @@ Proof
         by (qspecl_then [‘q’, ‘lt’] mp_tac
               (el 6 (CONJUNCTS filter_count_lemmas)) >> simp[]) >>
       ‘0 < LENGTH (FILTER (λx. x = q) lt)’ by decide_tac >>
-      ‘∃w. MEM w (FILTER (λx. x = q) lt)’
-        by (Cases_on ‘FILTER (λx. x = q) lt’ >> fs[] >> metis_tac[]) >>
-      fs[MEM_FILTER, Abbr ‘lt’] >>
-      ‘q < p’ by REAL_ASM_ARITH_TAC >>
-      qspecl_then [‘p’, ‘q’, ‘xs’] mp_tac
-        (CONJUNCT1 subpartition_filter_identities) >>
-      simp[] >> strip_tac >> fs[])
+      ‘q < p’
+        by (qpat_x_assum ‘0 < LENGTH (FILTER (λx. x = q) lt)’ mp_tac >>
+            simp[Abbr ‘lt’, LENGTH_NON_NIL, FILTER_NEQ_NIL, MEM_FILTER]) >>
+      ‘FILTER (λx. x < q) lt = FILTER (λx. x < q) xs ∧
+       FILTER (λx. x ≤ q) lt = FILTER (λx. x ≤ q) xs’
+        by (qspecl_then [‘p’, ‘q’, ‘xs’] mp_tac
+              (CONJUNCT1 subpartition_filter_identities) >>
+            simp[Abbr ‘lt’]) >>
+      metis_tac[])
   >> Cases_on ‘k < LENGTH lt + LENGTH eq’ >> ASM_REWRITE_TAC[]
-  >- (fs[Abbr ‘lt’] >> decide_tac)
+  >- (qunabbrev_tac ‘lt’ >> decide_tac)
   >- (‘k - (LENGTH lt + LENGTH eq) < LENGTH gt’ by decide_tac >>
       qabbrev_tac ‘k' = k - (LENGTH lt + LENGTH eq)’ >>
       qpat_x_assum ‘∀xs' k''. _’ (qspecl_then [‘gt’, ‘k'’] mp_tac) >>
@@ -872,13 +878,17 @@ Proof
         by (qspecl_then [‘q’, ‘gt’] mp_tac
               (el 6 (CONJUNCTS filter_count_lemmas)) >> simp[]) >>
       ‘0 < LENGTH (FILTER (λx. x = q) gt)’ by decide_tac >>
-      ‘∃w. MEM w (FILTER (λx. x = q) gt)’
-        by (Cases_on ‘FILTER (λx. x = q) gt’ >> fs[] >> metis_tac[]) >>
-      fs[MEM_FILTER, Abbr ‘gt’, Abbr ‘lt’, Abbr ‘eq’, Abbr ‘k'’] >>
-      ‘p < q’ by REAL_ASM_ARITH_TAC >>
-      qspecl_then [‘p’, ‘q’, ‘xs’] mp_tac
-        (CONJUNCT2 subpartition_filter_identities) >>
-      simp[] >> strip_tac >> decide_tac)
+      ‘p < q’
+        by (qpat_x_assum ‘0 < LENGTH (FILTER (λx. x = q) gt)’ mp_tac >>
+            simp[Abbr ‘gt’, LENGTH_NON_NIL, FILTER_NEQ_NIL, MEM_FILTER]) >>
+      ‘LENGTH (FILTER (λx. x < q) xs) =
+         LENGTH lt + LENGTH eq + LENGTH (FILTER (λx. x < q) gt) ∧
+       LENGTH (FILTER (λx. x ≤ q) xs) =
+         LENGTH lt + LENGTH eq + LENGTH (FILTER (λx. x ≤ q) gt)’
+        by (qspecl_then [‘p’, ‘q’, ‘xs’] mp_tac
+              (CONJUNCT2 subpartition_filter_identities) >>
+            simp[Abbr ‘lt’, Abbr ‘eq’, Abbr ‘gt’]) >>
+      qunabbrev_tac ‘k'’ >> decide_tac)
 QED
 
 (* -------------------------------------------------------------------------- *)

@@ -289,6 +289,8 @@ QED
 (* (2009), Section I-A, p. 1: binary input alphabet bool, finite output       *)
 (* alphabet mccodomain W, and discrete powerset sigma-algebra.                *)
 (*                                                                            *)
+(* ===                                                                        *)
+(*                                                                            *)
 (* Validated by Eric Hall: require our memoryless channel to have boolean     *)
 (* input, finite output, and the event space be the power set of the sample   *)
 (* space.                                                                     *)
@@ -1657,6 +1659,8 @@ QED
 (* non-negative transition masses a and b.                                    *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up the final arithmetic step                        *)
 (* -------------------------------------------------------------------------- *)
 Theorem cap_term_entropy_bound_real[local]:
   ∀(a : real) (b : real).
@@ -1885,7 +1889,9 @@ Proof
   qpat_x_assum ‘2 * logr 2 u1 = _’ SUBST1_TAC >>
   qpat_x_assum ‘2 * logr 2 u2 = _’ SUBST1_TAC >>
   PURE_REWRITE_TAC[REAL_ADD_LDISTRIB, REAL_SUB_LDISTRIB, GSYM REAL_MUL_ASSOC] >>
-  strip_tac >> REAL_ASM_ARITH_TAC
+  qpat_x_assum ‘a * L + b * L = _’ mp_tac >>
+  qpat_x_assum ‘a + b = 2 * m’ mp_tac >>
+  rpt (pop_assum kall_tac) >> REAL_ARITH_TAC
 QED
 
 (* -------------------------------------------------------------------------- *)
@@ -2460,7 +2466,7 @@ QED
 (* it twice gives the original element) and the probability of an output      *)
 (* given true is equal to the probability of the permuted output given false. *)
 (*                                                                            *)
-(* IN PROGRESS: Validate this against alternative definition of symmetric     *)
+(* Attempted to validate this against the alternative definition of symmetric     *)
 (* channel discussed in MacKay's information theory textbook                  *)
 (* PROGRESS NOTE: Claude wrote is_symmetric_bdmc_mackay                       *)
 (*                                                                            *)
@@ -2850,7 +2856,7 @@ QED
 (*                                                                            *)
 (* As in MacKay, the rows of the matrix are indexed by outputs y and the      *)
 (* columns by inputs x, so the row of y is (W(y|F), W(y|T)) and the column of *)
-(* x restricted to the subset S is (W(y|x)) for y ∈ S. Two rows of length 2   *)
+(* x restricted to the subset S is (W(y|x)) for y ∈ S. Two rows of length 2  *)
 (* are permutations of each other when they are equal or swapped. The column  *)
 (* for T being a permutation of the column for F is expressed as a bijection  *)
 (* sigma of S with W(y|T) = W(sigma y|F). The subsets of the partition P are  *)
