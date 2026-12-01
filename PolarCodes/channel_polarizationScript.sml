@@ -254,6 +254,8 @@ QED
 (*   (1/2)*z + (1/2)*sqrt(2*z - z^2) <= sqrt(z) - (1/8)*sqrt(z)*(1 - z)^2.    *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by pruning assumptions before REAL_ARITH_TAC     *)
 (* -------------------------------------------------------------------------- *)
 Theorem sqrt_polar_step_ineq[local]:
   ∀z : real.
@@ -306,7 +308,10 @@ Proof
         ‘(2 - (1 / 4) * (1 - z) pow 2) pow 2 - (4 - (1 - z) pow 2) =
          (1 / 16) * ((1 - z) pow 2) pow 2’
           by CONV_TAC (EQT_INTRO o REAL_RING) >>
-        REAL_ARITH_TAC) >>
+        qpat_x_assum ‘_ - (4 - _) = _’ mp_tac >>
+        qpat_x_assum ‘0 ≤ ((1 - z) pow 2) pow 2’ mp_tac >>
+        qpat_x_assum ‘2 * real$sqrt (z * (2 - z)) ≤ _’ mp_tac >>
+        rpt (pop_assum kall_tac) >> REAL_ARITH_TAC) >>
   ‘real$sqrt z + real$sqrt (2 - z) ≤ 2 - (1 / 4) * (1 - z) pow 2’
     by (‘real$sqrt ((real$sqrt z + real$sqrt (2 - z)) pow 2) ≤
          real$sqrt ((2 - (1 / 4) * (1 - z) pow 2) pow 2)’
@@ -479,6 +484,8 @@ QED
 (* Telescoping sum of polar_D yields polar_D W --> 0 and polar_M W --> 0.     *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by pruning assumptions before REAL_ARITH_TAC     *)
 (* -------------------------------------------------------------------------- *)
 Theorem polar_D_M_tendsto_0[local]:
   ∀W : (bool, β) memoryless_channel.
@@ -561,7 +568,8 @@ Proof
                  (count (2 ** n))’,
               ‘&(2 ** n)’, ‘e’] mp_tac) >>
         ASM_REWRITE_TAC[] >> strip_tac >> ASM_REWRITE_TAC[] >>
-        REAL_ARITH_TAC) >>
+        qpat_x_assum ‘_ ≤ 1 / 2 * _ + _’ mp_tac >>
+        rpt (pop_assum kall_tac) >> REAL_ARITH_TAC) >>
   ‘polar_D W n / e < e / 2’
     by (‘0 < 2 * e’ by REAL_ARITH_TAC >>
         ‘polar_D W n / e < e / 2 ⇔
@@ -778,6 +786,8 @@ QED
 (*   mid_frac(eps) <= high_frac(eps) <= I_0 + eps.                            *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by replacing gvs with simp                       *)
 (* -------------------------------------------------------------------------- *)
 Theorem polar_frac_conservation_bounds[local]:
   ∀(W : (bool, β) memoryless_channel) (eps : real) (n : num).
@@ -850,23 +860,23 @@ Proof
               by metis_tac[] >>
             pop_assum SUBST1_TAC >>
             DEP_REWRITE_TAC[REAL_SUM_IMAGE_DISJOINT_UNION] >>
-            gvs[] >> REAL_ARITH_TAC) >>
+            simp[] >> REAL_ARITH_TAC) >>
       ‘REAL_SUM_IMAGE (polar_I W n) H ≤ &(CARD H) * 1 ∧
        REAL_SUM_IMAGE (polar_I W n) M ≤ &(CARD M) * 1 ∧
        REAL_SUM_IMAGE (polar_I W n) L ≤ &(CARD L) * eps’
         by (rpt conj_tac
             >- (‘&(CARD H) * (1 : real) = REAL_SUM_IMAGE (λi. 1) H’
-                  by gvs[REAL_SUM_IMAGE_FINITE_CONST3] >>
+                  by simp[REAL_SUM_IMAGE_FINITE_CONST3] >>
                 pop_assum SUBST1_TAC >>
-                irule REAL_SUM_IMAGE_MONO >> gvs[Abbr ‘H’] >>
+                irule REAL_SUM_IMAGE_MONO >> simp[Abbr ‘H’] >>
                 qx_gen_tac ‘i’ >> strip_tac >> drule_all polar_Z_I_props >> simp[])
             >- (‘&(CARD M) * (1 : real) = REAL_SUM_IMAGE (λi. 1) M’
-                  by gvs[REAL_SUM_IMAGE_FINITE_CONST3] >>
+                  by simp[REAL_SUM_IMAGE_FINITE_CONST3] >>
                 pop_assum SUBST1_TAC >>
-                irule REAL_SUM_IMAGE_MONO >> gvs[Abbr ‘M’] >>
+                irule REAL_SUM_IMAGE_MONO >> simp[Abbr ‘M’] >>
                 qx_gen_tac ‘i’ >> strip_tac >> drule_all polar_Z_I_props >> simp[])
             >- (‘&(CARD L) * eps = REAL_SUM_IMAGE (λi. eps) L’
-                  by gvs[REAL_SUM_IMAGE_FINITE_CONST3] >>
+                  by simp[REAL_SUM_IMAGE_FINITE_CONST3] >>
                 pop_assum SUBST1_TAC >>
                 irule REAL_SUM_IMAGE_MONO >> reverse conj_tac >- fs[] >>
                 qx_gen_tac ‘i’ >> simp[Abbr ‘L’] >> strip_tac >> REAL_ARITH_TAC)) >>
@@ -905,7 +915,7 @@ Proof
       ‘(&(CARD H) : real) * (1 - eps) ≤
        REAL_SUM_IMAGE (polar_I W n) (count (2 ** n))’
         by (‘(&(CARD H) : real) * (1 - eps) = REAL_SUM_IMAGE (λi. 1 - eps) H’
-              by gvs[REAL_SUM_IMAGE_FINITE_CONST3] >>
+              by simp[REAL_SUM_IMAGE_FINITE_CONST3] >>
             pop_assum SUBST1_TAC >>
             irule REAL_LE_TRANS >>
             qexists_tac ‘REAL_SUM_IMAGE (polar_I W n) H’ >>
@@ -947,6 +957,8 @@ QED
 (* and any fixed threshold delta in (0, 1).                                   *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up the final REAL_ARITH_TAC                         *)
 (* -------------------------------------------------------------------------- *)
 Theorem theorem_1_channel_polarization:
   ∀(W : (bool, β) memoryless_channel) (delta : real).
@@ -1065,7 +1077,7 @@ Proof
               simp[two_pow_pos_real, REAL_LE_LDIV_EQ, REAL_LE_RDIV_EQ,
                    REAL_SUB_RDISTRIB, REAL_DIV_RMUL] >>
               REAL_ARITH_TAC) >>
-        REWRITE_TAC[ABS_BOUNDS_LT] >> REAL_ARITH_TAC) >>
+        conj_tac >> COND_CASES_TAC >> REAL_ARITH_TAC) >>
   conj_tac >> simp[seqTheory.SEQ, ETA_THM] >>
   qx_gen_tac ‘e’ >> strip_tac >>
   first_x_assum (drule_then (qx_choose_then ‘N0’ assume_tac)) >>

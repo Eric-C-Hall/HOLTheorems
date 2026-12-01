@@ -455,6 +455,8 @@ QED
 (* condition (u1 * v2 = u2 * v1).                                             *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up by giving REAL_ARITH_TAC only the two ≤ facts    *)
 (* -------------------------------------------------------------------------- *)
 Theorem cap_term_subadd[local]:
   ∀(u1 : real) (v1 : real) (u2 : real) (v2 : real).
@@ -488,7 +490,9 @@ Proof
              (v1 + v2) * logr 2 ((v1 + v2) / (s1 + s2)) =
                v1 * logr 2 (v1 / s1) + v2 * logr 2 (v2 / s2)’
               by (PURE_REWRITE_TAC[cap_term_def, th1, th2, th3] >>
-                  REAL_ASM_ARITH_TAC) >>
+                  qpat_x_assum ‘(u1 + u2) * _ ≤ _’ mp_tac >>
+                  qpat_x_assum ‘(v1 + v2) * _ ≤ _’ mp_tac >>
+                  rpt (pop_assum kall_tac) >> REAL_ARITH_TAC) >>
             pop_assum SUBST1_TAC >>
             simp[] >>
             simp[Abbr ‘s1’, Abbr ‘s2’] >>

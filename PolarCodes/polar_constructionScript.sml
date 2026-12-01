@@ -804,6 +804,8 @@ QED
 (* than or equal to it.                                                       *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
+(*                                                                            *)
+(* Edited by Claude: sped up the witness subproofs                            *)
 (* -------------------------------------------------------------------------- *)
 Theorem mom_select_order_stat:
   ∀(xs : real list) k.
@@ -850,8 +852,7 @@ Proof
               (el 6 (CONJUNCTS filter_count_lemmas)) >> simp[]) >>
       ‘0 < LENGTH (FILTER (λx. x = q) lt)’ by decide_tac >>
       ‘∃w. MEM w (FILTER (λx. x = q) lt)’
-        by (Cases_on ‘FILTER (λx. x = q) lt’ >> gvs[] >>
-            qexists_tac ‘h’ >> simp[]) >>
+        by (Cases_on ‘FILTER (λx. x = q) lt’ >> fs[] >> metis_tac[]) >>
       fs[MEM_FILTER, Abbr ‘lt’] >>
       ‘q < p’ by REAL_ASM_ARITH_TAC >>
       qspecl_then [‘p’, ‘q’, ‘xs’] mp_tac
@@ -872,8 +873,7 @@ Proof
               (el 6 (CONJUNCTS filter_count_lemmas)) >> simp[]) >>
       ‘0 < LENGTH (FILTER (λx. x = q) gt)’ by decide_tac >>
       ‘∃w. MEM w (FILTER (λx. x = q) gt)’
-        by (Cases_on ‘FILTER (λx. x = q) gt’ >> gvs[] >>
-            qexists_tac ‘h’ >> simp[]) >>
+        by (Cases_on ‘FILTER (λx. x = q) gt’ >> fs[] >> metis_tac[]) >>
       fs[MEM_FILTER, Abbr ‘gt’, Abbr ‘lt’, Abbr ‘eq’, Abbr ‘k'’] >>
       ‘p < q’ by REAL_ASM_ARITH_TAC >>
       qspecl_then [‘p’, ‘q’, ‘xs’] mp_tac
