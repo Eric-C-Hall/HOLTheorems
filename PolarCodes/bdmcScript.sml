@@ -2774,6 +2774,11 @@ QED
 (* output distribution for the uniform input. By convexity of t log t, this   *)
 (* averaging cannot increase the sum of q log q.                              *)
 (*                                                                            *)
+(* ===                                                                        *)
+(*                                                                            *)
+(* Comment by Eric Hall: This shows that if the channel is symmetric, then    *)
+(* the capacity and symmetric capacity are equivalent.                        *)
+(*                                                                            *)
 (* Written by Claude                                                          *)
 (* -------------------------------------------------------------------------- *)
 Theorem symmetric_bdmc_channel_capacity_discrete:
