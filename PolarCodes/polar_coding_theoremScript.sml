@@ -16,7 +16,7 @@ Ancestors
   polar_encode combine_channel split_channel
   channel_polarization successive_cancellation_decoder
 
-Libs
+  Libs
   dep_rewrite realLib;
 
 val _ = temp_overload_on ("-->", “seq$tends_num_real”);
@@ -359,6 +359,13 @@ QED
 (* I(W), there exists C > 0 such that for every level n and every polar       *)
 (* information set A of dimension flr (&(2 ** n) * R), the ensemble-averaged  *)
 (* block error probability under SC decoding is at most C * (2^n)^{-1/4}.     *)
+(*                                                                            *)
+(* ===                                                                        *)
+(*                                                                            *)
+(* Why is it an assumption that we have a polar info set? Surely that's a     *)
+(* very strong assumption.                                                    *)
+(*                                                                            *)
+(* Why is is_polar_info_set assuming Bhattacharyya parameter                  *)
 (*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
 (* -------------------------------------------------------------------------- *)

@@ -1550,8 +1550,16 @@ QED
 (* every active index i in A has Bhattacharyya parameter at most that of      *)
 (* every frozen index j in count N DIFF A.                                    *)
 (*                                                                            *)
+(* ===                                                                        *)
+(*                                                                            *)
+(* This is based on page 5, of the Polar codes paper, near the start, where   *)
+(* it says 4) Polar codes. It's not convincing to me why this is named the    *)
+(* way it is. Surely this is defining polar codes, not defining the idea of   *)
+(* something being a polar info set.                                          *)
+(*                                                                            *)
 (* Written by Gemini (Google DeepMind AI agent)                               *)
 (* -------------------------------------------------------------------------- *)
+
 Definition is_polar_info_set_def:
   is_polar_info_set (W : (bool, β) memoryless_channel) (N : num) (K : num)
     (A : num -> bool) ⇔
