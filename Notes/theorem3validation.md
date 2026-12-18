@@ -34,6 +34,29 @@ and readily enough at that.)
 
 ⚠️: This has effectively been validated up to the channel definitions.
 
+#### What This Should Be
+
+I'd like to see `A` be obtained, not a thing taken for granted via universal quantification. And I'd like to see the final result be in terms of extreals.
+
+```
+∀(W : (bool, β) memoryless_channel) (R : real).
+  wf_bdmc W ∧ 0 ≤ R ∧ Normal R < symmetric_capacity W ⇒
+  ∃(C : real).
+    0 < C ∧
+    ∀n.
+      let A = get_polar_info_set W (2 ** n) (flr (&(2 ** n) * R)) in
+      (block_error_prob_avg W (2 ** n) A) ≤
+      Normal C * inv (sqrt (sqrt (&(2 ** n))))
+```
+
+You could try to let the robot define `get_polar_info_set` as the process
+that gets a polar info set. What probably matters (especially to piggyback of this older version is some theorem of the form).
+
+```
+∀W N K. ... ⇒
+  is_polar_info_set W N K (get_polar_info_set W N K)
+```
+
 ---
 
 ## Definitions
